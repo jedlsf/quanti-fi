@@ -24,6 +24,8 @@
 - Exported classes, types, interfaces, enums, utilities, and static methods receive complete JSDoc.
 - All formulas must specify units, timing, rate basis, assumptions, and rounding behavior.
 - Domain methods are static façades over pure functions; no hidden mutable state or network access.
+- Tax configuration is caller-owned and immutable; no global initialization, default jurisdiction, statutory rate database, or implicit current-date resolution.
+- Tax-aware methods accept an explicit TaxApplication only where tax is relevant; all currency-bearing tax values use MajikMoney.
 - Use Vitest and verify the packed package, not just source imports.
 
 ## Review Focus
@@ -33,6 +35,8 @@
 3. **Rate and timing ambiguity:** 5% must be represented as 0.05; periodic and annual rates and period-zero versus period-one cash flows must not be confused.
 4. **Invalid numeric inputs:** NaN, infinities, zero denominators, invalid period counts, and solver non-convergence must produce stable typed errors or typed result statuses.
 5. **Date and convention edges:** leap years, irregular intervals, day-count differences, settlement dates, and local-time-zone offsets must not silently shift cash-flow dates.
+6. **Tax profile versioning:** overlapping rule effective windows, missing effective dates, expired rules, and ambiguous version matches must fail deterministically rather than selecting an arbitrary rate.
+7. **Tax currency and base boundaries:** progressive thresholds and taxable bases must share a currency; zero and negative taxable bases must follow documented rule/method behavior and never silently become a positive tax amount.
 
 ---
 
@@ -59,6 +63,7 @@ src/
     linear-algebra/
     solvers/
     modeling/
+    tax/
     utils/
       index.ts
       payload/
@@ -187,6 +192,53 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - [ ] **Step 4: Run focused tests** including malformed nested data and unsupported future versions.
 - [ ] **Step 5: Add** the exact ./utils package export and commit.
 
+## Task 3A: Immutable tax profiles, contexts, rule resolution, and tax engine
+
+**Files:**
+- Create: src/core/tax/tax.ts
+- Create: src/core/tax/tax-profile.ts
+- Create: src/core/tax/tax-context.ts
+- Create: src/core/tax/tax-rule.ts
+- Create: src/core/tax/tax-resolver.ts
+- Create: src/core/tax/tax-engine.ts
+- Create: src/core/tax/tax-types.ts
+- Create: src/core/tax/index.ts
+- Modify: src/core/index.ts, src/index.ts, src/quanti-fi.ts, and package.json.
+- Test: test/core/tax/tax-profile.test.ts
+- Test: test/core/tax/tax-context.test.ts
+- Test: test/core/tax/tax-resolver.test.ts
+- Test: test/core/tax/tax-engine.test.ts
+- Test: packed-package imports for @thezelijah/quanti-fi/tax and QuantiFi.Tax.
+
+**Interfaces:**
+- Consumes: Task 1 Decimal and MajikMoney adapters; Task 2 date, validation, and error primitives.
+- Produces:
+  - TaxProfile.create(input) returns an immutable profile containing caller-defined versioned rules, optional jurisdiction metadata, and optional source references. Profile update helpers return new profiles rather than mutating the original.
+  - TaxContext.create({ profile, effectiveDate? }) returns an immutable reusable context. It contains no process-global or tenant-global state.
+  - TaxRule uses a stable rule ID plus version/effective window. The initial calculation union supports percentage rates and marginal progressive brackets.
+  - TaxApplication selects one rule from a context and may supply a per-call effective date and narrow rule override. Application date takes precedence over the context default; no current date is inferred.
+  - Tax.calculate({ taxableBase, application }) returns a typed result containing the selected rule metadata, taxable base, tax amount, effective rate, and marginal rate. Currency-bearing values use MajikMoney; rates use Decimal.
+  - Tax is a static-only public façade. The module exports Tax, TaxProfile, TaxContext, and public tax input/result/rule types.
+  - Tax treatment metadata is distinct from the pricing-specific inclusive/exclusive price basis. The engine calculates only the selected rule; the formula/domain decides how the result affects its output.
+  - The package exposes ./tax; the root façade exposes QuantiFi.Tax.
+
+- [ ] **Step 1: Write failing profile tests** for defensive copying, immutable updates, unique rule versions, invalid ranges, and rejection of overlapping effective windows for the same rule ID.
+- [ ] **Step 2: Run focused profile tests** and confirm the new contracts fail.
+- [ ] **Step 3: Implement** immutable TaxProfile creation, validation, lookup, and copy-on-write rule updates.
+- [ ] **Step 4: Run profile tests** including attempts to mutate caller-owned input arrays and nested rule objects after construction.
+- [ ] **Step 5: Write failing context/resolver tests** for application-date-over-context-date precedence, date-less undated rules, required dates for dated rules, expired rules, and ambiguous matches.
+- [ ] **Step 6: Implement** TaxContext and pure version/date rule resolution without reading the system clock or machine location.
+- [ ] **Step 7: Write failing calculation tests** for flat percentage and marginal progressive rules, exact Decimal arithmetic, zero/negative taxable bases, mixed currencies, and output rounding.
+- [ ] **Step 8: Implement** Tax.calculate using the isolated Decimal context and MajikMoney conversion boundary. Do not add composite/cascading rules in this first pass.
+- [ ] **Step 9: Add** ./tax, named tax exports, and QuantiFi.Tax; verify each import from the packed package.
+- [ ] **Step 10: Run** focused tests, full typecheck, build, and package verification; commit the shared tax foundation.
+
+**Integration requirements for later domain tasks:**
+- Pricing methods in Task 6 may accept an explicit TaxApplication for tax-inclusive/exclusive price calculations. The method must own gross/net decomposition and never infer price basis.
+- CorporateFinance methods in Task 7 may accept an explicit TaxApplication or a documented scalar assumption for after-tax debt cost/WACC; do not silently apply every profile rule.
+- Valuation methods in Task 8 may use explicit tax applications for NOPAT/FCFF or supported FCFE variants; taxable base and rate assumption must be documented.
+- Additional after-tax return, withholding, and cash-flow formulas may be planned in later domain-specific plans; they are not automatically included in every domain.
+
 ## Task 4: Basic financial mathematics and time value of money
 
 **Files:**
@@ -262,10 +314,11 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - Modify: root/core barrels and package.json.
 
 **Interfaces:**
-- Consumes: Money adapters, shared validation, and accounting totals.
+- Consumes: Money adapters, shared validation, accounting totals, and Task 3A TaxApplication where a pricing formula explicitly supports tax.
 - Produces:
   - BusinessFinance revenue/expense totals, profit, margin, contribution, break-even, target profit, and leverage methods.
   - Pricing cost-plus, target-margin, markup conversion, discount, elasticity, tier/volume, and assumption-driven value-pricing methods.
+  - Tax-inclusive/exclusive pricing methods with explicit price basis and TaxApplication; no tax is inferred from the amount or profile.
   - CostAccounting COGS, direct/indirect and fixed/variable cost, overhead, absorption, activity-based costing, and cost-variance methods.
   - Public signatures: BusinessFinance.grossProfit(input: GrossProfitInput): MajikMoney; grossMargin(input: MarginInput): Decimal; contributionMargin(input: ContributionMarginInput): Decimal; breakEvenUnits(input: BreakEvenInput): Decimal.
   - Public signatures: Pricing.costPlusPrice(input: CostPlusPriceInput): MajikMoney; targetMarginPrice(input: TargetMarginPriceInput): MajikMoney; priceElasticity(input: PriceElasticityInput): Decimal.
@@ -291,14 +344,14 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - Modify: root/core barrels and package.json.
 
 **Interfaces:**
-- Consumes: shared modeling, cash-flow, business-finance, rates, and Decimal primitives.
+- Consumes: shared modeling, cash-flow, business-finance, rates, Decimal primitives, and Task 3A TaxApplication for tax-aware corporate finance methods.
 - Produces:
   - StartupFinance burn, runway, funding requirement, cash forecast, and dilution/cap-table scenario methods.
   - SaaSEconomics MRR/ARR, churn/retention, CAC/LTV variants, payback, cohort, and expansion methods.
   - CorporateFinance CAPM, cost of equity/debt, WACC, capital structure, leverage, and capital budgeting methods.
   - Public signatures: StartupFinance.netBurn(input: BurnRateInput): MajikMoney; runway(input: RunwayInput): RunwayResult; fundingRequirement(input: FundingRequirementInput): MajikMoney; dilution(input: DilutionInput): readonly OwnershipResult[].
   - Public signatures: SaaSEconomics.mrr(input: MrrInput): MajikMoney; arr(input: ArrInput): MajikMoney; netRevenueRetention(input: RetentionInput): Decimal; customerAcquisitionCost(input: CACInput): MajikMoney; lifetimeValue(input: LtvInput): MajikMoney; cacPaybackPeriod(input: PaybackInput): Decimal.
-  - Public signatures: CorporateFinance.capm(input: CAPMInput): Decimal; wacc(input: WACCInput): Decimal.
+  - Public signatures: CorporateFinance.capm(input: CAPMInput): Decimal; wacc(input: WACCInput): Decimal. WACC's after-tax debt component must accept either an explicit scalar tax assumption or a selected TaxApplication according to its finalized typed input; both sources cannot be silently combined.
 
 - [ ] **Step 1: Write tests** for time-varying runway, zero burn, cash shortfall, dilution conservation, churn/retention definitions, and weighted WACC.
 - [ ] **Step 2: Run tests** to confirm the domain methods fail.
@@ -319,11 +372,12 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - Modify: root/core barrels and package.json.
 
 **Interfaces:**
-- Consumes: cash-flow, corporate-finance, statistics, and money primitives.
+- Consumes: cash-flow, corporate-finance, statistics, money primitives, and Task 3A TaxApplication for supported tax-adjusted valuation methods.
 - Produces:
   - Investment ROI/ROIC/ROE/ROA, CAGR, holding-period, time-weighted, and money-weighted return methods.
   - EquityMarkets EPS, dividend, yield, valuation multiple, beta, and stock metrics.
   - Valuation DCF, FCFF, FCFE, DDM, terminal value, comparable-company, and sensitivity methods.
+  - Tax-adjusted NOPAT/FCFF and explicitly supported FCFE variants using a named taxable base and a selected TaxApplication or documented scalar tax assumption.
   - Public signatures: Investment.returnOnInvestment(input: ROIInput): Decimal; compoundAnnualGrowthRate(input: CAGRInput): Decimal; holdingPeriodReturn(input: HoldingPeriodReturnInput): Decimal; riskAdjustedReturn(input: RiskAdjustedReturnInput): Decimal.
   - Public signatures: EquityMarkets.earningsPerShare(input: EPSInput): Decimal; dividendYield(input: DividendYieldInput): Decimal; priceEarningsRatio(input: PERatioInput): Decimal; beta(input: BetaInput): Decimal.
   - Public signatures: Valuation.discountedCashFlow(input: DCFInput): ValuationResult; freeCashFlowToFirm(input: FCFFInput): MajikMoney; freeCashFlowToEquity(input: FCFEInput): MajikMoney; terminalValue(input: TerminalValueInput): MajikMoney; comparableValuation(input: ComparableValuationInput): ValuationResult.
@@ -403,7 +457,7 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 
 **Interfaces:**
 - Consumes: all implemented domain classes and their stable public barrels.
-- Produces: a static QuantiFi façade with read-only references to all 18 domain classes; root named exports; complete explicit export map; packed artifact verification; and traceable formula validation status.
+- Produces: a static QuantiFi façade with read-only references to all 18 formula-domain classes plus the cross-cutting Tax class; root named exports; complete explicit export map including ./tax; packed artifact verification; and traceable formula validation status.
 
 - [ ] **Step 1: Write package tests** that install or unpack the tarball and import the root, each domain path, and ./utils.
 - [ ] **Step 2: Run package tests** and confirm missing or misdirected exports fail.
@@ -415,7 +469,7 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 
 ## Plan self-review
 
-- **Spec coverage:** all 18 required domains are assigned to Tasks 4–10; shared numeric, money, date, rate, cash-flow, solver, model, and utility requirements are assigned to Tasks 1–3; ecosystem and package integration are assigned to Task 11.
+- **Spec coverage:** all 18 required domains are assigned to Tasks 4–10; shared numeric, money, date, rate, cash-flow, solver, model, and utility requirements are assigned to Tasks 1–3; tax profile/context/engine requirements are assigned to Task 3A; root façade, ecosystem, and package integration are assigned to Task 11.
 - **Step granularity:** tasks follow a failing-test, focused implementation, verification, and commit cycle. Detailed formula signatures are finalized with each domain's formula-specific tests rather than guessed in this architecture-level plan.
 - **Type consistency:** every domain class name and package path matches the design spec and formula catalogue.
 - **Review focus:** all five risk classes above are tied to focused tests in Tasks 1–10.

@@ -25,6 +25,7 @@ The repository was empty when planning began. This design establishes the archit
 8. Provide src/core/utils/index.ts as a public utility barrel for typed construction, payload creation, parsing, inspection, migration, and upgrade operations.
 9. Document public APIs with JSDoc that explains formulas, variables, units, conventions, assumptions, rounding, and failure conditions.
 10. Establish tests and packaging practices that prevent a formula from being considered complete merely because it compiles.
+11. Provide reusable, immutable tax profiles and explicit calculation contexts through a dedicated `src/core/tax` module and the public `./tax` package subpath, without global tax state or embedded statutory defaults.
 
 ## 3. Non-goals
 
@@ -128,6 +129,7 @@ The example establishes the intended call shape; final signatures are locked by 
 | src/core/portfolio-management | PortfolioManagement | @thezelijah/quanti-fi/portfolio-management |
 | src/core/quantitative-analysis | QuantitativeAnalysis | @thezelijah/quanti-fi/quantitative-analysis |
 | src/core/risk-management | RiskManagement | @thezelijah/quanti-fi/risk-management |
+| src/core/tax | Tax | @thezelijah/quanti-fi/tax (cross-cutting capability; not a 19th formula domain) |
 
 Each domain folder owns its index.ts barrel, class file, domain-specific types, and focused tests. The root barrel re-exports stable domain APIs. The QuantiFi façade exposes the same classes without duplicating calculations.
 
@@ -154,6 +156,7 @@ src/
     linear-algebra/
     solvers/
     modeling/
+    tax/
     utils/
       index.ts
       payload/
@@ -203,6 +206,7 @@ Rules:
 - linear-algebra: matrices, vectors, covariance, and numerical operations required by quant and portfolio domains.
 - solvers: root finding and convergence diagnostics for IRR, yields, implied volatility, and numerical calibration.
 - modeling: reusable periods, assumptions, forecasts, scenario composition, and sensitivity infrastructure.
+- tax: immutable tax profiles, versioned rules, reusable calculation contexts, effective-date resolution, and pure tax calculations; it does not contain a statutory rules database.
 
 ## 7. Money, decimal precision, and numeric contracts
 
@@ -284,6 +288,20 @@ The complete formula inventory is tracked in FORMULA_CATALOG.md. High-level resp
 
 Cross-cutting financial forecasting and scenario composition live in shared core/modeling; they are reused by startup, SaaS, corporate, valuation, and risk domains.
 
+### Cross-cutting tax profiles and contexts
+
+Tax is a shared capability, not a separate nineteenth formula domain. Its implementation lives in src/core/tax/ and is exposed as @thezelijah/quanti-fi/tax; the root façade also exposes QuantiFi.Tax. The module exports Tax, TaxProfile, TaxContext, and their public rule/application/result types.
+
+A consumer creates an immutable TaxProfile containing caller-defined, versioned rules and optional jurisdiction/source metadata. A reusable immutable TaxContext binds that profile and may carry a default effective date. A tax-aware calculation receives an explicit TaxApplication selecting the rule; the per-call effective date overrides the context date. No current date, machine location, jurisdiction, or default tax rate is inferred.
+
+The initial rule models are flat percentage and marginal progressive brackets. Rule treatment (additive, withholding, deduction, or informational) is descriptive; the consuming formula owns the financial meaning and whether the computed amount changes a gross amount, net amount, taxable base, or cash flow. Inclusive/exclusive price handling is a pricing-specific convention, not a universal tax-rule behavior. The engine calculates only the selected rule, never every rule in a profile automatically.
+
+Tax-aware methods accept a nested optional tax application only where relevant. Omitting it preserves the formula's documented no-tax behavior. A per-call override takes precedence over the selected profile rule without mutating the profile. Missing, ambiguous, expired, or incompatible rules produce typed errors.
+
+This module does not provide a legal tax database, file returns, determine a taxpayer's liability, or claim statutory compliance. Majik Invoice is not a dependency; a future adapter may map invoice tax details into QuantiFi rules without importing invoice-specific semantics into the core.
+
+See the [Tax Profile and Calculation Context Design](./2026-12-28-tax-profile-context-design.md) for the complete contract and boundaries.
+
 ## 10. Utilities API
 
 The required public entrypoint is:
@@ -328,6 +346,7 @@ The package.json must expose:
 - . for the root barrel and QuantiFi façade,
 - one subpath for each of the 18 domains in the table above,
 - ./utils for src/core/utils/index.ts,
+- ./tax for src/core/tax/index.ts,
 - optional ./types only if a stable type-only entrypoint is warranted.
 
 Use package verification to import the root and every declared subpath from the packed artifact, not only from the source tree.
@@ -376,6 +395,7 @@ Majik Product / Majik Service / Majik Subscription / other consuming SDKs
 - Reuse MajikMoney instances and public types directly; never convert them into a QuantiFi-specific money class.
 - Cross-SDK examples and compatibility tests should verify that currency identity, decimal conversion, and serialization behave consistently.
 - Product and Service are expected to use business finance, pricing, and cost accounting; Subscription is expected to use pricing, SaaS economics, forecasting, and applicable accounting calculations.
+- Consuming SDKs may create and reuse isolated TaxProfile/TaxContext instances per business, account, or tenant; tax configuration must never be stored in QuantiFi process-global state.
 
 ## 15. Implementation boundaries
 
@@ -393,3 +413,4 @@ The roadmap is staged in ROADMAP.md. Each major domain group should receive a fo
 - src/core/utils/index.ts is a stable, typed utility entrypoint.
 - No domain relies on a network data source or higher-level Majik SDK.
 - Formula scope, conventions, tests, and release criteria are traceable in documentation.
+- The immutable tax profile/context engine is available from ./tax and QuantiFi.Tax, with explicit per-calculation rule selection and no implicit statutory defaults.

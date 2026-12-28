@@ -29,6 +29,20 @@ This roadmap sequences the 18 domains by shared dependencies. It is a delivery o
 
 **Exit criteria:** shared primitives have focused unit, boundary, and property tests; no domain duplicates their logic.
 
+## Phase 1.5 — Tax profiles, contexts, and shared tax engine
+
+- [ ] Add the dedicated src/core/tax/ module and its Tax, TaxProfile, and TaxContext public APIs.
+- [ ] Define immutable, versioned, caller-owned tax profiles with optional jurisdiction and source metadata.
+- [ ] Define reusable immutable calculation contexts with explicit effective-date handling and no implicit clock or location lookup.
+- [ ] Implement rule resolution by rule ID and effective date; reject overlapping versions, ambiguous matches, expired rules, and missing required dates.
+- [ ] Implement the initial percentage and progressive marginal rule models using Decimal for rates and MajikMoney for currency-bearing bases/results.
+- [ ] Keep treatment metadata separate from price inclusivity and from formula-specific handling of taxable bases/results.
+- [ ] Expose the module through @thezelijah/quanti-fi/tax, named root exports, and QuantiFi.Tax.
+- [ ] Add unit, boundary, immutability, currency, date-resolution, and packed-package export tests.
+- [ ] Integrate the explicit tax application into applicable Pricing, CorporateFinance, and Valuation formulas as those domains are implemented; do not add a tax argument to unrelated methods.
+
+**Exit criteria:** a caller can create one immutable profile/context and reuse it across independent tax-aware calculations; no global mutable tax settings, implicit statutory defaults, or automatic all-rules application exist.
+
 ## Phase 2 — Basic finance and time value of money
 
 Domains: BasicFinance and TimeValueOfMoney.
