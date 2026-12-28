@@ -8,7 +8,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2–6 domain implementations are present. Phase 4–6 focused tests, npm run check, and packed-package verification remain pending.
+> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2–7 domain implementations are present. Phase 4–7 focused tests, npm run check, and packed-package verification remain pending.
 
 ## Implemented shared kernel
 
@@ -23,7 +23,7 @@
 - Financial-period, assumption, forecast, and scenario composition primitives.
 - Explicit versioned payload builders/parsers, inspection diagnostics, migration/upgrading, and cash-flow/scenario factories.
 
-BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas; BusinessFinance, Pricing, and CostAccounting expose Phase 4 formulas; StartupFinance, SaaSEconomics, and CorporateFinance expose Phase 5 formulas; Investment, EquityMarkets, and Valuation expose Phase 6 formulas. Phase 6 adds CAGR, holding-period and capital returns, TWR/MWR, risk-adjusted ratios, capitalization, EPS/dividend/P-E/volatility/beta metrics, explicit-tax NOPAT/FCFF, FCFE, terminal values, FCFF/WACC enterprise DCF, FCFE/cost-of-equity equity DCF, DDM, sensitivity, comparable multiples, and the enterprise-to-equity bridge. Five formula domains remain planned: FixedIncome, Derivatives, PortfolioManagement, QuantitativeAnalysis, and RiskManagement. Currency values use MajikMoney and scalar calculations use isolated Decimal intermediates; the SDK does not infer accounting policy, statutory tax treatment, customer attribution, market data, company comparables, or investment recommendations. Tax remains a separate cross-cutting module with immutable profiles/contexts and caller-owned versioned rules.
+BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas; BusinessFinance, Pricing, and CostAccounting expose Phase 4 formulas; StartupFinance, SaaSEconomics, and CorporateFinance expose Phase 5 formulas; Investment, EquityMarkets, and Valuation expose Phase 6 formulas. Phase 6 adds CAGR, holding-period and capital returns, TWR/MWR, risk-adjusted ratios, capitalization, EPS/dividend/P-E/volatility/beta metrics, explicit-tax NOPAT/FCFF, FCFE, terminal values, FCFF/WACC enterprise DCF, FCFE/cost-of-equity equity DCF, DDM, sensitivity, comparable multiples, and the enterprise-to-equity bridge. Three formula domains remain planned: PortfolioManagement, QuantitativeAnalysis, and RiskManagement. Phase 7 adds coupon cash-flow scheduling, dated bond price/yield/duration/convexity, discount curves and forward rates, deterministic-carry forwards/futures, European Black-Scholes-Merton and Greeks, bounded implied volatility, CRR binomial valuation, put-call parity, and fixed/floating swap arithmetic. Currency values use MajikMoney and scalar calculations use isolated Decimal intermediates; the SDK does not infer accounting policy, statutory tax treatment, customer attribution, market data, company comparables, or investment recommendations. Tax remains a separate cross-cutting module with immutable profiles/contexts and caller-owned versioned rules.
 
 ## Dependency caveat
 
@@ -37,6 +37,8 @@ Majik Money 2.2.0 configures its own decimal.js constructor when its module is i
 - [Architecture design](docs/superpowers/specs/2026-12-28-quanti-fi-design.md)
 - [Phase 6 design](docs/superpowers/specs/2026-12-29-phase-6-investment-equity-valuation-design.md)
 - [Phase 6 implementation plan](docs/superpowers/plans/2026-12-29-phase-6-investment-equity-valuation-implementation-plan.md)
+- [Phase 7 design](docs/superpowers/specs/2026-12-29-phase-7-fixed-income-derivatives-design.md)
+- [Phase 7 implementation plan](docs/superpowers/plans/2026-12-29-phase-7-fixed-income-derivatives-implementation-plan.md)
 - [Tax profile and calculation context design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md)
 - [Formula coverage catalogue](docs/FORMULA_CATALOG.md)
 - [Financial formula research](docs/research/FORMULA_RESEARCH.md)
@@ -68,7 +70,7 @@ npm install
 The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. BasicFinance rates use decimal fractions and never infer a compounding frequency. TimeValueOfMoney separates periodic and dated cash flows; XNPV/XIRR require an explicit valuation date and day-count basis. For example:
 
 ~~~ts
-import { QuantiFi, BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, CostAccounting, CashFlowSeries, createCashFlow, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
+import { QuantiFi, BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, CostAccounting, FixedIncome, Derivatives, CashFlowSeries, createCashFlow, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
 import { Pricing as PricingDomain } from "@thezelijah/quanti-fi/pricing";
 import { Tax as TaxDomain } from "@thezelijah/quanti-fi/tax";
 import { MajikMoney } from "@thezelijah/majik-money";
@@ -127,6 +129,38 @@ const profile = TaxProfile.create({
   }],
 });
 const context = TaxContext.create({ profile, defaultEffectiveDate: "2026-06-01" });
+const bondDirtyPrice = FixedIncome.dirtyPrice({
+  settlementDate: "2026-01-01",
+  dayCountConvention: "ACT/ACT-ISDA",
+  compoundingFrequency: 2,
+  cashFlows: [
+    { paymentDate: "2026-07-01", amount: MajikMoney.fromMajor("25", "USD") },
+    { paymentDate: "2027-01-01", amount: MajikMoney.fromMajor("1025", "USD") },
+  ],
+  yieldRate: "0.05",
+});
+const optionModel = Derivatives.blackScholesMerton({
+  optionType: "call",
+  spotPrice: MajikMoney.fromMajor("100", "USD"),
+  strikePrice: MajikMoney.fromMajor("100", "USD"),
+  riskFreeRate: "0.05",
+  dividendYield: "0",
+  volatility: "0.2",
+  timeToMaturityYears: "1",
+});
+const simulatedOption = Derivatives.monteCarloOptionPrice({
+  optionType: "call",
+  spotPrice: MajikMoney.fromMajor("100", "USD"),
+  strikePrice: MajikMoney.fromMajor("100", "USD"),
+  riskFreeRate: "0.05",
+  dividendYield: "0",
+  volatility: "0.2",
+  timeToMaturityYears: "1",
+  paths: 20_000,
+  seed: 42_424_242,
+  antitheticVariates: true,
+});
+
 const taxResult = Tax.calculate({
   taxableBase: MajikMoney.fromMajor("1000", "USD"),
   application: { context, ruleId: "sales-tax" },
@@ -136,7 +170,7 @@ const taxResult = Tax.calculate({
 import { buildPayload, upgradePayload } from "@thezelijah/quanti-fi/utils";
 ~~~
 
-Thirteen of the eighteen formula domains now expose formula methods through Phase 6: BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics, CorporateFinance, Investment, EquityMarkets, and Valuation. FixedIncome, Derivatives, PortfolioManagement, QuantitativeAnalysis, and RiskManagement remain planned scaffolds. LoansAndCredit provides payment/amortization, balances/payoff, dated accrual, rate conversions, scoped jurisdiction-specific rate calculations, and credit metrics. Accounting provides asset depreciation/amortization, accrual and recognition arithmetic, working capital and liquidity ratios, and typed statement totals/reconciliations. Phase 4–6 tests, the complete validation sequence, and packed-package verification remain pending; do not treat source presence as verified test execution.
+Fifteen of the eighteen formula domains now expose formula methods through Phase 7: BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics, CorporateFinance, Investment, EquityMarkets, Valuation, FixedIncome, and Derivatives. PortfolioManagement, QuantitativeAnalysis, and RiskManagement remain planned scaffolds. LoansAndCredit provides payment/amortization, balances/payoff, dated accrual, rate conversions, scoped jurisdiction-specific rate calculations, and credit metrics. Accounting provides asset depreciation/amortization, accrual and recognition arithmetic, working capital and liquidity ratios, and typed statement totals/reconciliations. Phase 4–7 tests, the complete validation sequence, and packed-package verification remain pending; do not treat source presence as verified test execution.
 
 ## Design principles
 

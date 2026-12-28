@@ -209,9 +209,34 @@ Deliver investment and risk-adjusted returns, stock/dividend/volatility metrics,
 
 Domains: FixedIncome and Derivatives.
 
-Deliver bonds, yield, accrued interest, duration, convexity, curves, forwards, futures, swaps, Black-Scholes-Merton, Greeks, and implied volatility. Add binomial, Monte Carlo, and other numerical pricing models after validated foundational pricing.
+**Implementation status:** FixedIncome and Derivatives now have typed public contracts, formula implementations, method-level JSDoc, domain barrels, focused reference/boundary tests, and root/façade API coverage. Typecheck, test execution, build, and packed-package verification remain pending.
 
-**Exit criteria:** day-count, compounding, settlement, curve, and instrument conventions are selectable and covered by reference tests.
+### FixedIncome
+- [x] Generate coupon/principal flows from explicit coupon periods, day-count convention, and optional principal repayments.
+- [x] Calculate coupon accrual/accrued interest, current yield, signed discount/premium, and clean/dirty bond prices.
+- [x] Solve YTM and caller-supplied YTC schedules with explicit quote basis and convergence/residual diagnostics.
+- [x] Evaluate caller-supplied redemption scenarios and select the lowest converged yield-to-worst.
+- [x] Calculate Macaulay/modified duration, analytical convexity, and first-order DV01.
+- [x] Create caller-supplied discount curves with linear-zero, linear-DF, and log-linear-DF interpolation; calculate dated discount factors, zero rates, and forward rates.
+- [x] Reuse shared DateOnly, yearFraction, Decimal, currency, and bisection primitives.
+
+### Derivatives
+- [x] Calculate forward and deterministic-rate futures prices with continuous carry or explicit known discrete distributions, plus long/short expiry payoffs.
+- [x] Separate option intrinsic and time value from a supplied market premium.
+- [x] Implement European Black-Scholes-Merton price, d1/d2, delta, gamma, theta, vega, and rho.
+- [x] Solve bounded BSM implied volatility with model repricing residual and convergence diagnostics.
+- [x] Implement seeded risk-neutral Monte Carlo European-option pricing with reproducible paths, antithetic variates, and a standard-error estimate.
+- [x] Implement European/American Cox-Ross-Rubinstein binomial pricing with bounded step count.
+- [x] Calculate European put-call-parity residuals and caller-scheduled fixed/floating swap-leg PVs and par swap rate.
+- [x] Add focused domain and root/façade public API tests.
+- [x] Update formula catalogue, research implementation notes, README, masterplan, design, and implementation plan.
+- [ ] Execute focused FixedIncome, Derivatives, and public API test files; resolve failures.
+- [ ] Run npm run check from a clean dependency-installed checkout.
+- [ ] Verify root, /fixed-income, and /derivatives from the packed package.
+
+**Convention boundaries:** Coupon schedules, settlement dates, day counts, compounding, clean/dirty quote basis, yield bounds, curve nodes/interpolation, market quotes, volatility, dividends, exercise style, swap fixings, accrual fractions, discount factors, and scenario schedules are explicit inputs. QuantiFi does not infer a market calendar, holiday adjustment, stub schedule, market data, curve bootstrap, volatility surface, collateral framework, or execution quote.
+
+**Exit criteria:** day-count, compounding, settlement, curve, and instrument conventions are selectable and covered by independent reference and invariant tests. Phase 7 is merge-ready only after focused tests, full checks, and packed-package verification pass.
 
 ## Phase 8 — Quantitative analysis, portfolio management, and risk
 

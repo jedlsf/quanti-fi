@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney, Phase 3 LoansAndCredit/Accounting, Phase 4 BusinessFinance/Pricing/CostAccounting, Phase 5 StartupFinance/SaaSEconomics/CorporateFinance, and Phase 6 Investment/EquityMarkets/Valuation implementations are present. Phase 4–6 focused test execution, full validation, and packed-package verification remain pending.
+**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney, Phase 3 LoansAndCredit/Accounting, Phase 4 BusinessFinance/Pricing/CostAccounting, Phase 5 StartupFinance/SaaSEconomics/CorporateFinance, Phase 6 Investment/EquityMarkets/Valuation, and Phase 7 FixedIncome/Derivatives implementations are present. Phase 4–7 focused test execution, full validation, and packed-package verification remain pending.
 
 ## Mission
 
@@ -97,6 +97,26 @@ The package exposes root, 18 explicit formula-domain subpaths, /tax, and /utils.
 
 All Phase 6 currency values use MajikMoney. Scalar formulas use the isolated QuantiFi Decimal context. Market data, FX, accounting classification, tax, benchmarks, dates, terminal assumptions, and company selection are not inferred.
 
+## Phase 7 domain boundaries
+
+### FixedIncome
+- Bond cash flows are generated only from caller-supplied coupon periods, payment dates, principal repayments, and day-count conventions. The library does not infer a frequency, calendar, business-day adjustment, holiday, stub, amortization, or payment lag.
+- Accrued interest uses an explicit accrual start, settlement date, notional, coupon rate, and shared day-count convention. Dirty price discounts only post-settlement positive cash flows; clean price is dirty price less caller-supplied accrued interest.
+- Yield solving names clean vs. dirty quote basis, requires accrued interest for clean quotes, and returns a convergence flag, price residual, iteration count, and search bracket. YTM/YTC use caller-supplied cash-flow schedules; YTW evaluates explicit redemption scenarios and returns each candidate result.
+- Yield compounding frequency and day-count convention are explicit. Yield solver bounds and tolerance are caller-configurable. No market-specific yield or settlement method is inferred.
+- Duration and convexity are computed from discounted dated cash flows under the selected yield-compounding convention. DV01 is a first-order one-basis-point increase estimate, not a full curve-risk bucket decomposition.
+- Discount curves are caller-supplied positive discount-factor nodes with strictly increasing maturities. Linear zero-rate, linear discount-factor, and log-linear discount-factor interpolation are supported. Extrapolation and curve bootstrapping are not inferred; dates are mapped using an explicit day-count convention.
+
+### Derivatives
+- Forward/futures pricing requires a positive spot, risk-free rate, maturity, and either continuous yield or known discrete distributions. Futures and forwards coincide under the deterministic-rate assumption. Discrete distribution dates/times and cash amounts are caller-owned.
+- Black-Scholes-Merton models European options with positive spot/strike, constant annualized volatility, continuous risk-free rate and dividend yield, and positive time to maturity. Its normal CDF reuses the shared documented approximation; model outputs are theoretical, not executable quotes.
+- BSM Greeks document vega and rho per 1.0 unit change and theta for calendar-time passage per year. Implied volatility returns bounded-solver convergence and model-price residuals; no volatility smile/surface or quote normalization is inferred.
+- The CRR tree supports European and American exercise using caller-selected step count and explicit risk-free/dividend/volatility inputs. Its finite step result is model-dependent and is not a market calibration.
+- Seeded Monte Carlo supports European vanilla options under risk-neutral GBM. It uses a non-zero unsigned 32-bit seed, 100–1,000,000 paths, deterministic Box-Muller normals, and optional antithetic variates. Each antithetic pair is one independent estimator observation when computing standard error. Path evolution and online statistics use binary64; price/standard-error outputs use MajikMoney and an unrounded Decimal standard-error diagnostic. A generic stochastic-process/Monte Carlo engine is deferred to Phase 8.
+- Swap calculations require explicit period notionals, accrual fractions, discount factors, and floating fixings. Fixed/floating cash flows omit principal exchanges unless modeled by a separate supplied cash-flow schedule. Curve selection, collateral, payment lags, and conventions are caller-owned.
+
+Phase 7 continues to use MajikMoney for currency-bearing values, the isolated QuantiFi Decimal context for scalar arithmetic, the shared normal-distribution approximation, and shared bisection root-finding. No market feed, execution service, collateral framework, clearing/margin calculation, or regulatory determination is included.
+
 ## Formula domains
 
 - BasicFinance — @thezelijah/quanti-fi/basic-finance
@@ -145,7 +165,7 @@ src/
     <18 formula domains>/
 ~~~
 
-The shared mathematical kernel is implemented as pure primitives. BasicFinance and TimeValueOfMoney contain their Phase 2 formula methods; LoansAndCredit and Accounting contain their Phase 3 implementations; BusinessFinance, Pricing, and CostAccounting contain their Phase 4 implementations. The other 11 formula-domain directories remain static façade scaffolds until their assigned domain phases. Shared and utility folders expose public barrels.
+The shared mathematical kernel is implemented as pure primitives. Thirteen formula domains are implemented through Phase 6; Phase 7 adds FixedIncome and Derivatives. PortfolioManagement, QuantitativeAnalysis, and RiskManagement remain static façade scaffolds for Phase 8. Shared and utility folders expose public barrels.
 
 ## Phase 1 implementation boundaries
 

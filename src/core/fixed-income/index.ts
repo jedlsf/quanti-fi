@@ -1,2 +1,3 @@
-/** Public FixedIncome domain entrypoint; currently exports its scaffold placeholder only. */
+/** Public FixedIncome domain entrypoint and typed fixed-income contracts. */
 export { FixedIncome } from "./fixed-income.js";
+export * from "./types.js";
