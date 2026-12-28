@@ -1,7 +1,7 @@
 # QuantiFi Tax Profile and Calculation Context Design
 
 **Date:** 2026-12-28  
-**Status:** Proposed architecture and implementation contract  
+**Status:** Approved architecture direction; implementation pending  
 **Package:** `@thezelijah/quanti-fi`  
 **Public package subpath:** `@thezelijah/quanti-fi/tax`  
 **Source module:** `src/core/tax/`
@@ -78,6 +78,42 @@ Consumers can import the module directly:
 ```ts
 import { Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi/tax";
 ```
+
+A caller creates the profile/context once and reuses the context across tax-aware calls:
+
+```ts
+import { MajikMoney } from "@thezelijah/majik-money";
+import { Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi/tax";
+
+const profile = TaxProfile.create({
+  id: "business-default",
+  name: "Business Default",
+  jurisdiction: { countryCode: "PH" },
+  rules: [
+    {
+      id: "sales-tax",
+      version: "2026",
+      calculation: { kind: "percentage", rate: "0.075" },
+      treatment: "additive",
+      effectiveFrom: "2026-01-01",
+      effectiveTo: "2026-12-31",
+    },
+  ],
+});
+
+const taxContext = TaxContext.create({ profile });
+
+const result = Tax.calculate({
+  taxableBase: MajikMoney.fromMajor("1000", "PHP"),
+  application: {
+    context: taxContext,
+    ruleId: "sales-tax",
+    effectiveDate: "2026-06-01",
+  },
+});
+```
+
+The 7.5% rate is illustrative only and is not a Philippine statutory rate or a QuantiFi default. Exact field names and final signatures are finalized in the implementation plan. Tax-aware domain methods reuse the same context but also receive their own explicit price basis or taxable-base semantics where needed.
 
 The root package must also export the same stable classes by name, and the static `QuantiFi` façade must expose the tax façade as `QuantiFi.Tax`. The module is cross-cutting and does not increase the requested 18 formula domains to 19.
 
