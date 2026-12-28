@@ -59,13 +59,28 @@ npm install
 
 ## Public entrypoints
 
-The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. The tax engine requires an explicit application and never infers a date, jurisdiction, rate, or taxable base. For example:
+The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. BasicFinance rates use decimal fractions and never infer a compounding frequency. TimeValueOfMoney separates periodic and dated cash flows; XNPV/XIRR require an explicit valuation date and day-count basis. For example:
 
 ~~~ts
-import { QuantiFi, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
+import { QuantiFi, BasicFinance, TimeValueOfMoney, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
+import { CashFlowSeries, createCashFlow } from "@thezelijah/quanti-fi";
 import { Pricing as PricingDomain } from "@thezelijah/quanti-fi/pricing";
 import { Tax as TaxDomain } from "@thezelijah/quanti-fi/tax";
 import { MajikMoney } from "@thezelijah/majik-money";
+
+const periodicRate = BasicFinance.nominalToEffectiveAnnual("0.12", 12);
+const presentValue = TimeValueOfMoney.presentValue(
+  MajikMoney.fromMajor("121", "USD"),
+  "0.1",
+  2,
+);
+const flows = CashFlowSeries.create([
+  createCashFlow({ amount: MajikMoney.fromMajor("-100", "USD"), timing: { type: "period", period: 0 } }),
+  createCashFlow({ amount: MajikMoney.fromMajor("60", "USD"), timing: { type: "period", period: 1 } }),
+  createCashFlow({ amount: MajikMoney.fromMajor("60", "USD"), timing: { type: "period", period: 2 } }),
+]);
+const npv = TimeValueOfMoney.netPresentValue(flows, "0.1");
+const irrCandidates = TimeValueOfMoney.irr(flows);
 
 const profile = TaxProfile.create({
   id: "business-default",
@@ -82,7 +97,8 @@ const taxResult = Tax.calculate({
   taxableBase: MajikMoney.fromMajor("1000", "USD"),
   application: { context, ruleId: "sales-tax" },
 });
-import { CashFlowSeries, parseDateOnly, nominalToEffectiveAnnual } from "@thezelijah/quanti-fi";
+// Date-based valuation uses a caller-selected day-count convention:
+// TimeValueOfMoney.xnpv(datedFlows, "0.1", "2026-01-01", "ACT/ACT-ISDA");
 import { buildPayload, upgradePayload } from "@thezelijah/quanti-fi/utils";
 ~~~
 

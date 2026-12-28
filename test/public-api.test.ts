@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { BasicFinance as BasicFinanceDomain } from "../src/core/basic-finance/index.js";
+import { TimeValueOfMoney as TimeValueOfMoneyDomain } from "../src/core/time-value/index.js";
 import {
   QuantiFi,
   BasicFinance,
@@ -57,6 +59,11 @@ describe("QuantiFi package public API", () => {
     expect(QuantiFi.Tax).toBe(Tax);
     expect(QuantiFi.TaxProfile).toBe(TaxProfile);
     expect(QuantiFi.TaxContext).toBe(TaxContext);
+  });
+
+  it("exposes the matching BasicFinance and TimeValueOfMoney domain barrels", () => {
+    expect(BasicFinanceDomain).toBe(BasicFinance);
+    expect(TimeValueOfMoneyDomain).toBe(TimeValueOfMoney);
   });
 
   it("exposes the implemented BasicFinance formula methods", () => {
