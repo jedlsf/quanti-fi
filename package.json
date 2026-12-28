@@ -1,0 +1,163 @@
+{
+  "name": "@thezelijah/quanti-fi",
+  "version": "0.1.0",
+  "description": "A modular TypeScript library for financial mathematics, quantitative finance, and financial modelling.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./basic-finance": {
+      "types": "./dist/core/basic-finance/index.d.ts",
+      "import": "./dist/core/basic-finance/index.js",
+      "default": "./dist/core/basic-finance/index.js"
+    },
+    "./time-value": {
+      "types": "./dist/core/time-value/index.d.ts",
+      "import": "./dist/core/time-value/index.js",
+      "default": "./dist/core/time-value/index.js"
+    },
+    "./loans-credit": {
+      "types": "./dist/core/loans-credit/index.d.ts",
+      "import": "./dist/core/loans-credit/index.js",
+      "default": "./dist/core/loans-credit/index.js"
+    },
+    "./accounting": {
+      "types": "./dist/core/accounting/index.d.ts",
+      "import": "./dist/core/accounting/index.js",
+      "default": "./dist/core/accounting/index.js"
+    },
+    "./business-finance": {
+      "types": "./dist/core/business-finance/index.d.ts",
+      "import": "./dist/core/business-finance/index.js",
+      "default": "./dist/core/business-finance/index.js"
+    },
+    "./pricing": {
+      "types": "./dist/core/pricing/index.d.ts",
+      "import": "./dist/core/pricing/index.js",
+      "default": "./dist/core/pricing/index.js"
+    },
+    "./cost-accounting": {
+      "types": "./dist/core/cost-accounting/index.d.ts",
+      "import": "./dist/core/cost-accounting/index.js",
+      "default": "./dist/core/cost-accounting/index.js"
+    },
+    "./startup-finance": {
+      "types": "./dist/core/startup-finance/index.d.ts",
+      "import": "./dist/core/startup-finance/index.js",
+      "default": "./dist/core/startup-finance/index.js"
+    },
+    "./saas-economics": {
+      "types": "./dist/core/saas-economics/index.d.ts",
+      "import": "./dist/core/saas-economics/index.js",
+      "default": "./dist/core/saas-economics/index.js"
+    },
+    "./corporate-finance": {
+      "types": "./dist/core/corporate-finance/index.d.ts",
+      "import": "./dist/core/corporate-finance/index.js",
+      "default": "./dist/core/corporate-finance/index.js"
+    },
+    "./valuation": {
+      "types": "./dist/core/valuation/index.d.ts",
+      "import": "./dist/core/valuation/index.js",
+      "default": "./dist/core/valuation/index.js"
+    },
+    "./investment": {
+      "types": "./dist/core/investment/index.d.ts",
+      "import": "./dist/core/investment/index.js",
+      "default": "./dist/core/investment/index.js"
+    },
+    "./equity-markets": {
+      "types": "./dist/core/equity-markets/index.d.ts",
+      "import": "./dist/core/equity-markets/index.js",
+      "default": "./dist/core/equity-markets/index.js"
+    },
+    "./fixed-income": {
+      "types": "./dist/core/fixed-income/index.d.ts",
+      "import": "./dist/core/fixed-income/index.js",
+      "default": "./dist/core/fixed-income/index.js"
+    },
+    "./derivatives": {
+      "types": "./dist/core/derivatives/index.d.ts",
+      "import": "./dist/core/derivatives/index.js",
+      "default": "./dist/core/derivatives/index.js"
+    },
+    "./portfolio-management": {
+      "types": "./dist/core/portfolio-management/index.d.ts",
+      "import": "./dist/core/portfolio-management/index.js",
+      "default": "./dist/core/portfolio-management/index.js"
+    },
+    "./quantitative-analysis": {
+      "types": "./dist/core/quantitative-analysis/index.d.ts",
+      "import": "./dist/core/quantitative-analysis/index.js",
+      "default": "./dist/core/quantitative-analysis/index.js"
+    },
+    "./risk-management": {
+      "types": "./dist/core/risk-management/index.d.ts",
+      "import": "./dist/core/risk-management/index.js",
+      "default": "./dist/core/risk-management/index.js"
+    },
+    "./tax": {
+      "types": "./dist/core/tax/index.d.ts",
+      "import": "./dist/core/tax/index.js",
+      "default": "./dist/core/tax/index.js"
+    },
+    "./utils": {
+      "types": "./dist/core/utils/index.d.ts",
+      "import": "./dist/core/utils/index.js",
+      "default": "./dist/core/utils/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.typecheck.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify:package": "node scripts/verify-package.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run verify:package",
+    "prepack": "npm run build && npm run verify:package"
+  },
+  "dependencies": {
+    "@thezelijah/majik-money": "^2.2.0",
+    "decimal.js": "^10.6.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jedlsf/quanti-fi.git"
+  },
+  "homepage": "https://github.com/jedlsf/quanti-fi#readme",
+  "bugs": {
+    "url": "https://github.com/jedlsf/quanti-fi/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "financial-mathematics",
+    "quantitative-finance",
+    "financial-modeling",
+    "business-finance",
+    "typescript",
+    "majikah"
+  ]
+}

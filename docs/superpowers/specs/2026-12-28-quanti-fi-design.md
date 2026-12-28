@@ -1,6 +1,6 @@
 # QuantiFi Architecture Design
 
-**Status:** Proposed architecture for the greenfield repository  
+**Status:** Finalized architecture baseline; implementation proceeds by roadmap phase  
 **Date:** 2026-12-28  
 **Package:** @thezelijah/quanti-fi  
 **Public library class:** QuantiFi
@@ -11,7 +11,7 @@ QuantiFi will be a comprehensive, modular TypeScript SDK for financial mathemati
 
 The library is intended to be reusable by Majikah SDKs, especially Majik Product, Majik Service, and Majik Subscription. It centralizes financial formulas and calculation conventions so those packages do not develop subtly different implementations of the same pricing, costing, cash-flow, and financial metrics.
 
-The repository was empty when planning began. This design establishes the architecture before implementation.
+The repository began as a planning-only repository. The package foundation scaffold establishes the ESM package, strict TypeScript configuration, root façade, domain entrypoint placeholders, shared-core directory layout, and explicit subpath export map. It does not implement financial formulas; formula behavior is delivered and validated phase by phase.
 
 ## 2. Goals
 
@@ -131,7 +131,7 @@ The example establishes the intended call shape; final signatures are locked by 
 | src/core/risk-management | RiskManagement | @thezelijah/quanti-fi/risk-management |
 | src/core/tax | Tax | @thezelijah/quanti-fi/tax (cross-cutting capability; not a 19th formula domain) |
 
-Each domain folder owns its index.ts barrel, class file, domain-specific types, and focused tests. The root barrel re-exports stable domain APIs. The QuantiFi façade exposes the same classes without duplicating calculations.
+Each domain folder owns its index.ts barrel, static class file, domain-specific types, and focused tests. The foundation scaffold creates the barrel and an empty static class placeholder for every planned domain. These placeholders establish module boundaries only: they do not imply that any formula is implemented. The root barrel re-exports the placeholders, and the QuantiFi façade exposes the same class references without duplicating calculations.
 
 ## 6. Internal architecture and DRY rules
 
@@ -344,10 +344,12 @@ Each domain gets an explicit export-map entry with types, import, and default ta
 
 The package.json must expose:
 - . for the root barrel and QuantiFi façade,
-- one subpath for each of the 18 domains in the table above,
+- one explicit subpath for each of the 18 formula domains in the table above,
 - ./utils for src/core/utils/index.ts,
 - ./tax for src/core/tax/index.ts,
 - optional ./types only if a stable type-only entrypoint is warranted.
+
+The foundation scaffold must ensure every declared import and declaration target is emitted by the build and verified from the packed-package layout. Domain exports initially resolve to named placeholder classes; behavior is added in later phases.
 
 Use package verification to import the root and every declared subpath from the packed artifact, not only from the source tree.
 
@@ -403,7 +405,18 @@ Build the shared numeric and modelling foundations before domain implementation.
 
 The roadmap is staged in ROADMAP.md. Each major domain group should receive a focused follow-up implementation plan before code is written, with a formula-by-formula acceptance checklist derived from FORMULA_CATALOG.md.
 
-## 16. Acceptance criteria for the architecture
+## 16. Foundation scaffold boundary
+
+The initial repository scaffold includes:
+- A public ESM TypeScript package manifest with explicit export entries for the root, 18 formula domains, tax, and utils.
+- A root QuantiFi façade and named exports for all domain placeholder classes.
+- A source barrel and static placeholder class for each formula domain.
+- Dedicated shared-core folders and barrels for numeric, validation, errors, types, dates, cash flows, rates, curves, statistics, probability, linear algebra, solvers, modelling, tax, and utilities.
+- Build, typecheck, Vitest, and package-export verification configuration.
+
+These files are scaffolding. Empty classes and barrels are not formula implementations. The root CHECKLIST.md, ROADMAP.md, and MASTERPLAN.md are the operational project controls; the formula catalogue and research documents remain under docs/.
+
+## 17. Acceptance criteria for the architecture
 
 - All 18 domain names, public classes, and package paths are stable and documented.
 - Money is exclusively represented by Majik Money.

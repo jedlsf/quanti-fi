@@ -1,67 +1,69 @@
 # QuantiFi
 
-**QuantiFi** is a planned, modular TypeScript library for financial mathematics, quantitative finance, business finance, and financial modelling.
+**QuantiFi** is a modular TypeScript library for financial mathematics, quantitative finance, business finance, and financial modelling.
 
-- **Package:** @thezelijah/quanti-fi
-- **Language:** TypeScript
-- **Runtime:** ESM
-- **Money abstraction:** @thezelijah/majik-money
-- **Numerical arithmetic:** decimal.js
+- Package: @thezelijah/quanti-fi
+- Language: TypeScript
+- Runtime: ESM / NodeNext
+- Money abstraction: @thezelijah/majik-money
+- Numerical arithmetic: decimal.js
 
-> **Project status:** Architecture and implementation planning. The repository began empty; formula implementations have not yet been added.
+> Project status: Package foundation scaffold initialized. Public package, domain placeholders, and entrypoints are established; formula implementations are still pending.
+
+## Documentation and project controls
+
+- [Masterplan](MASTERPLAN.md)
+- [Roadmap](ROADMAP.md)
+- [Project checklist](CHECKLIST.md)
+- [Architecture design](docs/superpowers/specs/2026-12-28-quanti-fi-design.md)
+- [Tax profile and calculation context design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md)
+- [Formula coverage catalogue](docs/FORMULA_CATALOG.md)
+- [Financial formula research](docs/research/FORMULA_RESEARCH.md)
+- [Research source register](docs/research/SOURCE_REGISTER.md)
+- [Implementation plan](docs/superpowers/plans/2026-12-28-quanti-fi-implementation-plan.md)
+
+## Package setup
+
+~~~sh
+npm install
+~~~
+
+| Command | Purpose |
+|---|---|
+| npm run typecheck | Strict TypeScript validation |
+| npm test | Run Vitest |
+| npm run build | Clean and compile ESM JavaScript and declarations |
+| npm run verify:package | Verify root/domain/tax/utils export targets |
+| npm run check | Run the complete validation sequence |
+
+## Public entrypoints
+
+The package will provide the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. For example:
+
+~~~ts
+import { QuantiFi, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
+import { Pricing as PricingDomain } from "@thezelijah/quanti-fi/pricing";
+import { Tax as TaxDomain } from "@thezelijah/quanti-fi/tax";
+~~~
+
+The classes in the initial scaffold are placeholders with no formula methods. Their purpose is to establish module boundaries and export paths; they must not be treated as implemented calculation APIs.
 
 ## Design principles
 
 - One cohesive SDK with independent, tree-shakeable domain entrypoints.
-- A strongly typed static class for every financial domain.
+- A strongly typed static façade for every financial domain.
 - Shared, reusable, pure implementation primitives under src/core.
 - MajikMoney for every currency-bearing value; no competing Money abstraction.
 - Decimal arithmetic for financial scalar calculations and explicit numerical policies.
 - Strict TypeScript, no explicit or inferred any, and JSDoc for all public APIs.
-- Versioned, typed payload helpers under src/core/utils.
 - Explicit formulas, units, assumptions, conventions, and rounding behavior.
-
-## Documentation
-
-- [Architecture design](docs/superpowers/specs/2026-12-28-quanti-fi-design.md)
-- [Tax profile and calculation context design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md)
-- [Implementation plan](docs/superpowers/plans/2026-12-28-quanti-fi-implementation-plan.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Formula coverage catalogue](docs/FORMULA_CATALOG.md)
-- [Financial formula research](docs/research/FORMULA_RESEARCH.md)
-- [Research source register](docs/research/SOURCE_REGISTER.md)
-- [Research design](docs/superpowers/specs/2026-12-28-financial-formula-research-design.md)
-- [Research plan](docs/superpowers/plans/2026-12-28-financial-formula-research-plan.md)
-
-## Planned usage
-
-~~~ts
-import { MajikMoney } from "@thezelijah/majik-money";
-import { TimeValueOfMoney } from "@thezelijah/quanti-fi/time-value";
-
-const cashFlows = [
-  { period: 0, amount: MajikMoney.fromMajor("-100000", "PHP") },
-  { period: 1, amount: MajikMoney.fromMajor("60000", "PHP") },
-  { period: 2, amount: MajikMoney.fromMajor("60000", "PHP") },
-];
-
-const npv = TimeValueOfMoney.netPresentValue({
-  cashFlows,
-  discountRatePerPeriod: "0.10",
-});
-~~~
-
-The example illustrates the intended API shape; it is not executable until the corresponding implementation phase is complete.
+- Immutable caller-defined tax profiles and calculation contexts; no global tax configuration or implicit statutory defaults.
 
 ## Planned domains
 
 Basic financial mathematics, time value of money, loans and credit, accounting, business finance, pricing, cost accounting, startup finance, SaaS economics, corporate finance, valuation, investment mathematics, equity markets, fixed income, derivatives, portfolio management, quantitative analysis, and risk management.
 
-See the [formula catalogue](docs/FORMULA_CATALOG.md) for the complete scope and the [formula research guide](docs/research/FORMULA_RESEARCH.md) for equations, assumptions, convention decisions, and source references.
-
-## Tax configuration (planned)
-
-QuantiFi will provide reusable, immutable tax profiles and calculation contexts through the `@thezelijah/quanti-fi/tax` package subpath. Tax-aware formulas will accept an explicit tax application only where tax is mathematically relevant; no statutory rates, jurisdiction defaults, or global tax configuration will be assumed. See the [tax profile and calculation context design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md).
+Tax is a cross-cutting calculation capability, not a nineteenth formula domain. See the [formula catalogue](docs/FORMULA_CATALOG.md) and [tax design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md).
 
 ## Ecosystem relationship
 

@@ -1,7 +1,7 @@
 # QuantiFi Tax Profile and Calculation Context Design
 
 **Date:** 2026-12-28  
-**Status:** Approved architecture direction; implementation pending  
+**Status:** Finalized design; runtime implementation pending  
 **Package:** `@thezelijah/quanti-fi`  
 **Public package subpath:** `@thezelijah/quanti-fi/tax`  
 **Source module:** `src/core/tax/`
@@ -248,4 +248,4 @@ A future Majik Invoice adapter may translate its invoice tax details to QuantiFi
 
 ## 12. Implementation boundary
 
-This document establishes the approved architecture direction and public module boundary. Exact TypeScript signatures, task ordering, test fixtures, and final package export-map entries are recorded in the QuantiFi implementation plan before product code is written. No production implementation is part of this documentation change.
+The architecture and package boundary are finalized. The foundation scaffold creates the src/core/tax directory, module barrel, and named placeholder classes so the public ./tax export exists from the first package release. Profile factories, rule resolution, progressive/percentage calculations, application semantics, and their tests remain implementation work in the roadmap and QuantiFi implementation plan. No statutory rule database or default rates are introduced.
