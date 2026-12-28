@@ -1,6 +1,17 @@
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
-import type { TaxProfileInput, TaxJurisdiction, TaxRule, TaxRuleInput, TaxSourceMetadata } from "./tax-types.js";
-import { assertTaxRuleVersionsDoNotOverlap, normalizeTaxJurisdiction, normalizeTaxRule, normalizeTaxSource } from "./tax-rule.js";
+import type {
+  TaxProfileInput,
+  TaxJurisdiction,
+  TaxRule,
+  TaxRuleInput,
+  TaxSourceMetadata,
+} from "./tax-types.js";
+import {
+  assertTaxRuleVersionsDoNotOverlap,
+  normalizeTaxJurisdiction,
+  normalizeTaxRule,
+  normalizeTaxSource,
+} from "./tax-rule.js";
 
 /** Immutable caller-owned collection of versioned tax calculation rules. */
 export class TaxProfile {
@@ -20,11 +31,13 @@ export class TaxProfile {
   private constructor(input: TaxProfileInput) {
     this.id = input.id.trim();
     this.name = input.name.trim();
-    if (input.jurisdiction !== undefined) this.jurisdiction = normalizeTaxJurisdiction(input.jurisdiction);
+    if (input.jurisdiction !== undefined)
+      this.jurisdiction = normalizeTaxJurisdiction(input.jurisdiction);
     const rules = Array.from(input.rules, (rule) => normalizeTaxRule(rule));
     assertTaxRuleVersionsDoNotOverlap(rules);
     this.rules = Object.freeze(rules);
-    if (input.source !== undefined) this.source = normalizeTaxSource(input.source);
+    if (input.source !== undefined)
+      this.source = normalizeTaxSource(input.source);
     if (input.revision !== undefined) this.revision = input.revision.trim();
     Object.freeze(this);
   }
@@ -37,19 +50,37 @@ export class TaxProfile {
    */
   public static create(input: TaxProfileInput): TaxProfile {
     if (input === null || typeof input !== "object") {
-      throw new QuantiFiError("INVALID_TAX_PROFILE", "Tax profile input must be an object.");
+      throw new QuantiFiError(
+        "INVALID_TAX_PROFILE",
+        "Tax profile input must be an object.",
+      );
     }
     if (typeof input.id !== "string" || input.id.trim().length === 0) {
-      throw new QuantiFiError("INVALID_TAX_PROFILE", "Tax profile id must be a non-empty string.");
+      throw new QuantiFiError(
+        "INVALID_TAX_PROFILE",
+        "Tax profile id must be a non-empty string.",
+      );
     }
     if (typeof input.name !== "string" || input.name.trim().length === 0) {
-      throw new QuantiFiError("INVALID_TAX_PROFILE", "Tax profile name must be a non-empty string.");
+      throw new QuantiFiError(
+        "INVALID_TAX_PROFILE",
+        "Tax profile name must be a non-empty string.",
+      );
     }
     if (!Array.isArray(input.rules)) {
-      throw new QuantiFiError("INVALID_TAX_PROFILE", "Tax profile rules must be an array.");
+      throw new QuantiFiError(
+        "INVALID_TAX_PROFILE",
+        "Tax profile rules must be an array.",
+      );
     }
-    if (input.revision !== undefined && (typeof input.revision !== "string" || input.revision.trim().length === 0)) {
-      throw new QuantiFiError("INVALID_TAX_PROFILE", "Tax profile revision must be a non-empty string.");
+    if (
+      input.revision !== undefined &&
+      (typeof input.revision !== "string" || input.revision.trim().length === 0)
+    ) {
+      throw new QuantiFiError(
+        "INVALID_TAX_PROFILE",
+        "Tax profile revision must be a non-empty string.",
+      );
     }
     return new TaxProfile(input);
   }
@@ -78,16 +109,29 @@ export class TaxProfile {
    */
   public withoutRule(ruleId: string, version?: string): TaxProfile {
     if (typeof ruleId !== "string" || ruleId.trim().length === 0) {
-      throw new QuantiFiError("INVALID_TAX_PROFILE", "ruleId must be a non-empty string.");
+      throw new QuantiFiError(
+        "INVALID_TAX_PROFILE",
+        "ruleId must be a non-empty string.",
+      );
     }
-    if (version !== undefined && (typeof version !== "string" || version.trim().length === 0)) {
-      throw new QuantiFiError("INVALID_TAX_PROFILE", "version must be a non-empty string when supplied.");
+    if (
+      version !== undefined &&
+      (typeof version !== "string" || version.trim().length === 0)
+    ) {
+      throw new QuantiFiError(
+        "INVALID_TAX_PROFILE",
+        "version must be a non-empty string when supplied.",
+      );
     }
     const selectedVersion = version?.trim();
     return TaxProfile.create({
       id: this.id,
       name: this.name,
-      rules: this.rules.filter((rule) => rule.id !== ruleId.trim() || (version !== undefined && rule.version !== selectedVersion)),
+      rules: this.rules.filter(
+        (rule) =>
+          rule.id !== ruleId.trim() ||
+          (version !== undefined && rule.version !== selectedVersion),
+      ),
       ...(this.jurisdiction ? { jurisdiction: this.jurisdiction } : {}),
       ...(this.source ? { source: this.source } : {}),
       ...(this.revision ? { revision: this.revision } : {}),
@@ -107,12 +151,24 @@ export class TaxProfile {
     readonly revision?: string | null;
   }): TaxProfile {
     if (updates === null || typeof updates !== "object") {
-      throw new QuantiFiError("INVALID_TAX_PROFILE", "Profile updates must be an object.");
+      throw new QuantiFiError(
+        "INVALID_TAX_PROFILE",
+        "Profile updates must be an object.",
+      );
     }
     const nextName = updates.name ?? this.name;
-    const nextJurisdiction = updates.jurisdiction === undefined ? this.jurisdiction : updates.jurisdiction ?? undefined;
-    const nextSource = updates.source === undefined ? this.source : updates.source ?? undefined;
-    const nextRevision = updates.revision === undefined ? this.revision : updates.revision ?? undefined;
+    const nextJurisdiction =
+      updates.jurisdiction === undefined
+        ? this.jurisdiction
+        : (updates.jurisdiction ?? undefined);
+    const nextSource =
+      updates.source === undefined
+        ? this.source
+        : (updates.source ?? undefined);
+    const nextRevision =
+      updates.revision === undefined
+        ? this.revision
+        : (updates.revision ?? undefined);
     return TaxProfile.create({
       id: this.id,
       name: nextName,

@@ -17,15 +17,22 @@ export function calculateTax(input: {
   readonly application: TaxApplication;
 }): TaxCalculationResult {
   if (input === null || typeof input !== "object") {
-    throw new QuantiFiError("INVALID_ARGUMENT", "Tax calculation input must be an object.");
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "Tax calculation input must be an object.",
+    );
   }
   const taxableBase = assertMoney(input.taxableBase);
   const base = moneyToDecimal(taxableBase);
   if (base.lt(0)) {
-    throw new QuantiFiError("UNSUPPORTED_TAX_BASE", "Negative taxable bases are not supported by the initial tax engine.", {
-      taxableBase: base.toString(),
-      currency: taxableBase.currency.code,
-    });
+    throw new QuantiFiError(
+      "UNSUPPORTED_TAX_BASE",
+      "Negative taxable bases are not supported by the initial tax engine.",
+      {
+        taxableBase: base.toString(),
+        currency: taxableBase.currency.code,
+      },
+    );
   }
   const resolved = resolveTaxRule(input.application);
   let taxAmount = new QuantiFiDecimal(0);
@@ -50,7 +57,9 @@ export function calculateTax(input: {
       lower = upper;
     }
   }
-  const effectiveRate = base.isZero() ? new QuantiFiDecimal(0) : taxAmount.div(base);
+  const effectiveRate = base.isZero()
+    ? new QuantiFiDecimal(0)
+    : taxAmount.div(base);
   const result: {
     taxableBase: typeof taxableBase;
     taxAmount: typeof taxableBase;
@@ -71,8 +80,11 @@ export function calculateTax(input: {
     ruleVersion: resolved.rule.version,
     calculationKind: resolved.calculation.kind,
   };
-  if (resolved.rule.treatment !== undefined) result.treatment = resolved.rule.treatment;
-  if (resolved.effectiveDate !== undefined) result.effectiveDate = resolved.effectiveDate;
-  if (resolved.jurisdiction !== undefined) result.jurisdiction = resolved.jurisdiction;
+  if (resolved.rule.treatment !== undefined)
+    result.treatment = resolved.rule.treatment;
+  if (resolved.effectiveDate !== undefined)
+    result.effectiveDate = resolved.effectiveDate;
+  if (resolved.jurisdiction !== undefined)
+    result.jurisdiction = resolved.jurisdiction;
   return Object.freeze(result);
 }

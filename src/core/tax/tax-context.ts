@@ -33,8 +33,15 @@ export class TaxContext {
    * @throws QuantiFiError When the profile is not a TaxProfile or the date is invalid.
    */
   public static create(input: TaxContextInput): TaxContext {
-    if (input === null || typeof input !== "object" || !(input.profile instanceof TaxProfile)) {
-      throw new QuantiFiError("INVALID_TAX_CONTEXT", "TaxContext requires a TaxProfile instance.");
+    if (
+      input === null ||
+      typeof input !== "object" ||
+      !(input.profile instanceof TaxProfile)
+    ) {
+      throw new QuantiFiError(
+        "INVALID_TAX_CONTEXT",
+        "TaxContext requires a TaxProfile instance.",
+      );
     }
     return new TaxContext(input);
   }
@@ -47,7 +54,9 @@ export class TaxContext {
   public withDefaultEffectiveDate(effectiveDate: string | null): TaxContext {
     return TaxContext.create({
       profile: this.profile,
-      ...(effectiveDate === null ? {} : { defaultEffectiveDate: effectiveDate }),
+      ...(effectiveDate === null
+        ? {}
+        : { defaultEffectiveDate: effectiveDate }),
     });
   }
 
@@ -59,7 +68,9 @@ export class TaxContext {
   public withProfile(profile: TaxProfile): TaxContext {
     return TaxContext.create({
       profile,
-      ...(this.defaultEffectiveDate ? { defaultEffectiveDate: this.defaultEffectiveDate } : {}),
+      ...(this.defaultEffectiveDate
+        ? { defaultEffectiveDate: this.defaultEffectiveDate }
+        : {}),
     });
   }
 }

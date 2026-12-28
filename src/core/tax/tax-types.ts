@@ -3,7 +3,11 @@ import type { DateOnly } from "../types/financial.js";
 import type { TaxContext } from "./tax-context.js";
 
 /** Calculation and settlement role assigned by the caller to a tax rule. */
-export type TaxTreatment = "additive" | "withholding" | "deduction" | "informational";
+export type TaxTreatment =
+  | "additive"
+  | "withholding"
+  | "deduction"
+  | "informational";
 
 /** A tax rate expressed as a decimal fraction; decimal strings are preferred. */
 export type TaxRateInput = string | number;
@@ -72,7 +76,9 @@ export interface ProgressiveTaxCalculation {
 }
 
 /** Immutable, normalized percentage or progressive tax model. */
-export type TaxCalculation = PercentageTaxCalculation | ProgressiveTaxCalculation;
+export type TaxCalculation =
+  | PercentageTaxCalculation
+  | ProgressiveTaxCalculation;
 
 /** Input for one version of a caller-owned tax rule. */
 export interface TaxRuleInput {
