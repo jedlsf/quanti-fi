@@ -226,6 +226,16 @@ describe("Tax.calculate", () => {
     }]), "CURRENCY_MISMATCH");
   });
 
+  it("rejects malformed per-call overrides with a typed error", () => {
+    const context = TaxContext.create({ profile: profile([
+      { id: "sales", version: "v1", calculation: { kind: "percentage", rate: "0.1" } },
+    ]) });
+    expectError(() => Tax.calculate({
+      taxableBase: money("100"),
+      application: { context, ruleId: "sales", override: null as never },
+    }), "INVALID_TAX_APPLICATION");
+  });
+
   it("rejects currency mismatches and negative taxable bases", () => {
     const taxProfile = profile([{
       id: "income",

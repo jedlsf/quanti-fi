@@ -63,6 +63,10 @@ export function resolveTaxRule(application: TaxApplication): ResolvedTaxRule {
     });
   }
   const rule = matches[0];
+  if (application.override !== undefined
+    && (application.override === null || typeof application.override !== "object" || !("calculation" in application.override))) {
+    throw new QuantiFiError("INVALID_TAX_APPLICATION", "A tax rule override must provide a calculation model.");
+  }
   const calculation = application.override === undefined
     ? rule.calculation
     : normalizeTaxCalculation(application.override.calculation);
