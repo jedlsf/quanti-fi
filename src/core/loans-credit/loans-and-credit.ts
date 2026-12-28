@@ -29,7 +29,7 @@ import type {
   PhilippineBspEirInput,
   PhilippineBspEirResult,
   SimplifiedExpectedCreditLossInput,
-  USRegZAprInput,
+  USRegZClosedEndAprInput,
   USRegZAprResult,
 } from "./types.js";
 
@@ -158,7 +158,7 @@ export class LoansAndCredit {
    * @param input Amount financed, consecutive positive payments, periods per year, and method.
    * @returns Nominal APR and related periodic/effective annual rates.
    */
-  public static usRegZClosedEndApr(input: USRegZAprInput): USRegZAprResult {
+  public static usRegZClosedEndApr(input: USRegZClosedEndAprInput): USRegZAprResult {
     assertMoney(input.amountFinanced);
     if (!moneyToDecimal(input.amountFinanced).gt(0)) {
       throw new QuantiFiError("INVALID_ARGUMENT", "amountFinanced must be greater than zero.");
