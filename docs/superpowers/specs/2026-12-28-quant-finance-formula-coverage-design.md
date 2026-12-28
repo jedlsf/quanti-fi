@@ -189,10 +189,10 @@ No formula method is moved to `Implemented` by creating this scaffold. Formula s
 
 ## 11. References informing the scope
 
-- Steven E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models* (2004): Brownian motion, continuous-time stochastic calculus, martingales, risk-neutral pricing, and related derivative models.
-- J. L. Kelly Jr. (1956), *A New Interpretation of Information Rate*: expected-log-growth foundation for the Kelly criterion.
-- Alan Moreira and Tyler Muir (2017), *Volatility-Managed Portfolios*: volatility-managed exposure as a distinct portfolio strategy and its empirical assumptions.
-- Siegrist, *Probability, Mathematical Statistics, and Stochastic Processes*: Bayes' theorem, expectation, conditional expectation, and distribution foundations.
+- Steven E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models* (2004), [Springer](https://link.springer.com/book/9780387401010): Brownian motion, continuous-time stochastic calculus, martingales, risk-neutral pricing, and related derivative models.
+- J. L. Kelly Jr. (1956), *A New Interpretation of Information Rate*, [DOI](https://doi.org/10.1002/j.1538-7305.1956.tb03809.x): expected-log-growth foundation for the Kelly criterion.
+- Alan Moreira and Tyler Muir (2017), *Volatility-Managed Portfolios*, [DOI](https://doi.org/10.1111/jofi.12513): volatility-managed exposure as a distinct portfolio strategy and its empirical assumptions.
+- Siegrist, *Probability, Mathematical Statistics, and Stochastic Processes*, [LibreTexts](https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes): Bayes' theorem, expectation, conditional expectation, and distribution foundations.
 - Existing source register references remain applicable for Sharpe, CAPM, Markowitz portfolio variance, OLS, normal-parametric risk, and Black–Scholes–Merton.
 
 The detailed source identifiers and source limitations are to be added to `docs/research/SOURCE_REGISTER.md` during the approved documentation update.
