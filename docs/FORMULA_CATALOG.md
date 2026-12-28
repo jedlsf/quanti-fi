@@ -2,6 +2,8 @@
 
 This catalogue defines the initial functional scope. Every item begins as **Planned**. A formula moves to **Implemented** only when its implementation, JSDoc, tests, and public export are complete; it moves to **Validated** after reference and invariant tests have been reviewed.
 
+Tax profiles and tax calculation contexts are a shared capability under `src/core/tax/`, exposed through `@thezelijah/quanti-fi/tax`. They are not a nineteenth formula domain. Domain formulas opt in only where tax is relevant and must identify the selected rule and taxable base explicitly.
+
 **Status key:** Planned · In progress · Implemented · Validated · Deferred
 
 | Domain | Class | Formula and model coverage |
@@ -11,12 +13,12 @@ This catalogue defines the initial functional scope. Every item begins as **Plan
 | Loans and credit | LoansAndCredit | Payment amount; principal/interest split; amortization schedules; total interest; APR and EAR; nominal/effective rate conversion; accrued interest; balloon payment; early payoff; remaining balance; loan-to-value; debt-service coverage; credit/default probability inputs and loss metrics where supported by explicit assumptions. |
 | Accounting mathematics | Accounting | Straight-line, declining-balance, double-declining-balance, sum-of-years-digits, and units-of-production depreciation; intangible amortization; accrual and deferral calculations; prepayments; working capital; current/quick ratios; income statement, balance sheet, and cash-flow statement calculations from typed inputs. |
 | Business finance | BusinessFinance | Revenue and expense totals; gross, operating, and net profit; gross/operating/net margins; contribution margin; contribution per unit; break-even volume and revenue; target-profit volume; operating leverage; revenue growth and expense ratios. |
-| Pricing | Pricing | Cost-plus pricing; markup vs. margin conversion; target gross-margin price; target contribution price; discounts and stacked discounts; tax-inclusive/exclusive price components where jurisdictional rates are explicit; tier/volume pricing; price elasticity; revenue-maximization inputs; value-based pricing models with explicit reference value and value-capture assumptions. |
+| Pricing | Pricing | Cost-plus pricing; markup vs. margin conversion; target gross-margin price; target contribution price; discounts and stacked discounts; tax-inclusive/exclusive price components using an explicit TaxApplication and caller-defined rule; tier/volume pricing; price elasticity; revenue-maximization inputs; value-based pricing models with explicit reference value and value-capture assumptions. |
 | Cost accounting | CostAccounting | COGS; direct/indirect cost classification; fixed/variable/mixed costs; cost-volume-profit; overhead allocation; absorption costing; activity-based costing; standard costing; cost variance; unit and batch costing; allocated cost per service/product unit. |
 | Startup finance | StartupFinance | Gross and net burn; historical and projected burn; cash runway; time-varying runway; cash-flow forecast; cash shortfall; funding requirement; minimum cash reserve; funding-round sizing; pre-/post-money valuation inputs; ownership dilution; share issuance and cap-table scenarios. |
 | SaaS economics | SaaSEconomics | MRR and ARR; new/expansion/contraction/churned MRR; ARR bridge; ARPA/ARPU; customer and revenue churn; gross and net revenue retention; CAC; LTV variants; gross-margin-adjusted LTV; CAC payback; cohort retention; expansion revenue; subscription revenue forecasts. |
-| Corporate finance | CorporateFinance | CAPM; cost of equity; after-tax cost of debt; WACC; capital structure weights; leverage; unlevered/beta relevering; capital budgeting; project cash flows; hurdle rates; debt/equity funding comparisons. |
-| Valuation | Valuation | DCF; FCFF; FCFE; DDM; enterprise value; equity value; terminal value by Gordon growth and exit multiple; discount-period conventions; comparable-company analysis; trading and transaction multiples; sensitivity tables; scenario valuations. |
+| Corporate finance | CorporateFinance | CAPM; cost of equity; after-tax cost of debt; WACC with an explicit selected tax rule or caller-supplied tax assumption; capital structure weights; leverage; unlevered/beta relevering; capital budgeting; project cash flows; hurdle rates; debt/equity funding comparisons. |
+| Valuation | Valuation | DCF; FCFF; FCFE; NOPAT and tax-adjusted cash-flow variants with explicit taxable bases and selected tax assumptions; DDM; enterprise value; equity value; terminal value by Gordon growth and exit multiple; discount-period conventions; comparable-company analysis; trading and transaction multiples; sensitivity tables; scenario valuations. |
 | Investment mathematics | Investment | ROI; ROIC; ROE; ROA; holding-period return; annualized return; CAGR; time-weighted return; money-weighted return; dividend return; risk-adjusted returns (Sharpe, Sortino, Treynor, Information ratio, and Jensen's alpha); realized/unrealized return; investment gain/loss; return attribution. |
 | Equity markets | EquityMarkets | Share price/market capitalization relationships; EPS; diluted EPS inputs; dividend per share; dividend yield; earnings yield; P/E; P/B; P/S; EV/EBITDA; beta; historical price and return volatility; equity return; split-adjusted price/holding metrics when adjustment inputs are explicit. |
 | Bonds and fixed income | FixedIncome | Coupon cash flows; bond price; clean and dirty price; accrued interest; current yield; YTM; YTC; yield-to-worst inputs; discount/premium; duration (Macaulay and modified); convexity; cash-flow schedule; day-count accrual; spot/forward rates; discount and yield curves. |
@@ -36,6 +38,24 @@ The following are cross-cutting primitives under src/core/modeling, not duplicat
 - Sensitivity grids and parameter shocks.
 - Model composition and dependency validation.
 - Consistent result metadata and calculation diagnostics.
+
+## Cross-cutting Tax capability
+
+The Tax module supplies reusable rules and tax calculations; it does not decide which tax applies to a formula. The following integration points are planned and must remain explicit:
+
+| Domain | Planned tax-aware use | Boundary |
+|---|---|---|
+| Pricing | Tax-inclusive/exclusive price decomposition and tax-added price | The price basis and selected rule are explicit; inclusive handling is not inferred from a rate alone. |
+| Business finance | After-tax profit and net-income calculations | Revenue, deductible costs, taxable base, and tax treatment remain explicit inputs. |
+| Startup finance | Tax-related cash-flow assumptions in forecasts | Only caller-provided tax amounts/rules enter projections; do not infer company tax liability. |
+| Corporate finance | After-tax cost of debt, WACC tax shield, and tax-sensitive leverage assumptions | Interest deductibility and the applicable marginal/effective rate are explicit assumptions. |
+| Valuation | NOPAT, tax-adjusted FCFF, and supported FCFE variants | Tax is applied to the named taxable base; FCFF/FCFE definitions and discount-rate pairing remain explicit. |
+| Investment, equity, fixed income, and derivatives | Optional after-tax return, dividend/withholding, yield, or payoff variants | Implement only as separately named or configured formulas with explicit cash-flow, holding-period, and jurisdiction assumptions. |
+| Accounting | Explicit tax expense arithmetic where supported | This does not implement deferred-tax accounting or claim IFRS/PFRS/US GAAP compliance. |
+| SaaS economics | Gross collection vs. recognized revenue distinctions | Sales/VAT collected on behalf of a taxing authority must not silently be treated as recognized revenue. |
+| Loans and credit | Tax/fee treatment only when a named calculation requires it | Do not conflate tax with finance charges or silently include/exclude it from APR/EIR; jurisdictional disclosure methods remain separate. |
+
+Tax-free behavior remains the default when a formula has no tax application. Each tax-aware method must document the taxable base, rule selection, rate basis, calculation date, and how its result affects the formula. A profile's other rules are never auto-applied.
 
 ## Formula implementation record
 
