@@ -1,4 +1,7 @@
-import { QuantiFiDecimal, type QuantiFiDecimalInstance } from "./decimal-context.js";
+import {
+  QuantiFiDecimal,
+  type QuantiFiDecimalInstance,
+} from "./decimal-context.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import type { Decimal } from "decimal.js";
 
@@ -16,10 +19,19 @@ export function toDecimal(value: DecimalInput): QuantiFiDecimalInstance {
   try {
     result = new QuantiFiDecimal(value);
   } catch (cause) {
-    throw new QuantiFiError("INVALID_NUMBER", "Value is not a valid decimal input.", {}, { cause });
+    throw new QuantiFiError(
+      "INVALID_NUMBER",
+      "Value is not a valid decimal input.",
+      {},
+      { cause },
+    );
   }
   if (!result.isFinite()) {
-    throw new QuantiFiError("NON_FINITE_NUMBER", "Decimal input must be finite.", { value: String(value) });
+    throw new QuantiFiError(
+      "NON_FINITE_NUMBER",
+      "Decimal input must be finite.",
+      { value: String(value) },
+    );
   }
   return result;
 }

@@ -8,8 +8,16 @@ import { parseDateOnly } from "../dates/financial-date.js";
 import { createCashFlow } from "../cash-flow/cash-flow.js";
 import { CashFlowSeries } from "../cash-flow/cash-flow-series.js";
 import { TimeValueOfMoney } from "../time-value/time-value-of-money.js";
-import { periodicToEffectiveAnnual, periodicToNominalAnnual } from "../rates/rate-conversion.js";
-import { calculateAmortizationSchedule, calculateLoanPayment, calculateRemainingBalance, sumLoanAmounts } from "./amortization.js";
+import {
+  periodicToEffectiveAnnual,
+  periodicToNominalAnnual,
+} from "../rates/rate-conversion.js";
+import {
+  calculateAmortizationSchedule,
+  calculateLoanPayment,
+  calculateRemainingBalance,
+  sumLoanAmounts,
+} from "./amortization.js";
 import {
   calculateAccruedInterest,
   calculateDebtServiceCoverage,
@@ -34,12 +42,24 @@ import type {
 } from "./types.js";
 
 /** Unique converged root required for a scalar disclosed rate calculation. */
-function uniqueConvergedRate(result: ReturnType<typeof TimeValueOfMoney.irr>, label: string): QuantiFiDecimalInstance {
-  if (result.status !== "unique-root" || result.roots.length !== 1 || !result.roots[0].converged) {
-    throw new QuantiFiError("INVALID_ARGUMENT", label + " did not produce one converged rate in the configured search interval.", {
-      status: result.status,
-      candidates: result.roots.length,
-    });
+function uniqueConvergedRate(
+  result: ReturnType<typeof TimeValueOfMoney.irr>,
+  label: string,
+): QuantiFiDecimalInstance {
+  if (
+    result.status !== "unique-root" ||
+    result.roots.length !== 1 ||
+    !result.roots[0].converged
+  ) {
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      label +
+        " did not produce one converged rate in the configured search interval.",
+      {
+        status: result.status,
+        candidates: result.roots.length,
+      },
+    );
   }
   return result.roots[0].rate;
 }
@@ -71,7 +91,9 @@ export class LoansAndCredit {
    * @param input Loan terms and optional contractual payment.
    * @returns Frozen amortization rows.
    */
-  public static amortizationSchedule(input: AmortizationInput): readonly AmortizationRow[] {
+  public static amortizationSchedule(
+    input: AmortizationInput,
+  ): readonly AmortizationRow[] {
     return calculateAmortizationSchedule(input);
   }
 
@@ -82,7 +104,11 @@ export class LoansAndCredit {
    * @returns Total interest in the schedule currency.
    */
   public static totalInterest(rows: readonly AmortizationRow[]): MajikMoney {
-    if (rows.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one amortization row is required.");
+    if (rows.length === 0)
+      throw new QuantiFiError(
+        "EMPTY_COLLECTION",
+        "At least one amortization row is required.",
+      );
     return sumLoanAmounts(rows.map((row) => row.interest));
   }
 
@@ -92,7 +118,9 @@ export class LoansAndCredit {
    * @param input Periodic rate and number of periods per year.
    * @returns Effective annual rate as a decimal fraction.
    */
-  public static effectiveAnnualRate(input: EffectiveRateInput): QuantiFiDecimalInstance {
+  public static effectiveAnnualRate(
+    input: EffectiveRateInput,
+  ): QuantiFiDecimalInstance {
     return periodicToEffectiveAnnual(input.periodicRate, input.periodsPerYear);
   }
 
@@ -102,7 +130,9 @@ export class LoansAndCredit {
    * @param input Effective periodic rate and number of periods per year.
    * @returns Nominal annual rate as a decimal fraction.
    */
-  public static nominalAnnualRate(input: EffectiveRateInput): QuantiFiDecimalInstance {
+  public static nominalAnnualRate(
+    input: EffectiveRateInput,
+  ): QuantiFiDecimalInstance {
     return periodicToNominalAnnual(input.periodicRate, input.periodsPerYear);
   }
 
@@ -124,7 +154,12 @@ export class LoansAndCredit {
    * @returns Currency-rounded outstanding balance.
    */
   public static remainingBalance(input: BalloonPaymentInput): MajikMoney {
-    return calculateRemainingBalance(input.principal, input.periodicRate, input.payment, input.paymentsMade);
+    return calculateRemainingBalance(
+      input.principal,
+      input.periodicRate,
+      input.payment,
+      input.paymentsMade,
+    );
   }
 
   /**
@@ -144,7 +179,11 @@ export class LoansAndCredit {
    * @returns Currency-rounded payoff amount.
    */
   public static payoffAmount(input: PayoffAmountInput): MajikMoney {
-    const values = [input.remainingBalance, ...(input.accruedInterest ? [input.accruedInterest] : []), ...(input.fees ? [input.fees] : [])];
+    const values = [
+      input.remainingBalance,
+      ...(input.accruedInterest ? [input.accruedInterest] : []),
+      ...(input.fees ? [input.fees] : []),
+    ];
     assertSameCurrency(values);
     return sumLoanAmounts(values);
   }
@@ -158,36 +197,71 @@ export class LoansAndCredit {
    * @param input Amount financed, consecutive positive payments, periods per year, and method.
    * @returns Nominal APR and related periodic/effective annual rates.
    */
-  public static usRegZClosedEndApr(input: USRegZClosedEndAprInput): USRegZAprResult {
+  public static usRegZClosedEndApr(
+    input: USRegZClosedEndAprInput,
+  ): USRegZAprResult {
     assertMoney(input.amountFinanced);
     if (!moneyToDecimal(input.amountFinanced).gt(0)) {
-      throw new QuantiFiError("INVALID_ARGUMENT", "amountFinanced must be greater than zero.");
+      throw new QuantiFiError(
+        "INVALID_ARGUMENT",
+        "amountFinanced must be greater than zero.",
+      );
     }
     assertPeriod(input.periodsPerYear, { allowZero: false });
-    if (input.payments.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one payment is required.");
-    const amounts = [input.amountFinanced, ...input.payments.map((payment) => payment.amount)];
+    if (input.payments.length === 0)
+      throw new QuantiFiError(
+        "EMPTY_COLLECTION",
+        "At least one payment is required.",
+      );
+    const amounts = [
+      input.amountFinanced,
+      ...input.payments.map((payment) => payment.amount),
+    ];
     const currency = assertSameCurrency(amounts);
     const ordered = [...input.payments].sort((a, b) => a.period - b.period);
     ordered.forEach((payment, index) => {
       assertPeriod(payment.period, { allowZero: false });
       if (payment.period !== index + 1) {
-        throw new QuantiFiError("INVALID_PERIOD", "Regular US APR payments must occur in consecutive periods beginning at period one.");
+        throw new QuantiFiError(
+          "INVALID_PERIOD",
+          "Regular US APR payments must occur in consecutive periods beginning at period one.",
+        );
       }
       if (!moneyToDecimal(payment.amount).gt(0)) {
-        throw new QuantiFiError("INVALID_ARGUMENT", "APR payments must be greater than zero.");
+        throw new QuantiFiError(
+          "INVALID_ARGUMENT",
+          "APR payments must be greater than zero.",
+        );
       }
     });
     const flows = [
-      createCashFlow({ amount: decimalToMoney(moneyToDecimal(input.amountFinanced).neg(), currency), timing: { type: "period", period: 0 } }),
-      ...ordered.map((payment) => createCashFlow({ amount: payment.amount, timing: { type: "period", period: payment.period } })),
+      createCashFlow({
+        amount: decimalToMoney(
+          moneyToDecimal(input.amountFinanced).neg(),
+          currency,
+        ),
+        timing: { type: "period", period: 0 },
+      }),
+      ...ordered.map((payment) =>
+        createCashFlow({
+          amount: payment.amount,
+          timing: { type: "period", period: payment.period },
+        }),
+      ),
     ];
-    const root = uniqueConvergedRate(TimeValueOfMoney.irr(CashFlowSeries.create(flows), input.searchOptions), "US closed-end APR");
+    const root = uniqueConvergedRate(
+      TimeValueOfMoney.irr(CashFlowSeries.create(flows), input.searchOptions),
+      "US closed-end APR",
+    );
     const nominalApr = root.mul(input.periodsPerYear);
     return Object.freeze({
       method: input.method,
       unitPeriodRate: root,
       nominalApr,
-      effectiveAnnualRate: periodicToEffectiveAnnual(root, input.periodsPerYear),
+      effectiveAnnualRate: periodicToEffectiveAnnual(
+        root,
+        input.periodsPerYear,
+      ),
       jurisdiction: "US",
     });
   }
@@ -201,28 +275,71 @@ export class LoansAndCredit {
    * @param input Net proceeds, origination date, actual payments, and day-count basis.
    * @returns Solved effective annual rate with jurisdiction/method metadata.
    */
-  public static philippineBspBankEffectiveInterestRate(input: PhilippineBspEirInput): PhilippineBspEirResult {
+  public static philippineBspBankEffectiveInterestRate(
+    input: PhilippineBspEirInput,
+  ): PhilippineBspEirResult {
     assertMoney(input.netProceeds);
     if (!moneyToDecimal(input.netProceeds).gt(0)) {
-      throw new QuantiFiError("INVALID_ARGUMENT", "netProceeds must be greater than zero.");
+      throw new QuantiFiError(
+        "INVALID_ARGUMENT",
+        "netProceeds must be greater than zero.",
+      );
     }
     const origin = parseDateOnly(input.originationDate);
-    if (input.payments.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one dated loan payment is required.");
-    const currency = assertSameCurrency([input.netProceeds, ...input.payments.map((payment) => payment.amount)]);
-    const payments = [...input.payments].sort((a, b) => a.date.localeCompare(b.date));
+    if (input.payments.length === 0)
+      throw new QuantiFiError(
+        "EMPTY_COLLECTION",
+        "At least one dated loan payment is required.",
+      );
+    const currency = assertSameCurrency([
+      input.netProceeds,
+      ...input.payments.map((payment) => payment.amount),
+    ]);
+    const payments = [...input.payments].sort((a, b) =>
+      a.date.localeCompare(b.date),
+    );
     for (const payment of payments) {
       const date = parseDateOnly(payment.date);
-      if (date <= origin) throw new QuantiFiError("INVALID_DATE", "Loan payments must be dated after origination.", { date: payment.date });
-      if (!moneyToDecimal(payment.amount).gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "Loan payments must be greater than zero.");
+      if (date <= origin)
+        throw new QuantiFiError(
+          "INVALID_DATE",
+          "Loan payments must be dated after origination.",
+          { date: payment.date },
+        );
+      if (!moneyToDecimal(payment.amount).gt(0))
+        throw new QuantiFiError(
+          "INVALID_ARGUMENT",
+          "Loan payments must be greater than zero.",
+        );
     }
     const flows = [
-      createCashFlow({ amount: decimalToMoney(moneyToDecimal(input.netProceeds).neg(), currency), timing: { type: "date", date: origin } }),
-      ...payments.map((payment) => createCashFlow({ amount: payment.amount, timing: { type: "date", date: parseDateOnly(payment.date) } })),
+      createCashFlow({
+        amount: decimalToMoney(
+          moneyToDecimal(input.netProceeds).neg(),
+          currency,
+        ),
+        timing: { type: "date", date: origin },
+      }),
+      ...payments.map((payment) =>
+        createCashFlow({
+          amount: payment.amount,
+          timing: { type: "date", date: parseDateOnly(payment.date) },
+        }),
+      ),
     ];
     const datedSeries = CashFlowSeries.create(flows);
-    const result = TimeValueOfMoney.xirr(datedSeries, origin, input.dayCountConvention, input.searchOptions);
+    const result = TimeValueOfMoney.xirr(
+      datedSeries,
+      origin,
+      input.dayCountConvention,
+      input.searchOptions,
+    );
     const rate = uniqueConvergedRate(result, "Philippine BSP bank EIR");
-    return Object.freeze({ effectiveAnnualRate: rate, jurisdiction: "PH", method: "BSP_BANK_EIR" });
+    return Object.freeze({
+      effectiveAnnualRate: rate,
+      jurisdiction: "PH",
+      method: "BSP_BANK_EIR",
+    });
   }
 
   /**
@@ -241,7 +358,9 @@ export class LoansAndCredit {
    * @param input Net operating income and debt service in the same currency.
    * @returns Debt-service coverage as a decimal ratio.
    */
-  public static debtServiceCoverageRatio(input: DebtServiceCoverageInput): QuantiFiDecimalInstance {
+  public static debtServiceCoverageRatio(
+    input: DebtServiceCoverageInput,
+  ): QuantiFiDecimalInstance {
     return calculateDebtServiceCoverage(input);
   }
 
@@ -251,7 +370,9 @@ export class LoansAndCredit {
    * @param input Probability of default, loss given default, and exposure at default.
    * @returns Currency-rounded simplified expected loss.
    */
-  public static simplifiedExpectedCreditLoss(input: SimplifiedExpectedCreditLossInput): MajikMoney {
+  public static simplifiedExpectedCreditLoss(
+    input: SimplifiedExpectedCreditLossInput,
+  ): MajikMoney {
     return calculateSimplifiedExpectedCreditLoss(input);
   }
 

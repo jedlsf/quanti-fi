@@ -1,16 +1,28 @@
 import type { MajikMoney } from "@thezelijah/majik-money";
-import { QuantiFiDecimal, type QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
+import {
+  QuantiFiDecimal,
+  type QuantiFiDecimalInstance,
+} from "../numeric/decimal-context.js";
 import { decimalToMoney, moneyToDecimal } from "../numeric/money-adapter.js";
 import { toDecimal } from "../numeric/decimal-input.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { assertMoney, assertSameCurrency } from "../validation/currency.js";
 import { assertPeriod } from "../validation/period.js";
-import type { AmortizationInput, AmortizationRow, LoanPaymentInput } from "./types.js";
+import type {
+  AmortizationInput,
+  AmortizationRow,
+  LoanPaymentInput,
+} from "./types.js";
 
-function validatedRate(value: LoanPaymentInput["periodicRate"]): QuantiFiDecimalInstance {
+function validatedRate(
+  value: LoanPaymentInput["periodicRate"],
+): QuantiFiDecimalInstance {
   const rate = toDecimal(value);
   if (!new QuantiFiDecimal(1).add(rate).gt(0)) {
-    throw new QuantiFiError("INVALID_ARGUMENT", "periodicRate must be greater than -1.");
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "periodicRate must be greater than -1.",
+    );
   }
   return rate;
 }
@@ -27,8 +39,18 @@ export function calculateLoanPayment(input: LoanPaymentInput): MajikMoney {
   const principal = moneyToDecimal(input.principal);
   const amount = rate.isZero()
     ? principal.div(periods)
-    : principal.mul(rate).div(new QuantiFiDecimal(1).minus(new QuantiFiDecimal(1).add(rate).pow(-periods)));
-  if (!amount.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "The derived payment must be positive.");
+    : principal
+        .mul(rate)
+        .div(
+          new QuantiFiDecimal(1).minus(
+            new QuantiFiDecimal(1).add(rate).pow(-periods),
+          ),
+        );
+  if (!amount.gt(0))
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "The derived payment must be positive.",
+    );
   return decimalToMoney(amount, input.principal.currency.code);
 }
 
@@ -40,7 +62,9 @@ export function calculateLoanPayment(input: LoanPaymentInput): MajikMoney {
  * @param input Loan terms and an optional contractual level payment.
  * @returns Frozen rows with currency-rounded amounts.
  */
-export function calculateAmortizationSchedule(input: AmortizationInput): readonly AmortizationRow[] {
+export function calculateAmortizationSchedule(
+  input: AmortizationInput,
+): readonly AmortizationRow[] {
   assertMoney(input.principal);
   const periods = assertPeriod(input.numberOfPayments, { allowZero: false });
   const rate = validatedRate(input.periodicRate);
@@ -49,7 +73,10 @@ export function calculateAmortizationSchedule(input: AmortizationInput): readonl
     assertMoney(input.payment);
     assertSameCurrency([input.principal, input.payment]);
     if (!moneyToDecimal(input.payment).gt(0)) {
-      throw new QuantiFiError("INVALID_ARGUMENT", "payment must be greater than zero.");
+      throw new QuantiFiError(
+        "INVALID_ARGUMENT",
+        "payment must be greater than zero.",
+      );
     }
   }
   const isContractual = input.payment !== undefined;
@@ -62,14 +89,19 @@ export function calculateAmortizationSchedule(input: AmortizationInput): readonl
     const interestMoney = decimalToMoney(opening.mul(rate), currency);
     const interest = moneyToDecimal(interestMoney);
     const amountDue = opening.add(interest);
-    let paymentAmount = !isContractual && period === periods ? amountDue : scheduledAmount;
+    let paymentAmount =
+      !isContractual && period === periods ? amountDue : scheduledAmount;
 
     if (paymentAmount.lt(interest)) {
-      throw new QuantiFiError("INVALID_ARGUMENT", "Payment is insufficient to cover period interest; negative amortization is not supported.", {
-        period,
-        interest: interest.toString(),
-        payment: paymentAmount.toString(),
-      });
+      throw new QuantiFiError(
+        "INVALID_ARGUMENT",
+        "Payment is insufficient to cover period interest; negative amortization is not supported.",
+        {
+          period,
+          interest: interest.toString(),
+          payment: paymentAmount.toString(),
+        },
+      );
     }
     if (paymentAmount.gt(amountDue)) paymentAmount = amountDue;
 
@@ -77,7 +109,11 @@ export function calculateAmortizationSchedule(input: AmortizationInput): readonl
     const roundedPayment = moneyToDecimal(paymentMoney);
     const principalAmount = roundedPayment.minus(interest);
     if (principalAmount.lt(0) || principalAmount.gt(opening)) {
-      throw new QuantiFiError("INVALID_ARGUMENT", "Rounded payment does not produce a valid principal reduction.", { period });
+      throw new QuantiFiError(
+        "INVALID_ARGUMENT",
+        "Rounded payment does not produce a valid principal reduction.",
+        { period },
+      );
     }
     const closing = opening.minus(principalAmount);
     const row: AmortizationRow = Object.freeze({
@@ -127,6 +163,9 @@ export function calculateRemainingBalance(
 /** Adds two or more same-currency amounts without a number conversion. */
 export function sumLoanAmounts(values: readonly MajikMoney[]): MajikMoney {
   const currency = assertSameCurrency(values);
-  const total = values.reduce((sum, value) => sum.add(moneyToDecimal(value)), new QuantiFiDecimal(0));
+  const total = values.reduce(
+    (sum, value) => sum.add(moneyToDecimal(value)),
+    new QuantiFiDecimal(0),
+  );
   return decimalToMoney(total, currency);
 }

@@ -1,6 +1,9 @@
 import type { MajikMoney } from "@thezelijah/majik-money";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
-import { QuantiFiDecimal, type QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
+import {
+  QuantiFiDecimal,
+  type QuantiFiDecimalInstance,
+} from "../numeric/decimal-context.js";
 import { decimalToMoney, moneyToDecimal } from "../numeric/money-adapter.js";
 import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
 import { assertMoney, assertSameCurrency } from "../validation/currency.js";
@@ -14,10 +17,17 @@ import {
   periodicToEffectiveAnnual,
 } from "../rates/rate-conversion.js";
 
-function positiveAccumulationBase(rate: DecimalInput, field: string): QuantiFiDecimalInstance {
+function positiveAccumulationBase(
+  rate: DecimalInput,
+  field: string,
+): QuantiFiDecimalInstance {
   const base = new QuantiFiDecimal(1).add(toDecimal(rate));
   if (!base.gt(0)) {
-    throw new QuantiFiError("INVALID_ARGUMENT", field + " must be greater than -1.", { field });
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      field + " must be greater than -1.",
+      { field },
+    );
   }
   return base;
 }
@@ -38,7 +48,10 @@ export class BasicFinance {
    */
   public static percentageOf(base: MajikMoney, rate: DecimalInput): MajikMoney {
     assertMoney(base);
-    return decimalToMoney(moneyToDecimal(base).mul(toDecimal(rate)), base.currency.code);
+    return decimalToMoney(
+      moneyToDecimal(base).mul(toDecimal(rate)),
+      base.currency.code,
+    );
   }
 
   /**
@@ -48,7 +61,10 @@ export class BasicFinance {
    * @param current Ending value.
    * @returns Relative change as a decimal fraction.
    */
-  public static percentageChange(previous: DecimalInput, current: DecimalInput): QuantiFiDecimalInstance {
+  public static percentageChange(
+    previous: DecimalInput,
+    current: DecimalInput,
+  ): QuantiFiDecimalInstance {
     const start = toDecimal(previous);
     if (start.isZero()) {
       throw new QuantiFiError("DIVISION_BY_ZERO", "previous must not be zero.");
@@ -63,10 +79,16 @@ export class BasicFinance {
    * @param denominator Non-zero divisor.
    * @returns Unitless ratio.
    */
-  public static ratio(numerator: DecimalInput, denominator: DecimalInput): QuantiFiDecimalInstance {
+  public static ratio(
+    numerator: DecimalInput,
+    denominator: DecimalInput,
+  ): QuantiFiDecimalInstance {
     const divisor = toDecimal(denominator);
     if (divisor.isZero()) {
-      throw new QuantiFiError("DIVISION_BY_ZERO", "denominator must not be zero.");
+      throw new QuantiFiError(
+        "DIVISION_BY_ZERO",
+        "denominator must not be zero.",
+      );
     }
     return toDecimal(numerator).div(divisor);
   }
@@ -78,7 +100,10 @@ export class BasicFinance {
    * @param revenue Revenue amount; must be non-zero.
    * @returns Profit margin as a decimal fraction.
    */
-  public static margin(profit: MajikMoney, revenue: MajikMoney): QuantiFiDecimalInstance {
+  public static margin(
+    profit: MajikMoney,
+    revenue: MajikMoney,
+  ): QuantiFiDecimalInstance {
     assertSameCurrency([profit, revenue]);
     const denominator = moneyToDecimal(revenue);
     if (denominator.isZero()) {
@@ -94,9 +119,15 @@ export class BasicFinance {
    * @param final Ending value.
    * @returns Signed currency difference.
    */
-  public static absoluteGrowth(initial: MajikMoney, final: MajikMoney): MajikMoney {
+  public static absoluteGrowth(
+    initial: MajikMoney,
+    final: MajikMoney,
+  ): MajikMoney {
     const currencyCode = assertSameCurrency([initial, final]);
-    return decimalToMoney(moneyToDecimal(final).minus(moneyToDecimal(initial)), currencyCode);
+    return decimalToMoney(
+      moneyToDecimal(final).minus(moneyToDecimal(initial)),
+      currencyCode,
+    );
   }
 
   /**
@@ -106,7 +137,10 @@ export class BasicFinance {
    * @param final Ending value.
    * @returns Relative growth as a decimal fraction.
    */
-  public static relativeGrowth(initial: MajikMoney, final: MajikMoney): QuantiFiDecimalInstance {
+  public static relativeGrowth(
+    initial: MajikMoney,
+    final: MajikMoney,
+  ): QuantiFiDecimalInstance {
     assertSameCurrency([initial, final]);
     const start = moneyToDecimal(initial);
     if (start.isZero()) {
@@ -123,12 +157,23 @@ export class BasicFinance {
    * @param periods Non-negative elapsed periods.
    * @returns Currency-rounded grown amount.
    */
-  public static simpleGrowth(principal: MajikMoney, periodicRate: DecimalInput, periods: DecimalInput): MajikMoney {
+  public static simpleGrowth(
+    principal: MajikMoney,
+    periodicRate: DecimalInput,
+    periods: DecimalInput,
+  ): MajikMoney {
     assertMoney(principal);
     const n = toDecimal(periods);
-    if (n.isNegative()) throw new QuantiFiError("INVALID_ARGUMENT", "periods must be zero or greater.");
+    if (n.isNegative())
+      throw new QuantiFiError(
+        "INVALID_ARGUMENT",
+        "periods must be zero or greater.",
+      );
     const factor = new QuantiFiDecimal(1).add(toDecimal(periodicRate).mul(n));
-    return decimalToMoney(moneyToDecimal(principal).mul(factor), principal.currency.code);
+    return decimalToMoney(
+      moneyToDecimal(principal).mul(factor),
+      principal.currency.code,
+    );
   }
 
   /**
@@ -139,12 +184,25 @@ export class BasicFinance {
    * @param periods Non-negative elapsed periods.
    * @returns Currency-rounded grown amount.
    */
-  public static compoundGrowth(principal: MajikMoney, periodicRate: DecimalInput, periods: DecimalInput): MajikMoney {
+  public static compoundGrowth(
+    principal: MajikMoney,
+    periodicRate: DecimalInput,
+    periods: DecimalInput,
+  ): MajikMoney {
     assertMoney(principal);
     const n = toDecimal(periods);
-    if (n.isNegative()) throw new QuantiFiError("INVALID_ARGUMENT", "periods must be zero or greater.");
-    const factor = positiveAccumulationBase(periodicRate, "periodicRate").pow(n);
-    return decimalToMoney(moneyToDecimal(principal).mul(factor), principal.currency.code);
+    if (n.isNegative())
+      throw new QuantiFiError(
+        "INVALID_ARGUMENT",
+        "periods must be zero or greater.",
+      );
+    const factor = positiveAccumulationBase(periodicRate, "periodicRate").pow(
+      n,
+    );
+    return decimalToMoney(
+      moneyToDecimal(principal).mul(factor),
+      principal.currency.code,
+    );
   }
 
   /**
@@ -155,11 +213,18 @@ export class BasicFinance {
    * @param periods Positive elapsed periods, commonly years.
    * @returns Compound growth rate for the supplied period unit.
    */
-  public static cagr(beginningValue: DecimalInput, endingValue: DecimalInput, periods: DecimalInput): QuantiFiDecimalInstance {
+  public static cagr(
+    beginningValue: DecimalInput,
+    endingValue: DecimalInput,
+    periods: DecimalInput,
+  ): QuantiFiDecimalInstance {
     const beginning = assertPositive(beginningValue, "beginningValue");
     const ending = assertPositive(endingValue, "endingValue");
     const elapsed = assertPositive(periods, "periods");
-    return ending.div(beginning).pow(new QuantiFiDecimal(1).div(elapsed)).minus(1);
+    return ending
+      .div(beginning)
+      .pow(new QuantiFiDecimal(1).div(elapsed))
+      .minus(1);
   }
 
   /**
@@ -169,10 +234,19 @@ export class BasicFinance {
    * @param periods Non-negative elapsed periods.
    * @returns Unitless discount factor.
    */
-  public static discountFactor(ratePerPeriod: DecimalInput, periods: DecimalInput): QuantiFiDecimalInstance {
+  public static discountFactor(
+    ratePerPeriod: DecimalInput,
+    periods: DecimalInput,
+  ): QuantiFiDecimalInstance {
     const n = toDecimal(periods);
-    if (n.isNegative()) throw new QuantiFiError("INVALID_ARGUMENT", "periods must be zero or greater.");
-    return positiveAccumulationBase(ratePerPeriod, "ratePerPeriod").pow(n.neg());
+    if (n.isNegative())
+      throw new QuantiFiError(
+        "INVALID_ARGUMENT",
+        "periods must be zero or greater.",
+      );
+    return positiveAccumulationBase(ratePerPeriod, "ratePerPeriod").pow(
+      n.neg(),
+    );
   }
 
   /**
@@ -183,10 +257,17 @@ export class BasicFinance {
    * @param periods Number of inflation periods elapsed.
    * @returns Currency-rounded value in the base-period purchasing-power unit.
    */
-  public static inflationAdjustedValue(nominalValue: MajikMoney, inflationRatePerPeriod: DecimalInput, periods: DecimalInput): MajikMoney {
+  public static inflationAdjustedValue(
+    nominalValue: MajikMoney,
+    inflationRatePerPeriod: DecimalInput,
+    periods: DecimalInput,
+  ): MajikMoney {
     assertMoney(nominalValue);
     const factor = this.discountFactor(inflationRatePerPeriod, periods);
-    return decimalToMoney(moneyToDecimal(nominalValue).mul(factor), nominalValue.currency.code);
+    return decimalToMoney(
+      moneyToDecimal(nominalValue).mul(factor),
+      nominalValue.currency.code,
+    );
   }
 
   /**
@@ -197,11 +278,18 @@ export class BasicFinance {
    * @param currentPriceIndex Price index corresponding to the nominal value; must be positive.
    * @returns Currency-rounded value in base-period purchasing power.
    */
-  public static inflationAdjustedByIndex(nominalValue: MajikMoney, basePriceIndex: DecimalInput, currentPriceIndex: DecimalInput): MajikMoney {
+  public static inflationAdjustedByIndex(
+    nominalValue: MajikMoney,
+    basePriceIndex: DecimalInput,
+    currentPriceIndex: DecimalInput,
+  ): MajikMoney {
     assertMoney(nominalValue);
     const base = assertPositive(basePriceIndex, "basePriceIndex");
     const current = assertPositive(currentPriceIndex, "currentPriceIndex");
-    return decimalToMoney(moneyToDecimal(nominalValue).mul(base).div(current), nominalValue.currency.code);
+    return decimalToMoney(
+      moneyToDecimal(nominalValue).mul(base).div(current),
+      nominalValue.currency.code,
+    );
   }
 
   /**
@@ -211,9 +299,15 @@ export class BasicFinance {
    * @param inflationRate Inflation rate as a decimal fraction; must exceed -1.
    * @returns Exact real return as a decimal fraction.
    */
-  public static realRate(nominalRate: DecimalInput, inflationRate: DecimalInput): QuantiFiDecimalInstance {
+  public static realRate(
+    nominalRate: DecimalInput,
+    inflationRate: DecimalInput,
+  ): QuantiFiDecimalInstance {
     const nominalBase = positiveAccumulationBase(nominalRate, "nominalRate");
-    const inflationBase = positiveAccumulationBase(inflationRate, "inflationRate");
+    const inflationBase = positiveAccumulationBase(
+      inflationRate,
+      "inflationRate",
+    );
     return nominalBase.div(inflationBase).minus(1);
   }
 
@@ -224,9 +318,15 @@ export class BasicFinance {
    * @param inflationRate Inflation rate as a decimal fraction; must exceed -1.
    * @returns Implied nominal return as a decimal fraction.
    */
-  public static nominalRate(realRate: DecimalInput, inflationRate: DecimalInput): QuantiFiDecimalInstance {
+  public static nominalRate(
+    realRate: DecimalInput,
+    inflationRate: DecimalInput,
+  ): QuantiFiDecimalInstance {
     const realBase = positiveAccumulationBase(realRate, "realRate");
-    const inflationBase = positiveAccumulationBase(inflationRate, "inflationRate");
+    const inflationBase = positiveAccumulationBase(
+      inflationRate,
+      "inflationRate",
+    );
     return realBase.mul(inflationBase).minus(1);
   }
 
@@ -237,7 +337,10 @@ export class BasicFinance {
    * @param compoundsPerYear Explicit number of compounding periods per year.
    * @returns Effective annual rate as a decimal fraction.
    */
-  public static nominalToEffectiveAnnual(rate: DecimalInput, compoundsPerYear: number): QuantiFiDecimalInstance {
+  public static nominalToEffectiveAnnual(
+    rate: DecimalInput,
+    compoundsPerYear: number,
+  ): QuantiFiDecimalInstance {
     return nominalToEffectiveAnnual(rate, compoundsPerYear);
   }
 
@@ -248,7 +351,10 @@ export class BasicFinance {
    * @param compoundsPerYear Explicit number of compounding periods per year.
    * @returns Equivalent nominal annual rate as a decimal fraction.
    */
-  public static effectiveToNominalAnnual(rate: DecimalInput, compoundsPerYear: number): QuantiFiDecimalInstance {
+  public static effectiveToNominalAnnual(
+    rate: DecimalInput,
+    compoundsPerYear: number,
+  ): QuantiFiDecimalInstance {
     return effectiveToNominalAnnual(rate, compoundsPerYear);
   }
 
@@ -259,7 +365,10 @@ export class BasicFinance {
    * @param periodsPerYear Explicit number of equal periods per year.
    * @returns Effective rate for one period as a decimal fraction.
    */
-  public static effectiveAnnualToPeriodic(rate: DecimalInput, periodsPerYear: number): QuantiFiDecimalInstance {
+  public static effectiveAnnualToPeriodic(
+    rate: DecimalInput,
+    periodsPerYear: number,
+  ): QuantiFiDecimalInstance {
     return effectiveAnnualToPeriodic(rate, periodsPerYear);
   }
 
@@ -270,7 +379,10 @@ export class BasicFinance {
    * @param periodsPerYear Explicit number of equal periods per year.
    * @returns Effective annual rate as a decimal fraction.
    */
-  public static periodicToEffectiveAnnual(rate: DecimalInput, periodsPerYear: number): QuantiFiDecimalInstance {
+  public static periodicToEffectiveAnnual(
+    rate: DecimalInput,
+    periodsPerYear: number,
+  ): QuantiFiDecimalInstance {
     return periodicToEffectiveAnnual(rate, periodsPerYear);
   }
 
@@ -280,7 +392,9 @@ export class BasicFinance {
    * @param rate Continuous annual rate as a decimal fraction.
    * @returns Effective annual rate as a decimal fraction.
    */
-  public static continuousToEffectiveAnnual(rate: DecimalInput): QuantiFiDecimalInstance {
+  public static continuousToEffectiveAnnual(
+    rate: DecimalInput,
+  ): QuantiFiDecimalInstance {
     return continuousToEffectiveAnnual(rate);
   }
 
@@ -290,7 +404,9 @@ export class BasicFinance {
    * @param rate Effective annual rate as a decimal fraction; must exceed -1.
    * @returns Equivalent continuous annual rate as a decimal fraction.
    */
-  public static effectiveAnnualToContinuous(rate: DecimalInput): QuantiFiDecimalInstance {
+  public static effectiveAnnualToContinuous(
+    rate: DecimalInput,
+  ): QuantiFiDecimalInstance {
     return effectiveAnnualToContinuous(rate);
   }
 

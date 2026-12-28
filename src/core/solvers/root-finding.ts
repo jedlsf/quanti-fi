@@ -38,19 +38,50 @@ export function solveBisection(
 ): RootSolveResult {
   let lo = toDecimal(lower);
   let hi = toDecimal(upper);
-  if (!lo.lt(hi)) throw new QuantiFiError("INVALID_ARGUMENT", "Lower bound must be less than upper bound.");
+  if (!lo.lt(hi))
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "Lower bound must be less than upper bound.",
+    );
   const tolerance = toDecimal(options.tolerance ?? "1e-20");
-  if (!tolerance.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "Solver tolerance must be positive.");
+  if (!tolerance.gt(0))
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "Solver tolerance must be positive.",
+    );
   const maxIterations = options.maxIterations ?? 200;
   if (!Number.isSafeInteger(maxIterations) || maxIterations < 1) {
-    throw new QuantiFiError("INVALID_ARGUMENT", "maxIterations must be a positive safe integer.");
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "maxIterations must be a positive safe integer.",
+    );
   }
   let fLo = toDecimal(fn(lo));
   const fHi = toDecimal(fn(hi));
-  if (fLo.isZero()) return Object.freeze({ root: lo, converged: true, iterations: 0, residual: fLo, lower: lo, upper: hi });
-  if (fHi.isZero()) return Object.freeze({ root: hi, converged: true, iterations: 0, residual: fHi, lower: lo, upper: hi });
+  if (fLo.isZero())
+    return Object.freeze({
+      root: lo,
+      converged: true,
+      iterations: 0,
+      residual: fLo,
+      lower: lo,
+      upper: hi,
+    });
+  if (fHi.isZero())
+    return Object.freeze({
+      root: hi,
+      converged: true,
+      iterations: 0,
+      residual: fHi,
+      lower: lo,
+      upper: hi,
+    });
   if (fLo.isPositive() === fHi.isPositive()) {
-    throw new QuantiFiError("INVALID_BRACKET", "Function values at the endpoints must have opposite signs.", { lower: lo.toString(), upper: hi.toString() });
+    throw new QuantiFiError(
+      "INVALID_BRACKET",
+      "Function values at the endpoints must have opposite signs.",
+      { lower: lo.toString(), upper: hi.toString() },
+    );
   }
   let midpoint = lo.add(hi).div(2);
   let residual = toDecimal(fn(midpoint));
@@ -58,7 +89,14 @@ export function solveBisection(
     midpoint = lo.add(hi).div(2);
     residual = toDecimal(fn(midpoint));
     if (residual.abs().lte(tolerance) || hi.minus(lo).div(2).lte(tolerance)) {
-      return Object.freeze({ root: midpoint, converged: true, iterations: iteration, residual, lower: lo, upper: hi });
+      return Object.freeze({
+        root: midpoint,
+        converged: true,
+        iterations: iteration,
+        residual,
+        lower: lo,
+        upper: hi,
+      });
     }
     if (fLo.isPositive() !== residual.isPositive()) {
       hi = midpoint;
@@ -67,5 +105,12 @@ export function solveBisection(
       fLo = residual;
     }
   }
-  return Object.freeze({ root: midpoint, converged: false, iterations: maxIterations, residual, lower: lo, upper: hi });
+  return Object.freeze({
+    root: midpoint,
+    converged: false,
+    iterations: maxIterations,
+    residual,
+    lower: lo,
+    upper: hi,
+  });
 }

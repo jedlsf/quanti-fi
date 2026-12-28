@@ -9,7 +9,9 @@ export interface CashFlowInput {
   /** Signed amount; inflow positive, outflow negative. */
   readonly amount: MajikMoney;
   /** Period-zero-based or date-based timing. */
-  readonly timing: CashFlowTiming | { readonly type: "date"; readonly date: string };
+  readonly timing:
+    | CashFlowTiming
+    | { readonly type: "date"; readonly date: string };
   /** Optional descriptive label. */
   readonly label?: string;
 }
@@ -21,16 +23,26 @@ export interface CashFlowInput {
  */
 export function createCashFlow(input: CashFlowInput): CashFlow {
   if (!(input.amount instanceof MajikMoney)) {
-    throw new QuantiFiError("INVALID_ARGUMENT", "Cash flow amount must be a MajikMoney instance.");
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "Cash flow amount must be a MajikMoney instance.",
+    );
   }
   let timing: CashFlowTiming;
   if (input.timing.type === "period") {
-    timing = Object.freeze({ type: "period", period: assertPeriod(input.timing.period) });
+    timing = Object.freeze({
+      type: "period",
+      period: assertPeriod(input.timing.period),
+    });
   } else {
-    timing = Object.freeze({ type: "date", date: parseDateOnly(input.timing.date) as DateOnly });
+    timing = Object.freeze({
+      type: "date",
+      date: parseDateOnly(input.timing.date) as DateOnly,
+    });
   }
-  const result: CashFlow = input.label === undefined
-    ? { amount: input.amount, timing }
-    : { amount: input.amount, timing, label: input.label };
+  const result: CashFlow =
+    input.label === undefined
+      ? { amount: input.amount, timing }
+      : { amount: input.amount, timing, label: input.label };
   return Object.freeze(result);
 }

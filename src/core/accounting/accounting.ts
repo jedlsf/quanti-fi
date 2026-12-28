@@ -60,7 +60,9 @@ export class Accounting {
    * @param input Original cost, residual value, and finite useful life.
    * @returns Currency-rounded depreciation for one period.
    */
-  public static straightLineDepreciation(input: StraightLineDepreciationInput): MajikMoney {
+  public static straightLineDepreciation(
+    input: StraightLineDepreciationInput,
+  ): MajikMoney {
     return calculateStraightLineDepreciation(input);
   }
 
@@ -70,7 +72,9 @@ export class Accounting {
    * @param input Opening carrying amount, residual value, and period rate.
    * @returns Currency-rounded depreciation for one period.
    */
-  public static decliningBalanceDepreciation(input: DecliningBalanceInput): MajikMoney {
+  public static decliningBalanceDepreciation(
+    input: DecliningBalanceInput,
+  ): MajikMoney {
     return calculateDecliningBalanceDepreciation(input);
   }
 
@@ -80,7 +84,9 @@ export class Accounting {
    * @param input Opening carrying amount, residual value, and total useful life.
    * @returns Currency-rounded depreciation for one period.
    */
-  public static doubleDecliningBalanceDepreciation(input: DoubleDecliningBalanceInput): MajikMoney {
+  public static doubleDecliningBalanceDepreciation(
+    input: DoubleDecliningBalanceInput,
+  ): MajikMoney {
     return calculateDoubleDecliningBalanceDepreciation(input);
   }
 
@@ -90,7 +96,9 @@ export class Accounting {
    * @param input Original cost, residual value, whole-number useful life, and period index.
    * @returns Currency-rounded depreciation for the selected period.
    */
-  public static sumOfYearsDigitsDepreciation(input: SumOfYearsDigitsInput): MajikMoney {
+  public static sumOfYearsDigitsDepreciation(
+    input: SumOfYearsDigitsInput,
+  ): MajikMoney {
     return calculateSumOfYearsDigitsDepreciation(input);
   }
 
@@ -100,7 +108,9 @@ export class Accounting {
    * @param input Original cost, residual value, actual units, and estimated total units.
    * @returns Currency-rounded depreciation for the selected period.
    */
-  public static unitsOfProductionDepreciation(input: UnitsOfProductionInput): MajikMoney {
+  public static unitsOfProductionDepreciation(
+    input: UnitsOfProductionInput,
+  ): MajikMoney {
     return calculateUnitsOfProductionDepreciation(input);
   }
 
@@ -110,7 +120,9 @@ export class Accounting {
    * @param input Intangible cost, residual value, and finite or indefinite useful life.
    * @returns Currency-rounded amortization for one period.
    */
-  public static intangibleAmortization(input: IntangibleAmortizationInput): MajikMoney {
+  public static intangibleAmortization(
+    input: IntangibleAmortizationInput,
+  ): MajikMoney {
     return calculateIntangibleAmortization(input);
   }
 
@@ -140,7 +152,9 @@ export class Accounting {
    * @param input Prepaid amount and elapsed/total recognition periods.
    * @returns Currency-rounded amount recognized to date.
    */
-  public static prepaidExpenseRecognition(input: PeriodRecognitionInput): MajikMoney {
+  public static prepaidExpenseRecognition(
+    input: PeriodRecognitionInput,
+  ): MajikMoney {
     return calculatePeriodRecognition(input);
   }
 
@@ -150,7 +164,9 @@ export class Accounting {
    * @param input Deferred amount and elapsed/total recognition periods.
    * @returns Currency-rounded revenue recognized to date.
    */
-  public static deferredRevenueRecognition(input: PeriodRecognitionInput): MajikMoney {
+  public static deferredRevenueRecognition(
+    input: PeriodRecognitionInput,
+  ): MajikMoney {
     return calculatePeriodRecognition(input);
   }
 
@@ -170,7 +186,9 @@ export class Accounting {
    * @param input Current totals plus the cash/debt components to exclude.
    * @returns Currency-rounded operating working capital.
    */
-  public static operatingWorkingCapital(input: OperatingWorkingCapitalInput): MajikMoney {
+  public static operatingWorkingCapital(
+    input: OperatingWorkingCapitalInput,
+  ): MajikMoney {
     return calculateOperatingWorkingCapital(input);
   }
 
@@ -181,7 +199,10 @@ export class Accounting {
    * @param currentLiabilities Total current liabilities; must be positive.
    * @returns Current ratio as a Decimal fraction.
    */
-  public static currentRatio(currentAssets: MajikMoney, currentLiabilities: MajikMoney): QuantiFiDecimalInstance {
+  public static currentRatio(
+    currentAssets: MajikMoney,
+    currentLiabilities: MajikMoney,
+  ): QuantiFiDecimalInstance {
     return calculateCurrentRatio(currentAssets, currentLiabilities);
   }
 
@@ -201,7 +222,9 @@ export class Accounting {
    * @param input Revenue, costs, operating expenses, other income/expenses, interest, and tax.
    * @returns Frozen monetary statement totals.
    */
-  public static incomeStatement(input: IncomeStatementInput): IncomeStatementResult {
+  public static incomeStatement(
+    input: IncomeStatementInput,
+  ): IncomeStatementResult {
     return calculateIncomeStatement(input);
   }
 
@@ -221,7 +244,9 @@ export class Accounting {
    * @param input Net income and explicit non-cash, working-capital, and non-operating adjustments.
    * @returns Currency-rounded operating cash flow.
    */
-  public static indirectOperatingCashFlow(input: IndirectOperatingCashFlowInput): MajikMoney {
+  public static indirectOperatingCashFlow(
+    input: IndirectOperatingCashFlowInput,
+  ): MajikMoney {
     return calculateIndirectOperatingCashFlow(input);
   }
 
@@ -231,7 +256,9 @@ export class Accounting {
    * @param input Opening cash and signed cash-flow components by activity.
    * @returns Frozen statement totals and closing cash.
    */
-  public static cashFlowStatement(input: CashFlowStatementInput): CashFlowStatementResult {
+  public static cashFlowStatement(
+    input: CashFlowStatementInput,
+  ): CashFlowStatementResult {
     return calculateCashFlowStatement(input);
   }
 
@@ -247,7 +274,10 @@ export class Accounting {
     profitAttributableToOrdinaryHolders: MajikMoney,
     weightedAverageOrdinaryShares: import("../numeric/decimal-input.js").DecimalInput,
   ): MajikMoney {
-    return calculateBasicEarningsPerShare(profitAttributableToOrdinaryHolders, weightedAverageOrdinaryShares);
+    return calculateBasicEarningsPerShare(
+      profitAttributableToOrdinaryHolders,
+      weightedAverageOrdinaryShares,
+    );
   }
 
   /**
@@ -257,7 +287,9 @@ export class Accounting {
    * @param input Opening carrying amount, effective periodic rate, and cash received.
    * @returns Currency-bearing opening, interest, cash, and closing components.
    */
-  public static amortizedCostRollForward(input: AmortizedCostRollForwardInput): AmortizedCostRollForwardResult {
+  public static amortizedCostRollForward(
+    input: AmortizedCostRollForwardInput,
+  ): AmortizedCostRollForwardResult {
     return calculateAmortizedCostRollForward(input);
   }
 

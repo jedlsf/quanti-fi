@@ -1,11 +1,19 @@
 import { QuantiFiDecimal } from "../numeric/decimal-context.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
-import { daysBetween, isLastDayOfMonth, parseDateOnly } from "./financial-date.js";
+import {
+  daysBetween,
+  isLastDayOfMonth,
+  parseDateOnly,
+} from "./financial-date.js";
 import type { DateOnly, DayCountConvention } from "../types/financial.js";
 
 function parts(date: DateOnly): { year: number; month: number; day: number } {
   const parsed = parseDateOnly(date);
-  return { year: Number(parsed.slice(0, 4)), month: Number(parsed.slice(5, 7)), day: Number(parsed.slice(8, 10)) };
+  return {
+    year: Number(parsed.slice(0, 4)),
+    month: Number(parsed.slice(5, 7)),
+    day: Number(parsed.slice(8, 10)),
+  };
 }
 
 function isLeapYear(year: number): boolean {
@@ -30,19 +38,26 @@ export function yearFraction(
   parseDateOnly(end);
   if (start === end) return new QuantiFiDecimal(0);
   if (start > end) return yearFraction(end, start, convention).neg();
-  if (convention === "ACT/360") return new QuantiFiDecimal(daysBetween(start, end)).div(360);
-  if (convention === "ACT/365F") return new QuantiFiDecimal(daysBetween(start, end)).div(365);
+  if (convention === "ACT/360")
+    return new QuantiFiDecimal(daysBetween(start, end)).div(360);
+  if (convention === "ACT/365F")
+    return new QuantiFiDecimal(daysBetween(start, end)).div(365);
   if (convention === "ACT/ACT-ISDA") {
     let cursor = start;
     let total = new QuantiFiDecimal(0);
     while (cursor < end) {
       const year = parts(cursor).year;
-      const segmentEnd = year === 9999
-        ? end
-        : (parseDateOnly(`${String(year + 1).padStart(4, "0")}-01-01`) < end
-          ? parseDateOnly(`${String(year + 1).padStart(4, "0")}-01-01`)
-          : end);
-      total = total.add(new QuantiFiDecimal(daysBetween(cursor, segmentEnd)).div(isLeapYear(year) ? 366 : 365));
+      const segmentEnd =
+        year === 9999
+          ? end
+          : parseDateOnly(`${String(year + 1).padStart(4, "0")}-01-01`) < end
+            ? parseDateOnly(`${String(year + 1).padStart(4, "0")}-01-01`)
+            : end;
+      total = total.add(
+        new QuantiFiDecimal(daysBetween(cursor, segmentEnd)).div(
+          isLeapYear(year) ? 366 : 365,
+        ),
+      );
       cursor = segmentEnd;
     }
     return total;
@@ -62,8 +77,13 @@ export function yearFraction(
     if (d1 === 31) d1 = 30;
     if (d2 === 31 && d1 >= 30) d2 = 30;
   } else {
-    throw new QuantiFiError("INVALID_ARGUMENT", "Unsupported day-count convention.", { convention });
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "Unsupported day-count convention.",
+      { convention },
+    );
   }
-  const days360 = 360 * (b.year - a.year) + 30 * (b.month - a.month) + (d2 - d1);
+  const days360 =
+    360 * (b.year - a.year) + 30 * (b.month - a.month) + (d2 - d1);
   return new QuantiFiDecimal(days360).div(360);
 }

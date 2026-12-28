@@ -23,7 +23,11 @@ export interface Forecast<T> {
 }
 
 /** Named scenario overlay containing explicit assumption replacements. */
-export interface Scenario<T extends Readonly<Record<string, unknown>> = Readonly<Record<string, unknown>>> {
+export interface Scenario<
+  T extends Readonly<Record<string, unknown>> = Readonly<
+    Record<string, unknown>
+  >,
+> {
   readonly name: string;
   readonly assumptions: Readonly<T>;
 }
@@ -41,26 +45,48 @@ export function createFinancialPeriod(input: {
   const startDate = parseDateOnly(input.startDate);
   const endDate = parseDateOnly(input.endDate);
   if (daysBetween(startDate, endDate) <= 0) {
-    throw new QuantiFiError("INVALID_PERIOD", "Financial period endDate must be after startDate.");
+    throw new QuantiFiError(
+      "INVALID_PERIOD",
+      "Financial period endDate must be after startDate.",
+    );
   }
-  return Object.freeze({ index, startDate: startDate as DateOnly, endDate: endDate as DateOnly });
+  return Object.freeze({
+    index,
+    startDate: startDate as DateOnly,
+    endDate: endDate as DateOnly,
+  });
 }
 
 /** Creates a frozen assumption value without taking ownership of nested objects. */
 export function createAssumption<T>(input: Assumption<T>): Assumption<T> {
   if (!/^[a-zA-Z][a-zA-Z0-9._-]*$/.test(input.id)) {
-    throw new QuantiFiError("INVALID_ARGUMENT", "Assumption id must be a non-empty identifier.", { id: input.id });
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "Assumption id must be a non-empty identifier.",
+      { id: input.id },
+    );
   }
   return Object.freeze({ ...input });
 }
 
 /** Creates a forecast with unique, ascending, zero-based period indices. */
-export function createForecast<T>(points: readonly ForecastPoint<T>[]): Forecast<T> {
-  if (points.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "Forecast must contain at least one point.");
-  const copied = points.map((point) => Object.freeze({ period: assertPeriod(point.period), value: point.value }));
+export function createForecast<T>(
+  points: readonly ForecastPoint<T>[],
+): Forecast<T> {
+  if (points.length === 0)
+    throw new QuantiFiError(
+      "EMPTY_COLLECTION",
+      "Forecast must contain at least one point.",
+    );
+  const copied = points.map((point) =>
+    Object.freeze({ period: assertPeriod(point.period), value: point.value }),
+  );
   for (let index = 1; index < copied.length; index += 1) {
     if (copied[index].period <= copied[index - 1].period) {
-      throw new QuantiFiError("INVALID_PERIOD", "Forecast period indices must be strictly increasing.");
+      throw new QuantiFiError(
+        "INVALID_PERIOD",
+        "Forecast period indices must be strictly increasing.",
+      );
     }
   }
   return Object.freeze({ points: Object.freeze(copied) });
@@ -71,8 +97,15 @@ export function createScenario<T extends Readonly<Record<string, unknown>>>(
   name: string,
   assumptions: T,
 ): Scenario<T> {
-  if (name.trim().length === 0) throw new QuantiFiError("INVALID_ARGUMENT", "Scenario name cannot be empty.");
-  return Object.freeze({ name, assumptions: Object.freeze({ ...assumptions }) });
+  if (name.trim().length === 0)
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "Scenario name cannot be empty.",
+    );
+  return Object.freeze({
+    name,
+    assumptions: Object.freeze({ ...assumptions }),
+  });
 }
 
 /** Applies a scenario overlay to a base assumptions record without mutating either input. */

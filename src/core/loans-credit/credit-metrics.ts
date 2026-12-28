@@ -18,31 +18,56 @@ import { parseDateOnly } from "../dates/financial-date.js";
  * @param input Principal, annual rate, dates, and day-count convention.
  * @returns Currency-rounded simple interest.
  */
-export function calculateAccruedInterest(input: AccruedInterestInput): MajikMoney {
+export function calculateAccruedInterest(
+  input: AccruedInterestInput,
+): MajikMoney {
   assertMoney(input.principal);
   const principal = moneyToDecimal(input.principal);
   const rate = toDecimal(input.annualRate);
-  if (rate.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "annualRate must be zero or greater.");
+  if (rate.lt(0))
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "annualRate must be zero or greater.",
+    );
   const start = parseDateOnly(input.startDate);
   const end = parseDateOnly(input.endDate);
-  if (end < start) throw new QuantiFiError("INVALID_ARGUMENT", "endDate must not precede startDate.");
+  if (end < start)
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "endDate must not precede startDate.",
+    );
   const fraction = yearFraction(start, end, input.dayCountConvention);
-  return decimalToMoney(principal.mul(rate).mul(fraction), input.principal.currency.code);
+  return decimalToMoney(
+    principal.mul(rate).mul(fraction),
+    input.principal.currency.code,
+  );
 }
 
 /** Calculates loan-to-value from matching currency amounts. */
-export function calculateLoanToValue(input: LoanToValueInput): QuantiFiDecimalInstance {
+export function calculateLoanToValue(
+  input: LoanToValueInput,
+): QuantiFiDecimalInstance {
   assertSameCurrency([input.loanAmount, input.collateralValue]);
   const denominator = moneyToDecimal(input.collateralValue);
-  if (!denominator.gt(0)) throw new QuantiFiError("DIVISION_BY_ZERO", "collateralValue must be greater than zero.");
+  if (!denominator.gt(0))
+    throw new QuantiFiError(
+      "DIVISION_BY_ZERO",
+      "collateralValue must be greater than zero.",
+    );
   return moneyToDecimal(input.loanAmount).div(denominator);
 }
 
 /** Calculates net operating income divided by debt service. */
-export function calculateDebtServiceCoverage(input: DebtServiceCoverageInput): QuantiFiDecimalInstance {
+export function calculateDebtServiceCoverage(
+  input: DebtServiceCoverageInput,
+): QuantiFiDecimalInstance {
   assertSameCurrency([input.netOperatingIncome, input.debtService]);
   const denominator = moneyToDecimal(input.debtService);
-  if (!denominator.gt(0)) throw new QuantiFiError("DIVISION_BY_ZERO", "debtService must be greater than zero.");
+  if (!denominator.gt(0))
+    throw new QuantiFiError(
+      "DIVISION_BY_ZERO",
+      "debtService must be greater than zero.",
+    );
   return moneyToDecimal(input.netOperatingIncome).div(denominator);
 }
 
@@ -52,14 +77,26 @@ export function calculateDebtServiceCoverage(input: DebtServiceCoverageInput): Q
  * @param input Probability of default, loss given default, and exposure at default.
  * @returns Currency-rounded simplified expected loss.
  */
-export function calculateSimplifiedExpectedCreditLoss(input: SimplifiedExpectedCreditLossInput): MajikMoney {
+export function calculateSimplifiedExpectedCreditLoss(
+  input: SimplifiedExpectedCreditLossInput,
+): MajikMoney {
   assertMoney(input.exposureAtDefault);
   const pd = toDecimal(input.probabilityOfDefault);
   const lgd = toDecimal(input.lossGivenDefault);
   if (pd.lt(0) || pd.gt(1) || lgd.lt(0) || lgd.gt(1)) {
-    throw new QuantiFiError("INVALID_ARGUMENT", "Probability of default and loss given default must be between zero and one.");
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "Probability of default and loss given default must be between zero and one.",
+    );
   }
   const exposure = moneyToDecimal(input.exposureAtDefault);
-  if (exposure.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "exposureAtDefault must be zero or greater.");
-  return decimalToMoney(exposure.mul(pd).mul(lgd), input.exposureAtDefault.currency.code);
+  if (exposure.lt(0))
+    throw new QuantiFiError(
+      "INVALID_ARGUMENT",
+      "exposureAtDefault must be zero or greater.",
+    );
+  return decimalToMoney(
+    exposure.mul(pd).mul(lgd),
+    input.exposureAtDefault.currency.code,
+  );
 }

@@ -13,7 +13,11 @@ export class CashFlowSeries {
   /** Timeline kind shared by every entry. */
   public readonly timeline: "period" | "date";
 
-  private constructor(entries: readonly CashFlow[], currencyCode: string, timeline: "period" | "date") {
+  private constructor(
+    entries: readonly CashFlow[],
+    currencyCode: string,
+    timeline: "period" | "date",
+  ) {
     this.entries = Object.freeze([...entries]);
     this.currencyCode = currencyCode;
     this.timeline = timeline;
@@ -26,17 +30,28 @@ export class CashFlowSeries {
    * @returns Immutable ordered series.
    */
   public static create(entries: readonly CashFlow[]): CashFlowSeries {
-    if (entries.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "Cash-flow series cannot be empty.");
-    const currencyCode = assertSameCurrency(entries.map((entry) => entry.amount));
+    if (entries.length === 0)
+      throw new QuantiFiError(
+        "EMPTY_COLLECTION",
+        "Cash-flow series cannot be empty.",
+      );
+    const currencyCode = assertSameCurrency(
+      entries.map((entry) => entry.amount),
+    );
     const timeline = entries[0].timing.type;
     if (entries.some((entry) => entry.timing.type !== timeline)) {
-      throw new QuantiFiError("INVALID_ARGUMENT", "A cash-flow series cannot mix period and date timelines.");
+      throw new QuantiFiError(
+        "INVALID_ARGUMENT",
+        "A cash-flow series cannot mix period and date timelines.",
+      );
     }
     const sorted = [...entries].sort((a, b) => {
       const left = a.timing as CashFlowTiming;
       const right = b.timing as CashFlowTiming;
-      if (left.type === "period" && right.type === "period") return left.period - right.period;
-      if (left.type === "date" && right.type === "date") return left.date.localeCompare(right.date);
+      if (left.type === "period" && right.type === "period")
+        return left.period - right.period;
+      if (left.type === "date" && right.type === "date")
+        return left.date.localeCompare(right.date);
       return 0;
     });
     return new CashFlowSeries(sorted, currencyCode, timeline);
@@ -56,25 +71,38 @@ export class CashFlowSeries {
     return this.entries.filter((entry) => {
       if (entry.timing.type !== timing.type) return false;
       return timing.type === "period"
-        ? entry.timing.type === "period" && entry.timing.period === timing.period
+        ? entry.timing.type === "period" &&
+            entry.timing.period === timing.period
         : entry.timing.type === "date" && entry.timing.date === timing.date;
     });
   }
 
   /** Aggregates flows with identical timing positions without mutating the series. */
   public aggregate(): readonly CashFlow[] {
-    const totals = new Map<string, { timing: CashFlowTiming; amount: ReturnType<typeof moneyToDecimal> }>();
+    const totals = new Map<
+      string,
+      { timing: CashFlowTiming; amount: ReturnType<typeof moneyToDecimal> }
+    >();
     for (const entry of this.entries) {
-      const key = entry.timing.type === "period" ? `p:${entry.timing.period}` : `d:${entry.timing.date}`;
+      const key =
+        entry.timing.type === "period"
+          ? `p:${entry.timing.period}`
+          : `d:${entry.timing.date}`;
       const existing = totals.get(key);
       totals.set(key, {
         timing: entry.timing,
-        amount: existing ? existing.amount.add(moneyToDecimal(entry.amount)) : moneyToDecimal(entry.amount),
+        amount: existing
+          ? existing.amount.add(moneyToDecimal(entry.amount))
+          : moneyToDecimal(entry.amount),
       });
     }
-    return Object.freeze([...totals.values()].map((item) => Object.freeze({
-      amount: decimalToMoney(item.amount, this.currencyCode),
-      timing: item.timing,
-    })));
+    return Object.freeze(
+      [...totals.values()].map((item) =>
+        Object.freeze({
+          amount: decimalToMoney(item.amount, this.currencyCode),
+          timing: item.timing,
+        }),
+      ),
+    );
   }
 }

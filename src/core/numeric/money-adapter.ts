@@ -8,7 +8,9 @@ import { QuantiFiDecimal } from "./decimal-context.js";
  * @param value Currency-bearing amount to convert.
  * @returns Exact major-unit value in QuantiFi's isolated Decimal context.
  */
-export function moneyToDecimal(value: MajikMoney): InstanceType<typeof QuantiFiDecimal> {
+export function moneyToDecimal(
+  value: MajikMoney,
+): InstanceType<typeof QuantiFiDecimal> {
   if (!(value instanceof MajikMoney)) {
     throw new TypeError("moneyToDecimal expects a MajikMoney instance.");
   }
