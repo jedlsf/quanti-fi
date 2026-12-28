@@ -1,17 +1,17 @@
 # Quantitative Finance Formula Coverage and Stochastic Calculus Domain Design
 
 **Date:** 2026-12-28  
-**Status:** Proposed design — awaiting owner approval  
+**Status:** Design revision — original StochasticCalculus scope accepted; FundManagement domain boundary proposed for approval  
 **Package:** `@thezelijah/quanti-fi`  
 **Scope:** Formula coverage alignment before Phase 2 implementation
 
 ## 1. Intent
 
-Before implementing Phase 2, QuantiFi must have a stable domain map for the requested quantitative-finance formulas. The existing 18 formula domains already cover most of the requested work, and the shared `statistics` and `probability` modules already provide some reusable primitives. The main architectural gap is a clear public home for continuous-time stochastic calculus: geometric Brownian motion, Itô's lemma, and martingale concepts.
+Before implementing Phase 2, QuantiFi must have a stable domain map for the requested quantitative-finance formulas. The existing 18 formula domains already cover most of the requested work, and the shared `statistics` and `probability` modules already provide some reusable primitives. The first architectural gap is a clear public home for continuous-time stochastic calculus: geometric Brownian motion, Itô's lemma, and martingale concepts. The expanded scope also reveals a separate boundary for fund-level NAV and fee-contract calculations, which should not be mixed into general investment-return metrics.
 
 This design adds two formula domains, `StochasticCalculus` and `FundManagement`, bringing the package to 20 formula domains. It also makes the ownership and implementation status of the original 19 requested formulas explicit, and adds six quantitative-investing, hedge-strategy, leverage, and fund-economics topics to the domain map. Those six topics are a mixture of strategy categories, exposure models, and fee calculations; they are not all standalone formulas.
 
-The objective is a coherent SDK API, not 19 independent copies of mathematics. Shared calculations remain in `src/core/statistics`, `src/core/probability`, `src/core/linear-algebra`, and other canonical kernel modules; domain façades compose those primitives for financial use cases.
+The objective is a coherent SDK API, not one independent implementation per requested formula or strategy concept. Shared calculations remain in `src/core/statistics`, `src/core/probability`, `src/core/linear-algebra`, and other canonical kernel modules; domain façades compose those primitives for financial use cases.
 
 ## 2. Goals
 
@@ -25,7 +25,7 @@ The objective is a coherent SDK API, not 19 independent copies of mathematics. S
 
 ## 3. Non-goals
 
-- Implement the 19 formulas in this documentation/domain-alignment change.
+- Implement formula methods, strategy models, or fund-fee calculations in this documentation/domain-alignment change.
 - Add separate `Statistics` or `Probability` formula domains. Their shared-core modules already exist and are the correct home for general-purpose primitives.
 - Turn QuantiFi into a market-data provider, trading system, backtester, brokerage integration, portfolio optimizer-as-a-service, or investment adviser.
 - Infer risk-free rates, expected returns, volatility forecasts, asset data, probabilities, distributions, or market conventions.
@@ -51,7 +51,7 @@ The objective is a coherent SDK API, not 19 independent copies of mathematics. S
 
 **Trade-offs:** Requires updating the explicit package export map, root façade, package verifier, domain inventory, documentation, and scaffold tests.
 
-**Decision:** Select B. This follows the requested rule to create a new domain when the existing domains do not provide a suitable boundary. The user's requested list leaves the implementation tools and API naming to the design; these are the proposed defaults.
+**Decision:** B is retained from the original approved scope. The additional FundManagement domain (approach C, recommended below) is proposed to keep fund-level fee mechanics and NAV calculations separate from portfolio and investment-return mathematics.
 
 ## 5. Formula-to-domain ownership
 
