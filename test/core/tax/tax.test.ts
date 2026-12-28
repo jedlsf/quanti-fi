@@ -45,7 +45,13 @@ describe("TaxProfile", () => {
   });
 
   it("creates new immutable snapshots for rule and metadata updates", () => {
-    const original = profile([{ id: "sales", version: "v1", calculation: { kind: "percentage", rate: "0.05" } }]);
+    const original = profile([{
+      id: "sales",
+      version: "v1",
+      calculation: { kind: "percentage", rate: "0.05" },
+      effectiveFrom: "2026-01-01",
+      effectiveTo: "2026-12-31",
+    }]);
     const extended = original.withRule({
       id: "sales",
       version: "v2",
