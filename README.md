@@ -1,5 +1,8 @@
 # QuantiFi
 
+<img width="340" height="227" alt="Thats my quant my math specialist!" src="https://github.com/user-attachments/assets/b52fc385-7a6c-4f06-a00a-96bf11d69fa6" />
+
+
 **QuantiFi** is a modular TypeScript library for financial mathematics, quantitative finance, business finance, and financial modelling.
 
 - Package: @thezelijah/quanti-fi
