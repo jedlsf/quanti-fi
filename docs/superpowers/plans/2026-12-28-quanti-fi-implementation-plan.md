@@ -300,33 +300,52 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - [x] Verify the existing root and subpath barrels expose both domain classes and typed contracts.
 - [ ] Execute focused Phase 3 tests, full npm run check, and packed-package verification; resolve any failures before merge.
 
-## Task 6: Business finance, pricing, and cost accounting
+## Task 6: Business finance, pricing, and cost accounting — Phase 4
 
-**Files:**
-- Create: src/core/business-finance/business-finance.ts, types.ts, margins.ts, break-even.ts, revenue-expenses.ts, and index.ts.
-- Create: src/core/pricing/pricing.ts, types.ts, cost-plus.ts, discounts.ts, elasticity.ts, and index.ts.
-- Create: src/core/cost-accounting/cost-accounting.ts, types.ts, cogs.ts, overhead-allocation.ts, activity-based-costing.ts, and index.ts.
-- Test: test/core/business-finance/business-finance.test.ts
-- Test: test/core/pricing/pricing.test.ts
-- Test: test/core/cost-accounting/cost-accounting.test.ts
-- Modify: root/core barrels and package.json.
+**Files implemented:**
+- Create: src/core/financial/money-calculations.ts for internal MajikMoney/Decimal aggregation and validation helpers.
+- Implement: src/core/business-finance/business-finance.ts and types.ts with a public index.ts barrel.
+- Implement: src/core/pricing/pricing.ts and types.ts with a public index.ts barrel.
+- Implement: src/core/cost-accounting/cost-accounting.ts and types.ts with a public index.ts barrel.
+- Test: test/core/business-finance/business-finance.test.ts.
+- Test: test/core/pricing/pricing.test.ts.
+- Test: test/core/cost-accounting/cost-accounting.test.ts.
+- Modify: test/public-api.test.ts; CHECKLIST.md; ROADMAP.md; MASTERPLAN.md; README.md; docs/FORMULA_CATALOG.md; and Phase 4 design/implementation documents.
 
-**Interfaces:**
-- Consumes: Money adapters, shared validation, accounting totals, and Task 3A TaxApplication where a pricing formula explicitly supports tax.
-- Produces:
-  - BusinessFinance revenue/expense totals, profit, margin, contribution, break-even, target profit, and leverage methods.
-  - Pricing cost-plus, target-margin, markup conversion, discount, elasticity, tier/volume, and assumption-driven value-pricing methods.
-  - Tax-inclusive/exclusive pricing methods with explicit price basis and TaxApplication; no tax is inferred from the amount or profile.
-  - CostAccounting COGS, direct/indirect and fixed/variable cost, overhead, absorption, activity-based costing, and cost-variance methods.
-  - Public signatures: BusinessFinance.grossProfit(input: GrossProfitInput): MajikMoney; grossMargin(input: MarginInput): Decimal; contributionMargin(input: ContributionMarginInput): Decimal; breakEvenUnits(input: BreakEvenInput): Decimal.
-  - Public signatures: Pricing.costPlusPrice(input: CostPlusPriceInput): MajikMoney; targetMarginPrice(input: TargetMarginPriceInput): MajikMoney; priceElasticity(input: PriceElasticityInput): Decimal.
-  - Public signatures: CostAccounting.cogs(input: CogsInput): MajikMoney; allocateOverhead(input: OverheadAllocationInput): readonly CostAllocation[]; activityBasedCost(input: ActivityBasedCostInput): ActivityBasedCostResult.
+**Interfaces and formula scope:**
+- BusinessFinance: revenue/expense totals; gross, operating, and net profit/margin; contribution amount, ratio, and per-unit contribution; break-even units/revenue; target-profit units; degree of operating leverage; revenue growth; expense/revenue; and after-tax profit with explicit taxable base and TaxApplication.
+- Pricing: cost-plus; markup/margin conversion; target gross/contribution margin; single and sequential stacked discounts; TaxApplication-based tax-exclusive and reconciled inclusive decomposition requiring an explicitly additive selected rule; all-units/graduated volume tiers; point/arc elasticity; explicit linear-demand revenue maximum; and assumption-driven value pricing.
+- CostAccounting: periodic COGS; explicit direct/indirect and fixed/variable/mixed classifications; variable/mixed cost behavior; single-product CVP; proportional overhead allocation; absorption costing; activity-based costing; standard cost and variance; batch/unit/allocated unit costs.
+- All currency-bearing values use MajikMoney. Decimal intermediates are retained until the public currency boundary. Rates, margins, discounts, quantities, elasticity, and driver usage use explicit decimal/quantity units.
+- Consumes the existing TaxApplication API; tax application never infers jurisdiction, taxable base, taxability, or whether a quoted amount is inclusive/exclusive.
+- Cost classification, relevant range, inventory policy, allocation bases, cost drivers, and standard rates remain caller-owned assumptions.
 
-- [ ] **Step 1: Write tests** proving margin differs from markup, contribution and break-even reconcile, and allocated costs sum to the source cost.
-- [ ] **Step 2: Run tests** to verify the business formulas are missing.
-- [ ] **Step 3: Implement** formulas as pure functions and share common percentage, aggregation, and allocation primitives.
-- [ ] **Step 4: Verify** zero revenue, zero units, negative margin, multiple price tiers, and mixed-currency rejection.
-- [ ] **Step 5: Add** ./business-finance, ./pricing, and ./cost-accounting paths and commit.
+**Implementation status:**
+- [x] Implement all three Phase 4 domain façades and typed public contracts.
+- [x] Implement shared money-calculation helpers without introducing a second Money abstraction.
+- [x] Preserve existing root and /business-finance, /pricing, /cost-accounting package export targets.
+- [x] Add formula IDs, public JSDoc, focused tests, and root/domain-barrel API identity coverage.
+- [x] Update formula catalogue, project controls, README, and Phase 4 design/implementation docs.
+- [ ] Execute focused Phase 4 tests and resolve failures.
+- [ ] Run npm run check and verify the packed package exports.
+
+**Verification commands:**
+~~~sh
+npm test -- test/core/business-finance/business-finance.test.ts
+npm test -- test/core/pricing/pricing.test.ts
+npm test -- test/core/cost-accounting/cost-accounting.test.ts
+npm test -- test/public-api.test.ts
+npm run check
+~~~
+
+## Phase 4 exit criteria
+
+- Markup on cost and margin on selling price remain mathematically distinct.
+- Sequential discounts apply to the running price rather than being added.
+- All tax-sensitive APIs select an explicit rule and taxable base through TaxApplication.
+- CVP, overhead allocation, ABC, and unit-cost outputs reconcile under documented rounding.
+- Focused tests, the full validation sequence, and packed-package export checks pass.
+
 
 ## Task 7: Startup finance, SaaS economics, and corporate finance
 

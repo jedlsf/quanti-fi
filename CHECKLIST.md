@@ -52,7 +52,7 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 
 ### Later domain integration — tracked by formula phases
 
-- [ ] Add explicit TaxApplication to tax-aware Pricing methods when Pricing formulas are implemented.
+- [x] Add explicit TaxApplication to tax-aware Pricing methods; price decomposition requires an explicitly additive tax treatment.
 - [ ] Add explicit tax application or a mutually exclusive documented scalar assumption to CorporateFinance WACC/after-tax debt methods.
 - [ ] Add explicit taxable-base and TaxApplication handling to supported Valuation NOPAT/FCFF/FCFE methods.
 - [ ] Add other after-tax/withholding calculations only where the formula defines their taxable base, timing, and treatment.
@@ -92,6 +92,43 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 - [ ] Execute focused LoansAndCredit and Accounting tests; resolve all failures.
 - [ ] Run npm run check and verify both domain subpaths from the packed package.
 
+## Business finance, pricing, and cost accounting — Phase 4
+
+### BusinessFinance
+- [x] Implement revenue and expense totals from caller-classified line items.
+- [x] Implement gross, operating, and net profit calculations.
+- [x] Implement distinct gross, operating, and net margin ratios.
+- [x] Implement contribution amount, contribution margin ratio, and contribution per unit.
+- [x] Implement break-even units/revenue and target operating-profit units.
+- [x] Implement degree of operating leverage, revenue growth, and expense-to-revenue ratio.
+- [x] Implement after-tax profit only with an explicit taxable base and TaxApplication.
+
+### Pricing
+- [x] Implement cost-plus pricing and explicit markup-to-margin / margin-to-markup conversions.
+- [x] Implement target gross-margin and target contribution-margin pricing.
+- [x] Implement single and sequential stacked discounts.
+- [x] Implement tax-exclusive price components and reconciled tax-inclusive decomposition through TaxApplication.
+- [x] Implement all-units and graduated volume pricing tiers.
+- [x] Implement point and midpoint/arc price elasticity with signed results.
+- [x] Implement revenue maximization for an explicit linear-demand model and assumption-driven value-based pricing.
+
+### CostAccounting
+- [x] Implement periodic COGS with opening/closing inventory, purchases, returns, and freight-in.
+- [x] Preserve explicit direct/indirect and fixed/variable/mixed classifications.
+- [x] Implement variable and mixed cost behavior and single-product cost-volume-profit calculations.
+- [x] Implement proportional overhead allocation with rounded allocation reconciliation.
+- [x] Implement absorption costing and activity-based costing with explicit driver assumptions.
+- [x] Implement standard costs, favorable/unfavorable cost variance, batch cost, unit cost, and allocated product/service unit cost.
+
+### Phase 4 quality and delivery
+- [x] Add typed public inputs/results, formula IDs, complete method JSDoc, and domain-barrel exports.
+- [x] Add focused BusinessFinance, Pricing, and CostAccounting reference/boundary tests.
+- [x] Expand root and subpath public API coverage.
+- [x] Update formula catalogue, README, MASTERPLAN, ROADMAP, design, and implementation plan.
+- [ ] Execute focused Phase 4 tests and resolve any failures.
+- [ ] Run npm run check from a clean dependency-installed checkout.
+- [ ] Verify root, /business-finance, /pricing, and /cost-accounting from the packed artifact.
+
 ## Formula domains
 
 | Domain | Placeholder | Formula implementation | Reference tests | Public API / docs |
@@ -100,9 +137,9 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 | TimeValueOfMoney | [x] | [x] | [x] | [x] |
 | LoansAndCredit | [x] | [x] | [x] | [x] |
 | Accounting | [x] | [x] | [x] | [x] |
-| BusinessFinance | [x] | [ ] | [ ] | [ ] |
-| Pricing | [x] | [ ] | [ ] | [ ] |
-| CostAccounting | [x] | [ ] | [ ] | [ ] |
+| BusinessFinance | [x] | [x] | [x] | [x] |
+| Pricing | [x] | [x] | [x] | [x] |
+| CostAccounting | [x] | [x] | [x] | [x] |
 | StartupFinance | [x] | [ ] | [ ] | [ ] |
 | SaaSEconomics | [x] | [ ] | [ ] | [ ] |
 | CorporateFinance | [x] | [ ] | [ ] | [ ] |
@@ -127,4 +164,4 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 
 ## Validation note
 
-Phase 0, Phase 1, Phase 1.5, Phase 2, and Phase 3 source implementations and focused test files are present on the current development line. Phase 3 focused tests, the full npm run check, and packed-package verification have not been executed in this session. Validation gates for earlier phases also remain outstanding; implementation checkboxes do not mean tests have passed.
+Phase 0, Phase 1, Phase 1.5, Phase 2, Phase 3, and Phase 4 source implementations and focused test files are present on the current development line. Phase 4 focused tests, the full npm run check, and packed-package verification have not been executed in this session. Validation gates for earlier phases also remain outstanding; implementation and test-file checkboxes do not mean tests have passed.

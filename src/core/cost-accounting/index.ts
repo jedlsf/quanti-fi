@@ -1,2 +1,3 @@
-/** Public CostAccounting domain entrypoint; currently exports its scaffold placeholder only. */
+/** Public CostAccounting domain entrypoint and its typed calculation contracts. */
 export { CostAccounting } from "./cost-accounting.js";
+export * from "./types.js";

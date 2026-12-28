@@ -48,7 +48,8 @@ This is the canonical root roadmap. It sequences the 18 formula domains and cros
 - [ ] Run npm run check and packed-package verification in a clean environment before treating Phase 1.5 as validated.
 
 **Later domain integration (not a Phase 1.5 engine blocker):**
-- [ ] Integrate explicit TaxApplication into tax-aware Pricing, CorporateFinance, and Valuation formula methods as those domains are implemented.
+- [x] Integrate explicit TaxApplication into tax-aware Pricing methods, with additive treatment required for tax-added price components.
+- [ ] Integrate explicit TaxApplication into supported CorporateFinance and Valuation methods as those domains are implemented.
 - [ ] Add tax support only to additional formulas with an explicit taxable base and documented treatment; do not add meaningless tax parameters to unrelated methods.
 
 **Phase 1.5 implementation exit criteria:** A caller can create one immutable profile/context and reuse it across independent tax calculations; each calculation selects exactly one rule; rule selection is deterministic; no global tax state, implicit statutory defaults, clock, location, or automatic all-rules application exists. The final repository validation command remains a release gate.
@@ -101,9 +102,43 @@ Domains: LoansAndCredit and Accounting.
 
 Domains: BusinessFinance, Pricing, and CostAccounting.
 
-Deliver revenue/expense metrics, gross/net/contribution margins, break-even, COGS, cost allocation, activity-based costing, cost-plus pricing, target-margin pricing, discounts, and elasticity.
+### BusinessFinance
+- [x] Revenue and expense totals.
+- [x] Gross, operating, and net profit plus distinct gross/operating/net margins.
+- [x] Contribution amount, contribution margin ratio, and contribution per unit.
+- [x] Break-even units/revenue, target-profit units, degree of operating leverage, revenue growth, and expense ratios.
+- [x] Explicit after-tax profit using the shared Tax engine, caller-selected taxable base, and TaxApplication.
 
-**Exit criteria:** markup and margin are never conflated; pricing, cost, and business metrics reconcile across shared inputs.
+### Pricing
+- [x] Cost-plus pricing and markup/margin conversions; never conflate markup on cost with margin on selling price.
+- [x] Target gross-margin and target contribution-margin prices.
+- [x] Single and sequential stacked discounts.
+- [x] Explicit tax-exclusive components and reconciled tax-inclusive decomposition.
+- [x] All-units and graduated tier/volume pricing.
+- [x] Point and midpoint/arc price elasticity with signed results.
+- [x] Linear-demand revenue maximum and assumption-driven value-based pricing.
+
+### CostAccounting
+- [x] Periodic COGS and explicit direct/indirect plus fixed/variable/mixed classifications.
+- [x] Variable/mixed cost calculations and single-product cost-volume-profit analysis.
+- [x] Proportional overhead allocation with currency-rounding reconciliation.
+- [x] Absorption costing and activity-based costing from explicit cost pools and drivers.
+- [x] Standard costing, favorable/unfavorable variance, batch/unit costing, and allocated service/product unit cost.
+
+### API, tests, and documentation
+- [x] Add public input/result types, stable formula IDs, JSDoc, existing domain subpath exports, and root API coverage.
+- [x] Add focused reference/boundary tests for the three domains.
+- [x] Update the formula catalogue, checklist, masterplan, README, design, and implementation plan.
+- [ ] Execute focused Phase 4 tests and resolve all failures.
+- [ ] Run npm run check and packed-package verification for root and all three Phase 4 subpaths.
+
+**Implementation status:** Phase 4 formula implementations and focused test files are present. The test suites, full check sequence, and packed-package verification have not been executed in this session.
+
+**Tax boundary:** Tax-sensitive pricing and after-tax profit require explicit TaxApplication and caller-selected taxable bases. Tax-added price components require an explicitly additive tax treatment. The tax engine does not infer taxability, rates, jurisdiction, inclusivity, or reporting treatment.
+
+**Costing boundary:** Classification, relevant range, allocation bases, activity drivers, and standard-cost assumptions are caller-owned. The calculations do not select inventory policy or certify financial-reporting compliance.
+
+**Exit criteria:** Markup and margin remain distinct; sequential discounts, tax components, contribution/CVP, overhead, ABC, and per-unit costs reconcile using shared MajikMoney/Decimal primitives; focused tests, full validation, and packed-package checks pass.
 
 ## Phase 5 — Startup finance, SaaS economics, and corporate finance
 

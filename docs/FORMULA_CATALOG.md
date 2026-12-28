@@ -103,7 +103,7 @@ The Tax module supplies reusable rules and tax calculations; it does not decide 
 
 | Domain | Planned tax-aware use | Boundary |
 |---|---|---|
-| Pricing | Tax-inclusive/exclusive price decomposition and tax-added price | The price basis and selected rule are explicit; inclusive handling is not inferred from a rate alone. |
+| Pricing | Implemented: tax-inclusive/exclusive components via TaxApplication | The caller supplies taxable base and rule; tax-added prices require explicit additive treatment and inclusive totals must reconcile. |
 | Business finance | After-tax profit and net-income calculations | Revenue, deductible costs, taxable base, and tax treatment remain explicit inputs. |
 | Startup finance | Tax-related cash-flow assumptions in forecasts | Only caller-provided tax amounts/rules enter projections; do not infer company tax liability. |
 | Corporate finance | After-tax cost of debt, WACC tax shield, and tax-sensitive leverage assumptions | Interest deductibility and the applicable marginal/effective rate are explicit assumptions. |
@@ -237,3 +237,73 @@ Rates use decimal fractions. Payment periods are one-based; all currency amounts
 | ACC.AMORTIZED_COST.ROLL_FORWARD | `Accounting.amortizedCostRollForward` | Simplified opening amortized cost + EIR interest income − cash received. |
 
 These methods calculate from explicit inputs; they do not determine recognition or presentation policy and do not certify IFRS, PFRS, or US GAAP compliance. The amortized-cost roll-forward omits new originations, derecognition, impairment movements, and foreign exchange.
+
+
+## Phase 4 formula implementation record
+
+The BusinessFinance, Pricing, and CostAccounting APIs, typed contracts, JSDoc, domain barrels, root exports, and focused Vitest files are present. Their current status is **Implemented — validation pending**: focused Phase 4 tests, the full `npm run check`, and packed-package verification have not yet been executed.
+
+### BusinessFinance
+
+| Formula ID | Public API | Definition / convention |
+|---|---|---|
+| BF.REVENUE.TOTAL | `BusinessFinance.totalRevenue` | Sum of non-empty caller-classified revenue items in one currency. |
+| BF.EXPENSE.TOTAL | `BusinessFinance.totalExpenses` | Sum of non-empty caller-classified expense items in one currency. |
+| BF.PROFIT.GROSS | `BusinessFinance.grossProfit` | Revenue − cost of goods sold. |
+| BF.PROFIT.OPERATING | `BusinessFinance.operatingProfit` | Revenue − COGS − operating expenses. |
+| BF.PROFIT.NET | `BusinessFinance.netProfit` | Operating profit + other income − other expenses − interest expense − income-tax expense. |
+| BF.MARGIN.GROSS | `BusinessFinance.grossMargin` | Gross profit / positive revenue. |
+| BF.MARGIN.OPERATING | `BusinessFinance.operatingMargin` | Operating income / positive revenue. |
+| BF.MARGIN.NET | `BusinessFinance.netMargin` | Net income / positive revenue. |
+| BF.CONTRIBUTION.AMOUNT | `BusinessFinance.contributionMarginAmount` | Revenue − variable costs. |
+| BF.CONTRIBUTION.RATIO | `BusinessFinance.contributionMargin` | Contribution amount / positive revenue. |
+| BF.CONTRIBUTION.PER_UNIT | `BusinessFinance.contributionPerUnit` | Selling price per unit − variable cost per unit. |
+| BF.BREAK_EVEN.UNITS | `BusinessFinance.breakEvenUnits` | Fixed costs / positive contribution per unit; returns theoretical Decimal quantity. |
+| BF.BREAK_EVEN.REVENUE | `BusinessFinance.breakEvenRevenue` | Fixed costs / positive caller-supplied contribution-margin ratio. |
+| BF.TARGET_PROFIT.UNITS | `BusinessFinance.targetProfitUnits` | (Fixed costs + target operating profit) / contribution per unit. |
+| BF.LEVERAGE.OPERATING | `BusinessFinance.degreeOfOperatingLeverage` | Contribution margin / non-zero operating income. |
+| BF.REVENUE.GROWTH | `BusinessFinance.revenueGrowth` | (Current − previous) / positive previous-period revenue. |
+| BF.EXPENSE.REVENUE.RATIO | `BusinessFinance.expenseToRevenueRatio` | Expenses / positive revenue. |
+| BF.PROFIT.AFTER_TAX | `BusinessFinance.afterTaxProfit` | Pre-tax profit less Tax-engine result for an explicit taxable base and TaxApplication. |
+
+### Pricing
+
+| Formula ID | Public API | Definition / convention |
+|---|---|---|
+| PRICING.COST_PLUS | `Pricing.costPlusPrice` | Unit cost × (1 + markup-on-cost fraction). |
+| PRICING.MARKUP.TO_MARGIN | `Pricing.markupToMargin` | Markup / (1 + markup). |
+| PRICING.MARGIN.TO_MARKUP | `Pricing.marginToMarkup` | Gross margin / (1 − gross margin). |
+| PRICING.TARGET_GROSS_MARGIN | `Pricing.targetGrossMarginPrice` | Unit cost / (1 − target gross margin). |
+| PRICING.TARGET_CONTRIBUTION_MARGIN | `Pricing.targetContributionPrice` | Variable cost per unit / (1 − target contribution-margin ratio). |
+| PRICING.DISCOUNT.SINGLE | `Pricing.applyDiscount` | One discount fraction applied to list price. |
+| PRICING.DISCOUNT.STACKED | `Pricing.applyStackedDiscounts` | Discounts applied sequentially to remaining price; rates are not additive. |
+| PRICING.TAX.EXCLUSIVE.COMPONENTS | `Pricing.taxExclusiveComponents` | Adds tax from an explicit TaxApplication and taxable base. |
+| PRICING.TAX.INCLUSIVE.COMPONENTS | `Pricing.taxInclusiveComponents` | Reconciles supplied inclusive price with explicit taxable base plus selected rounded tax. |
+| PRICING.VOLUME.TIERS | `Pricing.volumePrice` | Ordered all-units or graduated quantity bands ending in an unbounded tier. |
+| PRICING.ELASTICITY.POINT | `Pricing.pointPriceElasticity` | (dQ/dP) × (P/Q); signed point elasticity. |
+| PRICING.ELASTICITY.ARC | `Pricing.arcPriceElasticity` | Midpoint percentage change in quantity divided by midpoint percentage change in price. |
+| PRICING.REVENUE.MAX.LINEAR | `Pricing.linearDemandRevenueMaximum` | Revenue maximum for explicit linear demand Q = a − bP. |
+| PRICING.VALUE_BASED | `Pricing.valueBasedPrice` | Reference price + caller-selected share of perceived customer value gap. |
+
+Tax methods use the existing Tax engine and its effective-date, version, and currency checks. Neither method infers a taxable base, rule, tax rate, jurisdiction, or required inclusive/exclusive treatment. The selected tax rule must explicitly declare additive treatment; withholding, deduction, informational, or unspecified treatment is rejected for tax-added price composition. Inclusive decomposition requires the caller to supply the taxable base and a total that exactly reconciles after currency rounding.
+
+### CostAccounting
+
+| Formula ID | Public API | Definition / convention |
+|---|---|---|
+| CA.COGS.PERIODIC | `CostAccounting.costOfGoodsSold` | Opening inventory + purchases − purchase returns + freight-in − closing inventory. |
+| CA.COST.CLASSIFICATION | `CostAccounting.classifyCost` | Preserves caller-provided direct/indirect and fixed/variable/mixed classification. |
+| CA.COST.VARIABLE | `CostAccounting.variableCostAtActivity` | Variable rate per driver unit × explicit activity quantity. |
+| CA.COST.MIXED | `CostAccounting.mixedCostAtActivity` | Fixed component + variable rate × explicit activity. |
+| CA.CVP.SINGLE_PRODUCT | `CostAccounting.costVolumeProfit` | Single-product revenue, variable cost, contribution, fixed costs, operating income, ratio, and break-even units. |
+| CA.OVERHEAD.ALLOCATION | `CostAccounting.allocateOverhead` | Proportional allocation by caller-selected bases with rounding residue assigned to a positive-base object. |
+| CA.COST.ABSORPTION.UNIT | `CostAccounting.absorptionCosting` | Direct materials + direct labor + variable and fixed manufacturing overhead, divided by produced units. |
+| CA.COST.ACTIVITY_BASED | `CostAccounting.activityBasedCosting` | Activity pool rates and object allocation from explicit driver consumption; unallocated pool cost is reported. |
+| CA.COST.STANDARD | `CostAccounting.standardCost` | Sum of standard quantity × standard rate per unit. |
+| CA.COST.VARIANCE | `CostAccounting.costVariance` | Actual cost − standard cost; positive is unfavorable, negative is favorable. |
+| CA.COST.BATCH | `CostAccounting.batchCost` | Sum of caller-assigned batch cost components. |
+| CA.COST.UNIT | `CostAccounting.unitCost` | Total cost / positive number of units. |
+| CA.COST.ALLOCATED.PER_UNIT | `CostAccounting.allocatedCostPerUnit` | Direct cost plus allocated overhead divided by product/service units. |
+
+Cost classification, inventory policy, relevant range, allocation bases, cost drivers, and standard rates remain caller-owned. The APIs perform calculations and do not determine accounting-standard compliance.
+
