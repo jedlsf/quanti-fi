@@ -1,2 +1,2 @@
-/** Public BasicFinance domain entrypoint; currently exports its scaffold placeholder only. */
+/** Public BasicFinance domain entrypoint and static formula façade. */
 export { BasicFinance } from "./basic-finance.js";

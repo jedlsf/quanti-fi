@@ -8,7 +8,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, and Phase 1.5 tax profile/context engine implementation are present. The 18 formula-domain classes remain scaffolds; their financial formula methods are still planned. Run the full validation suite before treating this branch as verified.
+> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2 BasicFinance/TimeValueOfMoney formula implementations are present. Phase 2 test files and public API coverage have been added, but tests, npm run check, and packed-package verification have not yet been executed in a clean environment. The other 16 formula domains remain scaffolds.
 
 ## Implemented shared kernel
 
@@ -23,7 +23,7 @@
 - Financial-period, assumption, forecast, and scenario composition primitives.
 - Explicit versioned payload builders/parsers, inspection diagnostics, migration/upgrading, and cash-flow/scenario factories.
 
-The 18 formula domains are still implemented as independent static façades whose formula methods will arrive in their domain phases. Tax is a separate cross-cutting module with immutable profiles and contexts, caller-owned versioned rules, percentage and progressive calculations, and an explicit per-call application. Formula-specific tax integrations remain part of the relevant domain phases.
+BasicFinance and TimeValueOfMoney now expose their Phase 2 static formula methods. The other 16 formula domains remain independent static façades whose formula methods will arrive in their assigned phases. Tax remains a separate cross-cutting module with immutable profiles and contexts, caller-owned versioned rules, percentage and progressive calculations, and an explicit per-call application. Formula-specific tax integrations remain part of the relevant domain phases.
 
 ## Dependency caveat
 
@@ -40,6 +40,8 @@ Majik Money 2.2.0 configures its own decimal.js constructor when its module is i
 - [Financial formula research](docs/research/FORMULA_RESEARCH.md)
 - [Research source register](docs/research/SOURCE_REGISTER.md)
 - [Implementation plan](docs/superpowers/plans/2026-12-28-quanti-fi-implementation-plan.md)
+- [Phase 2 design](docs/superpowers/specs/2026-12-28-phase-2-basic-finance-tvm-design.md)
+- [Phase 2 implementation plan](docs/superpowers/plans/2026-12-28-phase-2-basic-finance-tvm-implementation-plan.md)
 
 ## Package setup
 
@@ -57,13 +59,27 @@ npm install
 
 ## Public entrypoints
 
-The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. The tax engine requires an explicit application and never infers a date, jurisdiction, rate, or taxable base. For example:
+The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. BasicFinance rates use decimal fractions and never infer a compounding frequency. TimeValueOfMoney separates periodic and dated cash flows; XNPV/XIRR require an explicit valuation date and day-count basis. For example:
 
 ~~~ts
-import { QuantiFi, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
+import { QuantiFi, BasicFinance, TimeValueOfMoney, CashFlowSeries, createCashFlow, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
 import { Pricing as PricingDomain } from "@thezelijah/quanti-fi/pricing";
 import { Tax as TaxDomain } from "@thezelijah/quanti-fi/tax";
 import { MajikMoney } from "@thezelijah/majik-money";
+
+const effectiveAnnualRate = BasicFinance.nominalToEffectiveAnnual("0.12", 12);
+const presentValue = TimeValueOfMoney.presentValue(
+  MajikMoney.fromMajor("121", "USD"),
+  "0.1",
+  2,
+);
+const flows = CashFlowSeries.create([
+  createCashFlow({ amount: MajikMoney.fromMajor("-100", "USD"), timing: { type: "period", period: 0 } }),
+  createCashFlow({ amount: MajikMoney.fromMajor("60", "USD"), timing: { type: "period", period: 1 } }),
+  createCashFlow({ amount: MajikMoney.fromMajor("60", "USD"), timing: { type: "period", period: 2 } }),
+]);
+const npv = TimeValueOfMoney.netPresentValue(flows, "0.1");
+const irrCandidates = TimeValueOfMoney.irr(flows);
 
 const profile = TaxProfile.create({
   id: "business-default",
@@ -80,11 +96,12 @@ const taxResult = Tax.calculate({
   taxableBase: MajikMoney.fromMajor("1000", "USD"),
   application: { context, ruleId: "sales-tax" },
 });
-import { CashFlowSeries, parseDateOnly, nominalToEffectiveAnnual } from "@thezelijah/quanti-fi";
+// Date-based valuation uses a caller-selected day-count convention:
+// TimeValueOfMoney.xnpv(datedFlows, "0.1", "2026-01-01", "ACT/ACT-ISDA");
 import { buildPayload, upgradePayload } from "@thezelijah/quanti-fi/utils";
 ~~~
 
-The classes in the initial domain scaffold are placeholders with no formula methods. Their purpose is to establish module boundaries and stable export paths; they must not be treated as implemented formula APIs.
+Except for BasicFinance and TimeValueOfMoney, the classes in the initial domain scaffold are placeholders with no formula methods. The first two domains now cover percentages, growth, inflation/rate relationships, PV/FV, annuities, NPV/XNPV, IRR/XIRR, MIRR, and perpetuity calculations. The Phase 2 tests have not yet been executed; run the complete validation sequence before treating the implementation as verified.
 
 ## Design principles
 
