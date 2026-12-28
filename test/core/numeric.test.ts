@@ -16,6 +16,8 @@ describe("shared numeric kernel", () => {
   it("rejects non-finite and non-positive values with typed errors", () => {
     expect(() => toDecimal("NaN")).toThrow();
     expect(() => assertPositive("0")).toThrow();
+    expect(() => assertPositive("-0")).toThrow();
+    expect(assertPositive("0.01").toString()).toBe("0.01");
   });
   it("bridges through MajikMoney major-unit decimals", () => {
     const money = MajikMoney.fromMajor("123.456", "PHP");

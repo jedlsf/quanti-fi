@@ -40,13 +40,13 @@ export function solveBisection(
   let hi = toDecimal(upper);
   if (!lo.lt(hi)) throw new QuantiFiError("INVALID_ARGUMENT", "Lower bound must be less than upper bound.");
   const tolerance = toDecimal(options.tolerance ?? "1e-20");
-  if (!tolerance.isPositive()) throw new QuantiFiError("INVALID_ARGUMENT", "Solver tolerance must be positive.");
+  if (!tolerance.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "Solver tolerance must be positive.");
   const maxIterations = options.maxIterations ?? 200;
   if (!Number.isSafeInteger(maxIterations) || maxIterations < 1) {
     throw new QuantiFiError("INVALID_ARGUMENT", "maxIterations must be a positive safe integer.");
   }
-  let fLo = toDecimal(fn(lo));
-  let fHi = toDecimal(fn(hi));
+  const fLo = toDecimal(fn(lo));
+  const fHi = toDecimal(fn(hi));
   if (fLo.isZero()) return Object.freeze({ root: lo, converged: true, iterations: 0, residual: fLo, lower: lo, upper: hi });
   if (fHi.isZero()) return Object.freeze({ root: hi, converged: true, iterations: 0, residual: fHi, lower: lo, upper: hi });
   if (fLo.isPositive() === fHi.isPositive()) {
@@ -62,10 +62,8 @@ export function solveBisection(
     }
     if (fLo.isPositive() !== residual.isPositive()) {
       hi = midpoint;
-      fHi = residual;
     } else {
       lo = midpoint;
-      fLo = residual;
     }
   }
   return Object.freeze({ root: midpoint, converged: false, iterations: maxIterations, residual, lower: lo, upper: hi });

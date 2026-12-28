@@ -14,10 +14,10 @@ export function assertFinite(value: DecimalInput, field = "value"): QuantiFiDeci
   }
 }
 
-/** Validates that a decimal value is strictly positive. */
+/** Validates that a decimal value is strictly greater than zero. */
 export function assertPositive(value: DecimalInput, field = "value"): QuantiFiDecimalInstance {
   const decimal = assertFinite(value, field);
-  if (!decimal.isPositive()) {
+  if (!decimal.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", `${field} must be greater than zero.`, { field, value: decimal.toString() });
   }
   return decimal;
@@ -26,7 +26,7 @@ export function assertPositive(value: DecimalInput, field = "value"): QuantiFiDe
 /** Validates that a decimal value is non-negative. */
 export function assertNonNegative(value: DecimalInput, field = "value"): QuantiFiDecimalInstance {
   const decimal = assertFinite(value, field);
-  if (decimal.isNegative()) {
+  if (decimal.lt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", `${field} must be zero or greater.`, { field, value: decimal.toString() });
   }
   return decimal;

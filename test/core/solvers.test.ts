@@ -11,4 +11,7 @@ describe("root solver", () => {
   it("rejects intervals that do not bracket a root", () => {
     expect(() => solveBisection((value) => value.pow(2).plus(1), "1", "2")).toThrow();
   });
+  it("rejects a zero convergence tolerance", () => {
+    expect(() => solveBisection((value) => value.minus(1), "0", "2", { tolerance: "0" })).toThrow();
+  });
 });

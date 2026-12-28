@@ -90,12 +90,70 @@ export function inverseMatrix(input: MatrixInput): QuantiFiDecimalInstance[][] {
   return augmented.map((row) => row.slice(size));
 }
 
-/** Solves A × x = b using the matrix inverse and exact Decimal intermediates. */
+/**
+ * Solves A × x = b using partial-pivot Gaussian elimination and back-substitution.
+ * Unlike multiplying by a separately rounded inverse, this works directly with the
+ * right-hand side and avoids unnecessary intermediate divisions and precision loss.
+ * @param matrix Square coefficient matrix.
+ * @param vector Right-hand-side vector.
+ * @returns Solution vector in the same row order as the input system.
+ * @throws QuantiFiError When dimensions are invalid or the matrix is singular.
+ */
 export function solveLinearSystem(matrix: MatrixInput, vector: readonly DecimalInput[]): QuantiFiDecimalInstance[] {
-  const normalized = matrixFrom(matrix);
-  if (normalized.length !== normalized[0].length || vector.length !== normalized.length) {
+  const coefficients = matrixFrom(matrix);
+  const size = coefficients.length;
+  if (coefficients.some((row) => row.length !== size) || vector.length !== size) {
     throw new QuantiFiError("INVALID_MATRIX", "Linear system requires a square matrix and a matching vector.");
   }
-  const inverse = inverseMatrix(matrix);
-  return inverse.map((row) => row.reduce((sum, value, index) => sum.add(value.mul(toDecimal(vector[index]))), new QuantiFiDecimal(0)));
+
+  const rightHandSide = vector.map(toDecimal);
+
+  for (let column = 0; column < size; column += 1) {
+    let pivot = column;
+    for (let row = column + 1; row < size; row += 1) {
+      if (coefficients[row][column].abs().gt(coefficients[pivot][column].abs())) {
+        pivot = row;
+      }
+    }
+
+    if (coefficients[pivot][column].isZero()) {
+      throw new QuantiFiError("SINGULAR_MATRIX", "Linear system has no unique solution.");
+    }
+
+    if (pivot !== column) {
+      [coefficients[pivot], coefficients[column]] = [coefficients[column], coefficients[pivot]];
+      [rightHandSide[pivot], rightHandSide[column]] = [rightHandSide[column], rightHandSide[pivot]];
+    }
+
+    const pivotValue = coefficients[column][column];
+    for (let row = column + 1; row < size; row += 1) {
+      const factor = coefficients[row][column].div(pivotValue);
+      coefficients[row][column] = new QuantiFiDecimal(0);
+      for (let nextColumn = column + 1; nextColumn < size; nextColumn += 1) {
+        coefficients[row][nextColumn] = coefficients[row][nextColumn]
+          .minus(factor.mul(coefficients[column][nextColumn]));
+      }
+      rightHandSide[row] = rightHandSide[row].minus(factor.mul(rightHandSide[column]));
+    }
+  }
+
+  const solution: QuantiFiDecimalInstance[] = Array.from(
+    { length: size },
+    () => new QuantiFiDecimal(0),
+  );
+
+  for (let row = size - 1; row >= 0; row -= 1) {
+    let residual = rightHandSide[row];
+    for (let column = row + 1; column < size; column += 1) {
+      residual = residual.minus(coefficients[row][column].mul(solution[column]));
+    }
+
+    const diagonal = coefficients[row][row];
+    if (diagonal.isZero()) {
+      throw new QuantiFiError("SINGULAR_MATRIX", "Linear system has no unique solution.");
+    }
+    solution[row] = residual.div(diagonal);
+  }
+
+  return solution;
 }
