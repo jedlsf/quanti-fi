@@ -1,2 +1,3 @@
-/** Public Valuation domain entrypoint; currently exports its scaffold placeholder only. */
+/** Public Valuation domain entrypoint and typed valuation contracts. */
 export { Valuation } from "./valuation.js";
+export * from "./types.js";

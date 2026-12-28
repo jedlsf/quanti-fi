@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-28  
 **Package:** @thezelijah/quanti-fi  
-**Status:** Research and convention baseline. Implemented formula coverage and validation status are tracked in docs/FORMULA_CATALOG.md; Phase 2–5 implementations remain subject to focused tests, full package validation, and packed-package verification.
+**Status:** Research and convention baseline. Implemented formula coverage and validation status are tracked in docs/FORMULA_CATALOG.md; Phase 2–6 implementations remain subject to focused tests, full package validation, and packed-package verification.
 
 This guide records formula families QuantiFi should rely on, their mathematical forms, convention choices, and source references. Source IDs resolve in [SOURCE_REGISTER.md](./SOURCE_REGISTER.md).
 

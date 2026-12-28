@@ -140,12 +140,12 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 | BusinessFinance | [x] | [x] | [x] | [x] |
 | Pricing | [x] | [x] | [x] | [x] |
 | CostAccounting | [x] | [x] | [x] | [x] |
-| StartupFinance | [x] | [ ] | [ ] | [ ] |
-| SaaSEconomics | [x] | [ ] | [ ] | [ ] |
-| CorporateFinance | [x] | [ ] | [ ] | [ ] |
-| Valuation | [x] | [ ] | [ ] | [ ] |
-| Investment | [x] | [ ] | [ ] | [ ] |
-| EquityMarkets | [x] | [ ] | [ ] | [ ] |
+| StartupFinance | [x] | [x] | [x] | [x] |
+| SaaSEconomics | [x] | [x] | [x] | [x] |
+| CorporateFinance | [x] | [x] | [x] | [x] |
+| Valuation | [x] | [x] | [x] | [x] |
+| Investment | [x] | [x] | [x] | [x] |
+| EquityMarkets | [x] | [x] | [x] | [x] |
 | FixedIncome | [x] | [ ] | [ ] | [ ] |
 | Derivatives | [x] | [ ] | [ ] | [ ] |
 | PortfolioManagement | [x] | [ ] | [ ] | [ ] |
@@ -164,7 +164,7 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 
 ## Validation note
 
-Phase 0, Phase 1, Phase 1.5, Phase 2, Phase 3, and Phase 4 source implementations and focused test files are present on the current development line. Phase 4 focused tests, the full npm run check, and packed-package verification have not been executed in this session. Validation gates for earlier phases also remain outstanding; implementation and test-file checkboxes do not mean tests have passed.
+Phase 0, Phase 1, Phase 1.5, and Phase 2–6 source implementations and focused test files are present on the current development line. Phase 4–6 focused tests, the full npm run check, and packed-package verification have not been executed in this implementation session. Validation gates for earlier phases also remain outstanding; implementation and test-file checkboxes do not mean tests have passed.
 
 
 ## Startup finance, SaaS economics, and corporate finance — Phase 5
@@ -198,3 +198,36 @@ Phase 0, Phase 1, Phase 1.5, Phase 2, Phase 3, and Phase 4 source implementation
 - [ ] Verify root plus all three Phase 5 paths from the packed package.
 
 **Implementation status:** Source, contracts, JSDoc, and tests have been added. Execution, build, and package verification have not been performed in this session and remain merge gates.
+
+ 
+## Investment, equity markets, and valuation — Phase 6
+
+### Investment
+- [x] Implement CAGR by delegating to the shared BasicFinance formula.
+- [x] Implement HPR/total ROI, ROIC, ROE, and ROA.
+- [x] Implement geometrically linked TWR and dated XIRR-based MWR preserving all discovered root candidates.
+- [x] Implement Sharpe, Treynor, information ratio, Jensen alpha, and target-based Sortino with explicit periodicity and denominator conventions.
+
+### EquityMarkets
+- [x] Implement market capitalization with basic/diluted share-count basis.
+- [x] Implement simple/log price returns, dividend per share, basic EPS, and caller-adjusted diluted EPS.
+- [x] Implement P/E with explicit earnings basis and annual dividend yield with explicit annualization basis.
+- [x] Implement sample historical volatility, explicit square-root-of-time annualization, and sample historical beta.
+
+### Valuation
+- [x] Implement NOPAT using exactly one explicit TaxApplication.
+- [x] Implement FCFF and FCFE with explicit working-capital and net-borrowing signs.
+- [x] Implement Gordon-growth and exit-multiple terminal values.
+- [x] Implement FCFF/WACC enterprise DCF and FCFE/cost-of-equity equity DCF.
+- [x] Implement multi-period DDM, DCF sensitivity, comparable multiples, enterprise-to-equity bridge, and implied per-share value.
+
+### API, tests, and documentation
+- [x] Add typed public contracts, formula IDs, complete public method JSDoc, and all three domain barrels.
+- [x] Verify existing package subpath mappings and QuantiFi static façade by source inspection.
+- [x] Add focused Investment, EquityMarkets, Valuation, and root public API tests.
+- [x] Update Phase 6 roadmap, masterplan, README, formula catalogue, and design/implementation plans.
+- [ ] Execute the focused Phase 6 test files and public API test; resolve any failures.
+- [ ] Run npm run check (typecheck, complete Vitest suite, build, and package verification).
+- [ ] Verify root plus /investment, /equity-markets, and /valuation from the packed artifact.
+
+**Implementation status:** Phase 6 source, typed contracts, JSDoc, and test files have been added. Test execution, build, and packed-package verification have not been performed in this implementation session and remain merge gates.

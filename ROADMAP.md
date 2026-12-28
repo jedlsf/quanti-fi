@@ -192,7 +192,18 @@ Domains: Investment, EquityMarkets, and Valuation.
 
 Deliver investment and risk-adjusted returns, stock/dividend/volatility metrics, multiples, DCF, FCFF/FCFE, DDM, comparables, and terminal value.
 
-**Exit criteria:** enterprise/equity value boundaries, cash-flow definitions, valuation dates, discount rates, and terminal assumptions are explicit.
+**Implementation status:** Phase 6 domain façades, typed formulas, JSDoc, focused test files, and root/domain API assertions are present on the Phase 6 feature branch. Test execution, full typecheck/build, and packed-package verification remain pending.
+
+- [x] Implement Investment return calculations and risk-adjusted performance ratios.
+- [x] Implement EquityMarkets capitalization, price/dividend/EPS/multiple, volatility, and beta metrics.
+- [x] Implement Valuation NOPAT, FCFF/FCFE, terminal values, DCF, DDM, comparables, EV-to-equity bridge, and per-share arithmetic.
+- [x] Preserve MajikMoney, isolated Decimal precision, explicit TaxApplication, date/day-count, and period conventions.
+- [x] Add focused domain tests and root/domain public API coverage.
+- [ ] Execute focused Investment, EquityMarkets, Valuation, and public API tests.
+- [ ] Run npm run check from a clean dependency-installed checkout.
+- [ ] Verify root, /investment, /equity-markets, and /valuation from the packed package.
+
+**Exit criteria:** enterprise/equity value boundaries, cash-flow definitions, valuation dates, discount rates, and terminal assumptions are explicit. Phase 6 is merge-ready only after focused tests, full checks, and packed-package verification pass.
 
 ## Phase 7 — Fixed income and derivatives
 

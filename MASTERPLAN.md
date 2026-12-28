@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney, Phase 3 LoansAndCredit/Accounting, Phase 4 BusinessFinance/Pricing/CostAccounting, and Phase 5 StartupFinance/SaaSEconomics/CorporateFinance implementations are present. Phase 4 and Phase 5 test execution, full validation, and packed-package verification remain pending.
+**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney, Phase 3 LoansAndCredit/Accounting, Phase 4 BusinessFinance/Pricing/CostAccounting, Phase 5 StartupFinance/SaaSEconomics/CorporateFinance, and Phase 6 Investment/EquityMarkets/Valuation implementations are present. Phase 4–6 focused test execution, full validation, and packed-package verification remain pending.
 
 ## Mission
 
@@ -74,6 +74,28 @@ The package exposes root, 18 explicit formula-domain subpaths, /tax, and /utils.
 - WACC weights use market-value debt, equity, and optional preferred equity and must sum to one. After-tax debt cost requires an explicit no-tax, scalar rate, or TaxApplication over taxable income before the interest deduction.
 - Hamada beta transformations are assumption-driven approximations. Project NPV has an explicit period-zero cash flow and periodic discount rate.
 - No statutory tax rate, interest deductibility, financing recommendation, or market data is inferred.
+
+## Phase 6 domain boundaries
+
+### Investment
+- CAGR delegates to BasicFinance.cagr rather than duplicating the shared formula. HPR/ROI includes ending value and distributions relative to positive beginning capital; ROIC/ROE/ROA use caller-defined period results and positive average capital bases.
+- TWR geometrically links caller-calculated sub-period returns. MWR builds investor-perspective dated cash flows and uses the shared XIRR candidate scanner; contributions are negative, receipts/ending value positive, and all discovered roots remain visible.
+- Risk-adjusted return methods use explicit periodic return series. Sharpe and information ratio use sample standard deviation; Treynor and Jensen alpha require caller beta; Sortino names its MAR and target downside denominator. No metric annualizes implicitly.
+
+### Equity markets
+- Market capitalization declares basic/diluted shares. EPS arithmetic accepts caller-prepared numerator and weighted-average shares; the diluted method does not infer convertible, option, or warrant adjustments.
+- P/E declares trailing/forward and basic/diluted/adjusted basis. Dividend yield requires an already annualized dividend-per-share input and explicit trailing/forward basis.
+- Historical volatility uses sample standard deviation of log returns. Square-root-of-time annualization requires explicit periods per year and documents its serial-correlation assumption. Historical beta uses sample covariance/benchmark variance for aligned caller-selected series.
+- The domain does not fetch prices, normalize corporate actions, select benchmarks, or provide market data.
+
+### Valuation
+- NOPAT/FCFF requires non-negative EBIT and one explicit TaxApplication; the existing tax engine does not infer tax benefits on negative EBIT. FCFE assumes caller-supplied net income is already after tax.
+- FCFF is discounted at an explicitly named WACC to produce enterprise value; FCFE is discounted at an explicitly named cost of equity to produce equity value. Forecasts cover periods 1..n and terminal value is measured at period n.
+- Gordon-growth terminal value requires an explicit next-period cash flow and a discount rate greater than perpetual growth. Exit-multiple terminal value is separate. DDM uses per-share dividends and cost of equity.
+- DCF sensitivity retains Decimal precision until currency output boundaries. Comparable multiple selection, metric normalization, forecast assumptions, and peer selection are caller-owned.
+- EV-to-equity value is bridged through explicit cash, non-operating assets, debt, and other senior claims. Implied per-share value requires a basic/diluted share-count basis.
+
+All Phase 6 currency values use MajikMoney. Scalar formulas use the isolated QuantiFi Decimal context. Market data, FX, accounting classification, tax, benchmarks, dates, terminal assumptions, and company selection are not inferred.
 
 ## Formula domains
 

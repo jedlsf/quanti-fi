@@ -8,7 +8,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2–5 domain implementations are present. Phase 4 and Phase 5 focused tests, npm run check, and packed-package verification remain pending.
+> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2–6 domain implementations are present. Phase 4–6 focused tests, npm run check, and packed-package verification remain pending.
 
 ## Implemented shared kernel
 
@@ -23,7 +23,7 @@
 - Financial-period, assumption, forecast, and scenario composition primitives.
 - Explicit versioned payload builders/parsers, inspection diagnostics, migration/upgrading, and cash-flow/scenario factories.
 
-BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas; BusinessFinance, Pricing, and CostAccounting expose Phase 4 formulas; StartupFinance, SaaSEconomics, and CorporateFinance expose Phase 5 formulas. StartupFinance adds burn/runway and reserve-aware cash forecasts, funding requirements, and simple priced-round dilution. SaaSEconomics adds MRR/ARR normalization, movement bridges, churn/retention, cohort retention, CAC/LTV variants, and payback under explicit definitions. CorporateFinance adds CAPM, after-tax debt cost with explicit tax inputs, market-value capital weights/WACC, leverage, beta transformations, and project NPV. The remaining eight formula domains are still scaffolds. These methods use MajikMoney for currency and isolated Decimal intermediates; they do not infer accounting policy, statutory tax treatment, customer attribution, market data, or investment recommendations. Tax remains a separate cross-cutting module with immutable profiles/contexts and caller-owned versioned rules.
+BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas; BusinessFinance, Pricing, and CostAccounting expose Phase 4 formulas; StartupFinance, SaaSEconomics, and CorporateFinance expose Phase 5 formulas; Investment, EquityMarkets, and Valuation expose Phase 6 formulas. Phase 6 adds CAGR, holding-period and capital returns, TWR/MWR, risk-adjusted ratios, capitalization, EPS/dividend/P-E/volatility/beta metrics, explicit-tax NOPAT/FCFF, FCFE, terminal values, FCFF/WACC enterprise DCF, FCFE/cost-of-equity equity DCF, DDM, sensitivity, comparable multiples, and the enterprise-to-equity bridge. Five formula domains remain planned: FixedIncome, Derivatives, PortfolioManagement, QuantitativeAnalysis, and RiskManagement. Currency values use MajikMoney and scalar calculations use isolated Decimal intermediates; the SDK does not infer accounting policy, statutory tax treatment, customer attribution, market data, company comparables, or investment recommendations. Tax remains a separate cross-cutting module with immutable profiles/contexts and caller-owned versioned rules.
 
 ## Dependency caveat
 
@@ -35,6 +35,8 @@ Majik Money 2.2.0 configures its own decimal.js constructor when its module is i
 - [Roadmap](ROADMAP.md)
 - [Project checklist](CHECKLIST.md)
 - [Architecture design](docs/superpowers/specs/2026-12-28-quanti-fi-design.md)
+- [Phase 6 design](docs/superpowers/specs/2026-12-29-phase-6-investment-equity-valuation-design.md)
+- [Phase 6 implementation plan](docs/superpowers/plans/2026-12-29-phase-6-investment-equity-valuation-implementation-plan.md)
 - [Tax profile and calculation context design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md)
 - [Formula coverage catalogue](docs/FORMULA_CATALOG.md)
 - [Financial formula research](docs/research/FORMULA_RESEARCH.md)
@@ -134,7 +136,7 @@ const taxResult = Tax.calculate({
 import { buildPayload, upgradePayload } from "@thezelijah/quanti-fi/utils";
 ~~~
 
-The first seven domains now expose formula methods: BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, and CostAccounting. The remaining domain classes are scaffolds with no formula methods yet. LoansAndCredit provides payment/amortization, balances/payoff, dated accrual, rate conversions, scoped jurisdiction-specific rate calculations, and credit metrics. Accounting provides asset depreciation/amortization, accrual and recognition arithmetic, working capital and liquidity ratios, and typed statement totals/reconciliations. The Phase 4 test files have not yet been executed; run the complete validation sequence before treating the implementation as verified.
+Thirteen of the eighteen formula domains now expose formula methods through Phase 6: BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics, CorporateFinance, Investment, EquityMarkets, and Valuation. FixedIncome, Derivatives, PortfolioManagement, QuantitativeAnalysis, and RiskManagement remain planned scaffolds. LoansAndCredit provides payment/amortization, balances/payoff, dated accrual, rate conversions, scoped jurisdiction-specific rate calculations, and credit metrics. Accounting provides asset depreciation/amortization, accrual and recognition arithmetic, working capital and liquidity ratios, and typed statement totals/reconciliations. Phase 4–6 tests, the complete validation sequence, and packed-package verification remain pending; do not treat source presence as verified test execution.
 
 ## Design principles
 
