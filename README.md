@@ -10,7 +10,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phases 0–10, including all 18 financial formula domains and the universal mathematical families, are merged to `main`. Selected Phase 11 professional formula families are implemented on the current feature branch. Focused tests are authored, but test execution, typecheck, build and packed-package verification remain outstanding.
+> Project status: Phases 0–11, including all 18 financial domains, the universal mathematical families, and selected professional formula additions, are merged to `main`. Phase 12 adds runnable cross-domain consumer examples, integration tests, and dependency-direction verification on the current feature branch. Execute `npm run check` before merge; validation is not inferred from authored tests.
 
 ## Implemented shared kernel
 

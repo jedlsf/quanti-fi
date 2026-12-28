@@ -423,4 +423,4 @@ Phase 0–8 source implementations and focused test files are present on the cur
 - [ ] Verify root, domain subpaths and declarations from a packed tarball.
 - [ ] Complete whole-branch code and architecture review.
 
-**Implementation status:** Phase 11 method implementations, type contracts, focused tests, formula catalogue, research register, coverage matrix and roadmap updates are authored on this feature branch. The execution/typecheck/build/package gates above have not been run in this implementation environment and remain merge gates. Formula status is Implemented, not Validated.
+**Implementation status:** Phase 11 method implementations, type contracts, focused tests, formula catalogue, research register, coverage matrix and roadmap updates are merged to `main`. The execution/typecheck/build/package gates remain outstanding. Formula status is Implemented, not Validated.

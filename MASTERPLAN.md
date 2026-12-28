@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phases 0–10, including all 18 existing financial domains and the general mathematical formula families, are merged to `main`. Selected Phase 11 professional formula families are implemented on `feat/phase-11-professional-formula-domain-completion`; focused tests are authored, while test execution, typecheck, build and packed-package verification remain pending.
+**Status:** Phases 0–11, including all 18 financial domains, universal mathematical families, and selected professional formula additions, are merged to `main`. Phase 12 consumer examples, end-to-end integration tests, and dependency-direction checks are authored on `feat/phase-12-cross-domain-model-integration`; run `npm run check` before merge.
 
 ## Mission
 
@@ -219,6 +219,27 @@ The phase records, but does not implement, full lease accounting, foreign-curren
 ### Evidence and validation policy
 
 Every added formula has a stable catalogue ID, public JSDoc, source references and focused tests. The source register adds S52–S58 and the professional coverage matrix records what remains incomplete. The existing 18 domain maturity marks are not promoted solely because methods were added. Focused test execution, full typecheck, build, package verification and packed-tarball import checks remain required; formulas remain Implemented, not Validated, until those gates and independent reference/invariant reviews are complete.
+
+## Phase 12 — Cross-domain models and consumer integration
+
+Phase 12 demonstrates composition using the existing public calculation contracts. It adds examples and integration coverage rather than introducing additional formula façades or application-specific mutable state.
+
+### Consumer-side compositions
+
+- **Finance/accounting:** CostAccounting COGS flows into Accounting statements and reconciliations; LoansAndCredit produces a payment schedule and total interest; StartupFinance forecasts reserve breaches and funding needs.
+- **Commerce/product/service:** CostAccounting builds allocated unit cost; Pricing applies an explicit markup and sequential discounts; CostAccounting reconciles contribution and break-even economics.
+- **Subscription/SaaS:** SaaSEconomics normalizes annual/monthly recurring items into MRR, forecasts sequential MRR movements, derives ARR run-rate, and composes CAC, LTV, and CAC payback.
+- **Investment/quantitative:** Valuation discounts explicit FCFF and terminal value; FixedIncome generates dated coupon/principal cash flows and prices them; PortfolioManagement and RiskManagement calculate volatility, VaR, and drawdown.
+
+The examples under `examples/` import QuantiFi through the package's public name and export map. Their assumptions, currencies, timing, classifications, discount rates, and risk inputs remain caller-owned. The examples are consumer integration patterns, not implementations of the separate Majik Product, Majik Service, or Majik Subscription engines.
+
+### Dependency and money compatibility
+
+QuantiFi remains a lower-level dependency. The Phase 12 architecture check scans package dependency sections and QuantiFi source imports for downstream Majik Product, Majik Service, and Majik Subscription packages. Integration tests compile and execute using the installed `@thezelijah/majik-money` type/runtime; the lockfile currently resolves Majik Money 2.2.0. Currency-bearing inputs continue to use MajikMoney, and no replacement money abstraction is introduced.
+
+### Scope boundaries
+
+Phase 12 does not add cross-SDK imports, product catalogs, order/subscription/customer persistence, inventory ledgers, accounting policy, market data, brokerage connectivity, or portfolio holdings. Actual industry engines own those workflows and depend on QuantiFi; examples only demonstrate the calculation boundary.
 
 ## Current financial formula domains
 
