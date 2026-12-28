@@ -8,7 +8,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2–7 domain implementations are present. Phase 4–7 focused tests, npm run check, and packed-package verification remain pending.
+> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2–8 domain implementations are present. Phase 4–8 focused tests, npm run check, and packed-package verification remain pending.
 
 ## Implemented shared kernel
 
@@ -23,7 +23,7 @@
 - Financial-period, assumption, forecast, and scenario composition primitives.
 - Explicit versioned payload builders/parsers, inspection diagnostics, migration/upgrading, and cash-flow/scenario factories.
 
-BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas; BusinessFinance, Pricing, and CostAccounting expose Phase 4 formulas; StartupFinance, SaaSEconomics, and CorporateFinance expose Phase 5 formulas; Investment, EquityMarkets, and Valuation expose Phase 6 formulas. Phase 6 adds CAGR, holding-period and capital returns, TWR/MWR, risk-adjusted ratios, capitalization, EPS/dividend/P-E/volatility/beta metrics, explicit-tax NOPAT/FCFF, FCFE, terminal values, FCFF/WACC enterprise DCF, FCFE/cost-of-equity equity DCF, DDM, sensitivity, comparable multiples, and the enterprise-to-equity bridge. Three formula domains remain planned: PortfolioManagement, QuantitativeAnalysis, and RiskManagement. Phase 7 adds coupon cash-flow scheduling, dated bond price/yield/duration/convexity, discount curves and forward rates, deterministic-carry forwards/futures, European Black-Scholes-Merton and Greeks, bounded implied volatility, CRR binomial valuation, put-call parity, and fixed/floating swap arithmetic. Currency values use MajikMoney and scalar calculations use isolated Decimal intermediates; the SDK does not infer accounting policy, statutory tax treatment, customer attribution, market data, company comparables, or investment recommendations. Tax remains a separate cross-cutting module with immutable profiles/contexts and caller-owned versioned rules.
+BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas; BusinessFinance, Pricing, and CostAccounting expose Phase 4 formulas; StartupFinance, SaaSEconomics, and CorporateFinance expose Phase 5 formulas; Investment, EquityMarkets, and Valuation expose Phase 6 formulas; FixedIncome and Derivatives expose Phase 7 formulas; PortfolioManagement, QuantitativeAnalysis, and RiskManagement expose Phase 8 formulas. Phase 8 adds seeded simulation and geometric Brownian motion, Monte Carlo estimates, QR-based OLS, numerical integration and minimization, weighted portfolio statistics, covariance/correlation, constrained mean-variance allocation, VaR/expected shortfall, drawdown, and explicit sensitivity/stress/scenario calculations. All 18 formula domains now have source implementations. Currency values use MajikMoney and scalar calculations use isolated Decimal intermediates; high-throughput stochastic paths use documented binary64 evolution. The SDK does not infer market data, company comparables, portfolio holdings, scenario design, statutory tax treatment, or investment recommendations. Tax remains a separate cross-cutting module with immutable profiles/contexts and caller-owned versioned rules.
 
 ## Dependency caveat
 
@@ -170,7 +170,7 @@ const taxResult = Tax.calculate({
 import { buildPayload, upgradePayload } from "@thezelijah/quanti-fi/utils";
 ~~~
 
-Fifteen of the eighteen formula domains now expose formula methods through Phase 7: BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics, CorporateFinance, Investment, EquityMarkets, Valuation, FixedIncome, and Derivatives. PortfolioManagement, QuantitativeAnalysis, and RiskManagement remain planned scaffolds. LoansAndCredit provides payment/amortization, balances/payoff, dated accrual, rate conversions, scoped jurisdiction-specific rate calculations, and credit metrics. Accounting provides asset depreciation/amortization, accrual and recognition arithmetic, working capital and liquidity ratios, and typed statement totals/reconciliations. Phase 4–7 tests, the complete validation sequence, and packed-package verification remain pending; do not treat source presence as verified test execution.
+All eighteen formula domains now expose formula methods through Phase 8: BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics, CorporateFinance, Investment, EquityMarkets, Valuation, FixedIncome, Derivatives, PortfolioManagement, QuantitativeAnalysis, and RiskManagement. LoansAndCredit provides payment/amortization, balances/payoff, dated accrual, rate conversions, scoped jurisdiction-specific rate calculations, and credit metrics. Accounting provides asset depreciation/amortization, accrual and recognition arithmetic, working capital and liquidity ratios, and typed statement totals/reconciliations. Phase 4–8 tests, the complete validation sequence, and packed-package verification remain pending; do not treat source presence as verified test execution.
 
 ## Design principles
 
@@ -183,9 +183,9 @@ Fifteen of the eighteen formula domains now expose formula methods through Phase
 - Explicit formulas, units, assumptions, conventions, and rounding behavior.
 - Immutable caller-defined tax profiles and calculation contexts; no global tax configuration or implicit statutory defaults.
 
-## Planned domains
+## Formula domains
 
-Basic financial mathematics, time value of money, loans and credit, accounting, business finance, pricing, cost accounting, startup finance, SaaS economics, corporate finance, valuation, investment mathematics, equity markets, fixed income, derivatives, portfolio management, quantitative analysis, and risk management.
+The package exposes 18 implemented formula domains covering basic finance, time value of money, credit, accounting, business finance, pricing, startup/SaaS finance, corporate finance, valuation, investments, equity markets, fixed income, derivatives, portfolio management, quantitative analysis, and risk management.
 
 Tax is a cross-cutting calculation capability, not a nineteenth formula domain. Its initial percentage/progressive engine does not include statutory rate tables, tax filing, composite/cascading rules, or automatic tax treatment. See the [formula catalogue](docs/FORMULA_CATALOG.md) and [tax design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md).
 

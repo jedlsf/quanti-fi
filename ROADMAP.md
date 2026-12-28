@@ -242,9 +242,36 @@ Domains: FixedIncome and Derivatives.
 
 Domains: QuantitativeAnalysis, PortfolioManagement, and RiskManagement.
 
-Deliver distributions, stochastic processes, Monte Carlo, regression, optimization, covariance/correlation, allocation, VaR, expected shortfall, sensitivity, stress tests, and scenario analysis.
+### QuantitativeAnalysis
+- [x] Add Bernoulli/lognormal density methods and share the existing binomial, Poisson, and approximate normal distribution primitives.
+- [x] Add a bounded standard-normal quantile that reuses the shared CDF and bisection solver.
+- [x] Add seeded xorshift32 uniform and Box-Muller normal sequences; document that this is simulation randomness, not cryptographic randomness.
+- [x] Add Monte Carlo estimator diagnostics and seeded geometric Brownian motion terminal simulations with optional antithetic paths.
+- [x] Add column-pivoted modified Gram-Schmidt QR ordinary least squares, rank checks, residuals, and fit statistics.
+- [x] Add trapezoidal integration for tabulated observations and bounded golden-section scalar minimization.
 
-**Exit criteria:** numerical algorithms document accuracy and deterministic seed behavior; portfolio and risk outputs pass independent reference and invariant tests.
+### PortfolioManagement
+- [x] Add weighted/expected portfolio returns and sample/population covariance and correlation matrices.
+- [x] Add variance, volatility, tracking error, beta, diversification ratio, and component/marginal risk contributions.
+- [x] Add fully invested box-constrained minimum-variance allocation with projected-gradient convergence diagnostics.
+- [x] Add a sampled mean-variance utility frontier at explicit risk-aversion levels.
+
+### RiskManagement
+- [x] Add historical, normal-parametric, and simulation-based VaR with explicit estimator labels and currency-aware values.
+- [x] Add empirical quantile-integral expected shortfall with fractional boundary observation mass.
+- [x] Add maximum drawdown, target downside deviation, one-factor sensitivity, linear stress tests, and named scenario analysis.
+
+### API, tests, and documentation
+- [x] Add typed public contracts, stable formula IDs, source references, complete method JSDoc, and domain barrels.
+- [x] Add focused reference, boundary, invariant, determinism, and root/domain API tests.
+- [x] Update the formula catalogue, research notes, README, masterplan, checklist, design, and implementation plan.
+- [ ] Run focused tests and public API tests; resolve failures.
+- [ ] Run the full npm run check sequence.
+- [ ] Verify root and all three Phase 8 subpaths from the packed artifact.
+
+**Convention boundaries:** Return observations are aligned by caller; covariance estimator and sample periodicity are explicit. Portfolio weight bounds must admit a fully invested solution. The frontier is a deterministic sample of constrained mean-variance utility optima at supplied risk-aversion levels, not an exhaustive target-return frontier. GBM is a model assumption; path evolution uses binary64 and deterministic non-cryptographic PRNG draws. OLS rejects rank-deficient designs. VaR method and loss currency are explicit; simulation VaR consumes caller-generated monetary losses. Expected shortfall uses the quantile-integral discrete-tail definition. Stress tests are first-order linear calculations using caller-owned exposures and shocks; nonlinear valuation, market data, Basel capital treatment, and risk aggregation are not inferred.
+
+**Exit criteria:** numerical methods document approximation/seed/convergence behavior; portfolio constraints and covariance invariants are tested; VaR and expected shortfall use distinct, labelled estimators and aligned conventions; full validation and packed-subpath checks pass.
 
 ## Phase 9 — Cross-domain models and ecosystem integration
 

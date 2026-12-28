@@ -129,6 +129,45 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 - [ ] Run npm run check from a clean dependency-installed checkout.
 - [ ] Verify root, /business-finance, /pricing, and /cost-accounting from the packed artifact.
 
+## Quantitative analysis, portfolio management, and risk — Phase 8
+
+### QuantitativeAnalysis
+- [x] Implement Bernoulli and lognormal density calculations and expose the shared normal density/CDF with documented approximation limits.
+- [x] Implement bounded standard-normal quantiles using the shared CDF and root solver.
+- [x] Add deterministic xorshift32 uniform and Box-Muller normal sequences with non-cryptographic seed semantics.
+- [x] Add Monte Carlo sample mean, sample variance, standard error, and caller-selected normal-approximation confidence intervals.
+- [x] Add seeded geometric Brownian motion terminal-path simulation with bounded dimensions and optional antithetic paths.
+- [x] Implement ordinary least squares with column-pivoted modified Gram-Schmidt QR, rank detection, fitted values, residuals, and goodness-of-fit diagnostics.
+- [x] Implement tabulated trapezoidal integration and bounded golden-section scalar minimization.
+
+### PortfolioManagement
+- [x] Implement weighted portfolio return series and expected return from explicit asset weights.
+- [x] Estimate covariance and correlation matrices from aligned per-asset return observations with an explicit sample/population choice.
+- [x] Implement portfolio variance, volatility, tracking error, and beta using aligned observations.
+- [x] Decompose portfolio volatility into marginal, component, and percentage risk contributions.
+- [x] Implement the long-only diversification ratio with explicit weights and asset volatilities.
+- [x] Implement fully invested, box-constrained minimum-variance allocation using projected gradient descent and explicit convergence diagnostics.
+- [x] Implement a sampled mean-variance utility frontier across caller-supplied risk-aversion levels.
+
+### RiskManagement
+- [x] Implement historical and simulation VaR as separately labelled empirical loss quantiles.
+- [x] Implement normal-parametric VaR from caller-supplied monetary loss mean and standard deviation.
+- [x] Implement empirical expected shortfall using the quantile-integral definition with fractional tail mass at the VaR boundary.
+- [x] Implement maximum peak-to-trough drawdown and target-based downside deviation.
+- [x] Implement one-factor finite-difference sensitivity in MajikMoney.
+- [x] Implement named factor linear stress tests and multi-scenario analysis from caller-supplied monetary exposures and explicit shocks.
+
+### API, tests, and documentation
+- [x] Add public input/result contracts, method JSDoc, stable formula IDs, source references, and all three domain barrels.
+- [x] Reuse existing Decimal, MajikMoney, probability, statistics, root-finding, and validation primitives.
+- [x] Add focused QuantitativeAnalysis, PortfolioManagement, RiskManagement, and root/domain public API tests.
+- [x] Update formula catalogue, research implementation notes, README, MASTERPLAN, ROADMAP, and design/implementation-plan documents.
+- [ ] Execute the focused Phase 8 tests and public API tests; resolve all failures.
+- [ ] Run npm run check (typecheck, full Vitest suite, build, and package verification).
+- [ ] Verify root, /portfolio-management, /quantitative-analysis, and /risk-management from the packed package.
+
+**Implementation status:** Phase 8 source, public contracts, formula IDs, test cases, and documentation are present on the feature branch. Tests, typecheck, build, and packed-package verification have not been executed in this implementation session and remain merge gates.
+
 ## Formula domains
 
 | Domain | Placeholder | Formula implementation | Reference tests | Public API / docs |
@@ -148,9 +187,9 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 | EquityMarkets | [x] | [x] | [x] | [x] |
 | FixedIncome | [x] | [x] | [x] | [x] |
 | Derivatives | [x] | [x] | [x] | [x] |
-| PortfolioManagement | [x] | [ ] | [ ] | [ ] |
-| QuantitativeAnalysis | [x] | [ ] | [ ] | [ ] |
-| RiskManagement | [x] | [ ] | [ ] | [ ] |
+| PortfolioManagement | [x] | [x] | [x] | [x] |
+| QuantitativeAnalysis | [x] | [x] | [x] | [x] |
+| RiskManagement | [x] | [x] | [x] | [x] |
 
 ## Release readiness
 
@@ -164,7 +203,7 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 
 ## Validation note
 
-Phase 0, Phase 1, Phase 1.5, and Phase 2–6 source implementations and focused test files are present on the current development line. Phase 4–7 focused tests, the full npm run check, and packed-package verification have not been executed in this implementation session. Validation gates for earlier phases also remain outstanding; implementation and test-file checkboxes do not mean tests have passed.
+Phase 0, Phase 1, Phase 1.5, and Phase 2–6 source implementations and focused test files are present on the current development line. Phase 4–8 focused tests, the full npm run check, and packed-package verification have not been executed in this implementation session. Validation gates for earlier phases also remain outstanding; implementation and test-file checkboxes do not mean tests have passed.
 
 
 ## Startup finance, SaaS economics, and corporate finance — Phase 5

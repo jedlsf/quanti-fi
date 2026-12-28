@@ -1325,5 +1325,17 @@ Implied volatility is solved by bisection inside caller-configured positive vola
 
 Swap fixed/floating legs require period notionals, accrual fractions, discount factors, and floating fixings. The par fixed rate uses floating-leg present value divided by the fixed-leg discounted annuity. Principal exchanges, payment calendars, lag, reset conventions, curve framework, and collateral terms remain explicit caller responsibilities.
 
-Seeded Monte Carlo pricing is implemented for European vanilla options under risk-neutral geometric Brownian motion. It uses bounded paths, reproducible xorshift32/Box-Muller normal draws, and optional antithetic variates. For antithetic simulation, each paired payoff average is the independent observation used for standard-error estimation. Path evolution and online statistics are binary64; MajikMoney is used for currency outputs and the unrounded standard error is retained as a Decimal diagnostic. The reusable stochastic-process engine, Monte Carlo calibration, local/stochastic volatility, exotic payoffs, and broader simulation frameworks remain scheduled for quantitative-analysis/portfolio/risk phases.
+Seeded Monte Carlo pricing is implemented for European vanilla options under risk-neutral geometric Brownian motion. It uses bounded paths, reproducible xorshift32/Box-Muller normal draws, and optional antithetic variates. For antithetic simulation, each paired payoff average is the independent observation used for standard-error estimation. Path evolution and online statistics are binary64; MajikMoney is used for currency outputs and the unrounded standard error is retained as a Decimal diagnostic. Phase 8 now implements a reusable terminal-value GBM simulation and statistical Monte Carlo estimator, while retaining the explicit limits described above. Monte Carlo calibration, local/stochastic volatility, exotic payoffs, and a generic arbitrary-process framework remain outside this phase.
+
+
+
+## Phase 8 implementation mapping
+
+The Phase 8 domains implement a deliberately bounded subset of the quantitative formula coverage above:
+
+- Portfolio management adds weighted portfolio returns, expected return, sample/population covariance, correlation, portfolio variance/volatility, tracking error, beta, diversification ratio, volatility contributions, bounded minimum-variance allocation, and a risk-aversion-sampled utility frontier. The optimizer enforces full investment and caller bounds and reports convergence. The frontier is not a target-return equality solver.
+- Quantitative analysis adds Bernoulli/lognormal density methods, inversion of the shared approximate normal CDF, reproducible xorshift32/Box-Muller draws, Monte Carlo estimator diagnostics, seeded GBM terminal simulations, QR-based OLS, trapezoidal integration, and bounded golden-section minimization.
+- Risk management adds historical, normal-parametric, and simulation VaR; empirical quantile-integral expected shortfall with fractional boundary mass; maximum drawdown; target downside deviation; one-factor finite-difference sensitivity; and explicitly shocked linear stress/scenario analysis.
+
+The implementation does not imply a general-purpose statistical-distribution catalogue, stochastic volatility/calibration engine, market-data pipeline, portfolio holdings system, nonlinear valuation engine, or regulatory capital calculation. Those boundaries preserve the distinction between a formula library and a market/risk platform.
 
