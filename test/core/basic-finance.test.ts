@@ -86,7 +86,7 @@ describe("BasicFinance rate and inflation utilities", () => {
     const effective = BasicFinance.periodicToEffectiveAnnual("0.01", 12);
     expect(BasicFinance.effectiveAnnualToPeriodic(effective, 12).toFixed(10)).toBe("0.0100000000");
     expect(BasicFinance.effectiveToNominalAnnual("0.12", 12).toFixed(10)).toBe("0.1138655154");
-    expect(BasicFinance.continuousToEffectiveAnnual("0.12").exp().minus(1).toFixed(8)).toBe("0.12749685");
+    expect(BasicFinance.continuousToEffectiveAnnual("0.12").toFixed(8)).toBe("0.12749685");
     expect(BasicFinance.effectiveAnnualToContinuous("0.12").exp().minus(1).toFixed(8)).toBe("0.12000000");
   });
 });
