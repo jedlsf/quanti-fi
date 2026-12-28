@@ -217,6 +217,22 @@ EAR=(1+i)^m-1
 
 APR is a disclosure concept. It may include specified finance charges and use prescribed methods depending on jurisdiction and credit product.
 
+**United States Regulation Z (closed-end credit):** Appendix J determines a unit-period rate from the transaction's advances and payments under the selected actuarial or US Rule method. The nominal APR is then expressed as:
+
+\[
+APR_{US}=i_{unit}\times UnitsPerYear
+\]
+
+This is not the EAR formula. The unit period, irregular payment treatment, and amount of finance charge follow Appendix J [S03].
+
+**Philippine BSP bank EIR:** the effective rate is the rate that discounts estimated future loan cash flows to the net loan proceeds. A simplified dated cash-flow statement is:
+
+\[
+NetProceeds=\sum_{i=1}^{n}\frac{Payment_i}{(1+EIR)^{\tau_i}}
+\]
+
+where \(\tau_i\) is the applicable year fraction and the EIR is solved from the actual contractual cash flows and included finance charges. Exact calculation and disclosure must follow the applicable BSP rule and loan features [S29–S31].
+
 **United States:** CFPB Regulation Z Appendix J defines actuarial and US Rule methods for computing APR for covered closed-end credit transactions [S03]. It uses defined unit periods, advances, and payments; it is not a universal global APR definition.
 
 **Philippines:** Republic Act No. 3765, the Truth in Lending Act, requires disclosure of finance charges and their relationship to the amount financed [S29]. BSP Circular No. 730 and the current Manual of Regulations for Banks provide bank-specific interest/EIR requirements. The BSP EIR concept discounts estimated future cash flows through the loan life to net loan proceeds; for installment principal, interest is calculated on the outstanding balance at the beginning of each installment period [S30]. BSP provides an official EIR calculator for illustration under its bank rules [S31].
@@ -267,6 +283,43 @@ NetWorkingCapital=CurrentAssets-CurrentLiabilities
 \]
 
 Operating working capital may exclude cash, cash equivalents, and interest-bearing debt. The selected definition must be named.
+
+**Liquidity ratios:**
+
+\[
+CurrentRatio=\frac{CurrentAssets}{CurrentLiabilities}
+\]
+
+\[
+QuickRatio=\frac{Cash+MarketableSecurities+Receivables}{CurrentLiabilities}
+\]
+
+A common alternate quick-ratio definition is \((CurrentAssets-Inventory-Prepayments)/CurrentLiabilities\). The component policy must be explicit.
+
+**Statement identities and accruals:**
+
+\[
+Assets=Liabilities+Equity
+\]
+
+An expense accrual records an expense incurred but unpaid; a revenue accrual records revenue earned but not yet collected. Prepayments and deferred income are recognized over the periods in which the service or benefit is provided. The recognition rule depends on the applicable accounting standard and contract facts.
+
+Under an indirect cash-flow presentation, a simplified operating cash flow reconciliation is:
+
+\[
+CFO=NetIncome+NonCashExpenses-\Delta OperatingAssets
++\Delta OperatingLiabilities-NonOperatingGains+NonOperatingLosses
+\]
+
+The actual IAS 7 classification and adjustments must follow the reporting framework [S09].
+
+**Effective-interest amortized-cost roll-forward:** in a simplified period with no new originations, derecognition, impairment movement, or foreign-exchange change:
+
+\[
+ClosingAmortizedCost=OpeningAmortizedCost+EIRInterestIncome-CashReceived
+\]
+
+The EIR is the rate determined at initial recognition under the applicable IFRS 9 requirements; this simplified movement is not a substitute for the full standard [S08].
 
 ### Inventory and COGS
 
@@ -340,7 +393,19 @@ For target operating income \(T\):
 TargetUnits=\frac{FixedCosts+T}{UnitContribution}
 \]
 
-Break-even assumes a stated relevant range, fixed/variable cost behavior, and defined sales mix for multiple products. OpenStax Managerial Accounting provides the standard contribution-margin and break-even treatment [S12].
+Degree of operating leverage at a specified activity level:
+
+\[
+DOL=\frac{TotalContribution}{OperatingIncome}
+\]
+
+Revenue growth over a comparable period:
+
+\[
+RevenueGrowth=\frac{Revenue_t-Revenue_{t-1}}{Revenue_{t-1}}
+\]
+
+Break-even assumes a stated relevant range, fixed/variable cost behavior, and defined sales mix for multiple products. DOL is unstable or undefined when operating income is zero and can change sharply near break-even. OpenStax Managerial Accounting provides the standard contribution-margin and break-even treatment [S12].
 
 **QuantiFi requirements:** gross profit, operating profit, EBITDA, contribution, and net income are distinct; require explicit definitions for Revenue and COGS; use a sales-mix-weighted composite contribution for multi-product break-even; no finite break-even quantity when contribution is zero or negative.
 
@@ -428,6 +493,15 @@ TotalCost=FixedCost+VariableCostPerUnit\times Units
 OperatingIncome=Sales-VariableCosts-FixedCosts
 \]
 
+A common predetermined overhead absorption rate is:
+
+\[
+OverheadAbsorptionRate=
+\frac{BudgetedProductionOverhead}{BudgetedAllocationBase}
+\]
+
+Allocated overhead for a cost object is the absorption rate multiplied by the actual allocation-base usage. Distinguish applied overhead from actual overhead and report over/under-absorption as a variance.
+
 IAS 2 governs inventory cost eligibility and measurement, including purchase/conversion costs and eligible overhead [S06]. ABC is a management-accounting method, not a replacement for a financial-reporting inventory standard.
 
 **QuantiFi requirements:** distinguish product costs from period costs; classify fixed/variable behavior relative to a stated time horizon and relevant range; retain cost-pool and driver detail; allocated costs must reconcile to source pools; allocation is not the same as cash outflow or revenue recognition.
@@ -464,6 +538,20 @@ FundingNeed=\max(0,RequiredCashReserve-ProjectedCashBeforeNewFunding)
 
 For a multi-period forecast, determine the maximum cumulative cash deficit after accounting for timing and minimum reserves, not merely one average monthly burn rate.
 
+The base cash roll-forward is:
+
+\[
+Cash_t=Cash_{t-1}+CashInflows_t-CashOutflows_t
+\]
+
+With minimum cash reserve \(R\), a simple horizon funding requirement before future financing is:
+
+\[
+FundingNeed=\max\left(0,R-\min_{t\in Horizon}Cash_t\right)
+\]
+
+This assumes funding is available at the correct time and does not include financing fees, covenants, or dilution unless explicitly modelled.
+
 ### Priced-round dilution
 
 For a simple priced equity round without other securities or option-pool changes:
@@ -499,7 +587,20 @@ MRR=\sum_{active\ recurring\ items}
 \frac{RecurringContractAmount}{BillingIntervalInMonths}
 \]
 
-State treatment for discounts, taxes, credits, delinquency, usage, annual subscriptions, and contract commitment. ARR may mean annualized run rate \(12\times MRR\) or annual recurring contract value; don't conflate them [S25].
+A common MRR movement bridge is:
+
+\[
+EndingMRR=StartingMRR+NewMRR+ExpansionMRR+ReactivationMRR
+-ContractionMRR-ChurnedMRR
+\]
+
+\[
+ARR_{run-rate}=12\times MRR
+\qquad
+ARPA=\frac{MRR}{ActiveAccounts}
+\]
+
+State treatment for discounts, taxes, credits, delinquency, usage, annual subscriptions, account count, and contract commitment. ARR may mean annualized run rate \(12\times MRR\) or annual recurring contract value; don't conflate them [S25].
 
 ### Logo/customer churn
 
@@ -730,6 +831,22 @@ Other downside-deviation denominator conventions exist. Annualization, return pe
 MarketCapitalization=SharePrice\times SharesOutstanding
 \]
 
+A simple price return and log return are:
+
+\[
+R_t=\frac{P_t-P_{t-1}}{P_{t-1}}
+\qquad
+r_t=\ln\left(\frac{P_t}{P_{t-1}}\right)
+\]
+
+Sample historical volatility:
+
+\[
+s=\sqrt{\frac{1}{N-1}\sum_{t=1}^{N}(r_t-\bar r)^2}
+\]
+
+A common annualization is \(s_{annual}=s_{period}\sqrt{m}\) for \(m\) observations per year. This relies on an appropriate uncorrelated return aggregation assumption; serial correlation changes the scaling [S39].
+
 State basic vs diluted share count and the stock class.
 
 ### EPS
@@ -781,6 +898,14 @@ For dated or irregular coupon cash flows, replace integer \(k\) with the explici
 \[
 CleanPrice=DirtyPrice-AccruedInterest
 \]
+
+Yield to maturity is a root of the cash-flow pricing equation. For regular periods:
+
+\[
+DirtyPrice=\sum_{k=1}^{n}\frac{CF_k}{(1+YTM/m)^k}
+\]
+
+For dated or irregular flows, use the explicitly selected year fractions and discount factors. The solver must return its residual and convergence status.
 
 FINRA demonstrates different accrued-interest day-count treatment for US bond types; this is not a universal market default [S22].
 
@@ -859,6 +984,42 @@ P=Ke^{-rT}N(-d_2)-S_0e^{-qT}N(-d_1)
 
 This is a European exercise model under its assumptions, not an exact American-option pricing model. The original Black–Scholes paper is foundational [S19]; Merton's original 1973 work extends the framework and addresses dividend-paying assets [S37].
 
+### Binomial option pricing
+
+The Cox–Ross–Rubinstein tree uses, for a step of length \(\Delta t\):
+
+\[
+u=e^{\sigma\sqrt{\Delta t}}
+\qquad
+d=e^{-\sigma\sqrt{\Delta t}}
+\]
+
+\[
+p=\frac{e^{(r-q)\Delta t}-d}{u-d}
+\]
+
+For a node with up/down continuation values \(V_u,V_d\):
+
+\[
+V=e^{-r\Delta t}[pV_u+(1-p)V_d]
+\]
+
+For an American-style option, compare continuation value with immediate exercise value at each node. The model and assumptions derive from Cox, Ross, and Rubinstein [S40].
+
+### Bachelier normal model
+
+Under an arithmetic Brownian forward process with normal volatility \(\sigma_N\), a European call can be expressed under the appropriate discount factor \(D(0,T)\) as:
+
+\[
+C=D(0,T)\left[(F_0-K)\Phi(d)+\sigma_N\sqrt{T}\,\phi(d)\right]
+\]
+
+\[
+d=\frac{F_0-K}{\sigma_N\sqrt T}
+\]
+
+This normal model can be useful where lognormal assumptions are unsuitable, such as rate/forward variables that may be negative. It must be named separately from Black–Scholes–Merton [S41].
+
 ### Greeks
 
 \[
@@ -934,6 +1095,42 @@ e^{-\frac12((x-\mu)/\sigma)^2}
 
 NIST documents the standard normal distribution and its parameters [S24].
 
+### Common probability distributions
+
+Bernoulli probability mass function:
+
+\[
+P(X=x)=p^x(1-p)^{1-x},\quad x\in\{0,1\}
+\]
+
+Binomial probability mass function:
+
+\[
+P(X=k)=\binom{n}{k}p^k(1-p)^{n-k}
+\]
+
+Poisson probability mass function:
+
+\[
+P(X=k)=e^{-\lambda}\frac{\lambda^k}{k!}
+\]
+
+Normal density:
+
+\[
+f(x)=\frac{1}{\sigma\sqrt{2\pi}}
+e^{-\frac12((x-\mu)/\sigma)^2}
+\]
+
+Lognormal density for \(x>0\):
+
+\[
+f(x)=\frac{1}{x\sigma\sqrt{2\pi}}
+e^{-\frac12((\ln x-\mu)/\sigma)^2}
+\]
+
+The normal density and its parameters are documented by NIST [S24]. Distribution choice must be supported by the process assumptions and diagnostics; do not assume financial returns are normal.
+
 ### Ordinary least squares
 
 \[
@@ -979,6 +1176,14 @@ VaR_\alpha(L)=\inf\{\ell:F_L(\ell)\ge\alpha\}
 \]
 
 VaR is a loss quantile for confidence level \(\alpha\). Historical, parametric, and simulation methods estimate its distribution differently and must be identified separately.
+
+For normally distributed loss with mean \(\mu_L\) and standard deviation \(\sigma_L\):
+
+\[
+VaR_\alpha=\mu_L+z_\alpha\sigma_L
+\]
+
+where \(z_\alpha\) is the standard normal quantile. Historical VaR uses the empirical loss quantile; Monte Carlo VaR uses the simulated loss distribution. These are distinct estimators, not interchangeable formula spellings.
 
 ### Expected shortfall
 
