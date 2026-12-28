@@ -125,3 +125,29 @@ export interface ScenarioAnalysisInput {
 export interface ScenarioAnalysisResult extends LinearStressTestResult {
   readonly name: string;
 }
+
+/** Exponentially weighted volatility forecast from ordered per-period returns. */
+export interface EwmaVolatilityInput { readonly returns: readonly DecimalInput[]; readonly initialVariance: DecimalInput; readonly decayFactor: DecimalInput; }
+export interface EwmaVolatilityResult {
+  readonly varianceForecast: QuantiFiDecimalInstance;
+  readonly volatilityForecast: QuantiFiDecimalInstance;
+  readonly observationsApplied: number;
+  readonly decayFactor: QuantiFiDecimalInstance;
+}
+/** Aligned realized losses and one-period VaR forecasts for unconditional coverage testing. */
+export interface ValueAtRiskBacktestInput {
+  readonly realizedLosses: readonly MajikMoney[];
+  readonly forecastValueAtRisk: readonly MajikMoney[];
+  readonly confidenceLevel: DecimalInput;
+}
+export interface ValueAtRiskBacktestResult {
+  readonly observationCount: number;
+  readonly exceptionCount: number;
+  readonly exceptionIndices: readonly number[];
+  readonly observedExceptionRate: QuantiFiDecimalInstance;
+  readonly expectedExceptionRate: QuantiFiDecimalInstance;
+  readonly expectedExceptionCount: QuantiFiDecimalInstance;
+  readonly kupiecLikelihoodRatio: QuantiFiDecimalInstance;
+  /** Approximate chi-square(1) upper-tail probability using QuantiFi's normal-CDF approximation. */
+  readonly kupiecPValueApproximation: QuantiFiDecimalInstance;
+}

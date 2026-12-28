@@ -2,6 +2,8 @@
 export { RiskManagement } from "./risk-management.js";
 export type {
   DownsideDeviationInput,
+  EwmaVolatilityInput,
+  EwmaVolatilityResult,
   EmpiricalValueAtRiskInput,
   ExpectedShortfallInput,
   ExpectedShortfallResult,
@@ -18,5 +20,7 @@ export type {
   RiskScenarioInput,
   ScenarioAnalysisInput,
   ScenarioAnalysisResult,
+  ValueAtRiskBacktestInput,
+  ValueAtRiskBacktestResult,
   ValueAtRiskResult,
 } from "./types.js";

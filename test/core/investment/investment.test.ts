@@ -120,3 +120,14 @@ describe("Investment risk-adjusted ratios", () => {
     expectError(() => Investment.timeWeightedReturn({ subperiodReturns: ["-1"] }), "INVALID_ARGUMENT");
   });
 });
+
+describe("Investment financial-statement analysis", () => {
+  it("decomposes ROE using the three-factor DuPont identity", () => {
+    const result = Investment.duPontAnalysis({ netIncome: money("15"), revenue: money("150"), averageAssets: money("100"), averageEquity: money("50") });
+    expect(result.netProfitMargin.toString()).toBe("0.1");
+    expect(result.totalAssetTurnover.toString()).toBe("1.5");
+    expect(result.equityMultiplier.toString()).toBe("2");
+    expect(result.returnOnEquity.toString()).toBe("0.3");
+    expect(result.netProfitMargin.mul(result.totalAssetTurnover).mul(result.equityMultiplier).toString()).toBe("0.3");
+  });
+});

@@ -6,6 +6,9 @@ import { bernoulliProbability as sharedBernoulliProbability, lognormalProbabilit
 import { integrateTrapezoidalSamples as sharedIntegrateTrapezoidalSamples } from "../calculus/calculus.js";
 import { minimizeBounded } from "../optimization/optimization.js";
 import type {
+  AutocorrelationInput,
+  RollingStatisticsInput,
+  RollingStatisticsResult,
   GeometricBrownianMotionInput,
   GeometricBrownianMotionResult,
   GoldenSectionMinimizationInput,
@@ -351,4 +354,30 @@ export class QuantitativeAnalysis {
       upperBound: result.upperBound,
     });
   }
+
+  /** Calculates rolling mean, variance and standard deviation over equally spaced observations. Formula ID: QUANT.TIME_SERIES.ROLLING_STATISTICS. Sources: S44, S56. */
+  public static rollingStatistics(input: RollingStatisticsInput): RollingStatisticsResult {
+    if (!Array.isArray(input.observations) || input.observations.length < 2) throw new QuantiFiError("EMPTY_COLLECTION", "At least two time-series observations are required.");
+    const windowSize = assertCount(input.windowSize, "windowSize", 2, input.observations.length), sample = input.sample ?? true, values = input.observations.map(toDecimal);
+    const windows: RollingStatisticsResult["windows"][number][] = [];
+    for (let start = 0; start <= values.length - windowSize; start += 1) {
+      const slice = values.slice(start, start + windowSize), average = slice.reduce((sum, value) => sum.add(value), new QuantiFiDecimal(0)).div(windowSize);
+      const squared = slice.reduce((sum, value) => sum.add(value.minus(average).pow(2)), new QuantiFiDecimal(0)), varianceValue = squared.div(sample ? windowSize - 1 : windowSize);
+      windows.push(Object.freeze({ startIndex: start, endIndex: start + windowSize - 1, mean: average, variance: varianceValue, standardDeviation: varianceValue.sqrt() }));
+    }
+    return Object.freeze({ windowSize, sample, windows: Object.freeze(windows) });
+  }
+
+  /** Calculates the lag-k sample autocorrelation for an equally spaced series. Formula ID: QUANT.TIME_SERIES.AUTOCORRELATION. Source: S56. */
+  public static autocorrelation(input: AutocorrelationInput): QuantiFiDecimalInstance {
+    if (!Array.isArray(input.observations) || input.observations.length < 2) throw new QuantiFiError("EMPTY_COLLECTION", "At least two time-series observations are required.");
+    const lag = assertCount(input.lag, "lag", 1, input.observations.length - 1), values = input.observations.map(toDecimal);
+    const average = values.reduce((sum, value) => sum.add(value), new QuantiFiDecimal(0)).div(values.length);
+    const denominator = values.reduce((sum, value) => sum.add(value.minus(average).pow(2)), new QuantiFiDecimal(0));
+    if (denominator.isZero()) throw new QuantiFiError("DIVISION_BY_ZERO", "Autocorrelation is undefined for a constant series.");
+    let numerator = new QuantiFiDecimal(0);
+    for (let index = lag; index < values.length; index += 1) numerator = numerator.add(values[index].minus(average).mul(values[index - lag].minus(average)));
+    return numerator.div(denominator);
+  }
+
 }

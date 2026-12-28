@@ -7,6 +7,7 @@ import { assertSameCurrency } from "../validation/currency.js";
 import { QuantitativeAnalysis } from "../quantitative-analysis/quantitative-analysis.js";
 import type {
   DownsideDeviationInput,
+  EwmaVolatilityInput, EwmaVolatilityResult, ValueAtRiskBacktestInput, ValueAtRiskBacktestResult,
   EmpiricalValueAtRiskInput,
   ExpectedShortfallInput,
   ExpectedShortfallResult,
@@ -266,4 +267,42 @@ export class RiskManagement {
     });
     return Object.freeze(results);
   }
+
+  /** Updates a zero-mean EWMA variance estimate over ordered returns. Formula ID: RISK.VOLATILITY.EWMA. Source: S57. */
+  public static ewmaVolatility(input: EwmaVolatilityInput): EwmaVolatilityResult {
+    if (!Array.isArray(input.returns) || input.returns.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one return observation is required for EWMA volatility.");
+    const decay = toDecimal(input.decayFactor), initial = toDecimal(input.initialVariance);
+    if (!decay.gt(0) || !decay.lt(1)) throw new QuantiFiError("INVALID_ARGUMENT", "decayFactor must be strictly between zero and one.");
+    if (initial.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "initialVariance must be non-negative.");
+    const complement = new QuantiFiDecimal(1).minus(decay);
+    let varianceForecast = initial;
+    for (const observation of input.returns) {
+      const value = toDecimal(observation);
+      varianceForecast = decay.mul(varianceForecast).add(complement.mul(value.pow(2)));
+    }
+    return Object.freeze({ varianceForecast, volatilityForecast: varianceForecast.sqrt(), observationsApplied: input.returns.length, decayFactor: decay });
+  }
+
+  /** Backtests aligned one-period VaR forecasts with strict exceedances and Kupiec unconditional-coverage LR. Formula ID: RISK.VAR.KUPIEC.UNCONDITIONAL_COVERAGE. Source: S58. */
+  public static valueAtRiskBacktest(input: ValueAtRiskBacktestInput): ValueAtRiskBacktestResult {
+    if (!Array.isArray(input.realizedLosses) || input.realizedLosses.length === 0 || !Array.isArray(input.forecastValueAtRisk) || input.realizedLosses.length !== input.forecastValueAtRisk.length) {
+      throw new QuantiFiError("INVALID_ARGUMENT", "realizedLosses and forecastValueAtRisk must be non-empty aligned arrays.");
+    }
+    assertSameCurrency([...input.realizedLosses, ...input.forecastValueAtRisk]);
+    const confidence = confidenceLevel(input.confidenceLevel), expectedRate = new QuantiFiDecimal(1).minus(confidence), exceptionIndices: number[] = [];
+    for (let index = 0; index < input.realizedLosses.length; index += 1) {
+      const forecast = moneyToDecimal(input.forecastValueAtRisk[index]);
+      if (forecast.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "VaR forecasts must be non-negative.", { index });
+      if (moneyToDecimal(input.realizedLosses[index]).gt(forecast)) exceptionIndices.push(index);
+    }
+    const count = new QuantiFiDecimal(input.realizedLosses.length), exceptions = new QuantiFiDecimal(exceptionIndices.length), observedRate = exceptions.div(count), noExceptions = count.minus(exceptions);
+    const nullLogLikelihood = noExceptions.mul(new QuantiFiDecimal(1).minus(expectedRate).ln()).add(exceptions.mul(expectedRate.ln()));
+    const alternativeLogLikelihood = (exceptions.isZero() ? new QuantiFiDecimal(0) : exceptions.mul(observedRate.ln()))
+      .add(noExceptions.isZero() ? new QuantiFiDecimal(0) : noExceptions.mul(new QuantiFiDecimal(1).minus(observedRate).ln()));
+    const rawLikelihoodRatio = alternativeLogLikelihood.minus(nullLogLikelihood).mul(2), likelihoodRatio = rawLikelihoodRatio.lt(0) ? new QuantiFiDecimal(0) : rawLikelihoodRatio;
+    const rawPValue = new QuantiFiDecimal(1).minus(QuantitativeAnalysis.normalCumulativeProbability(likelihoodRatio.sqrt())).mul(2);
+    const pValue = rawPValue.lt(0) ? new QuantiFiDecimal(0) : rawPValue.gt(1) ? new QuantiFiDecimal(1) : rawPValue;
+    return Object.freeze({ observationCount: input.realizedLosses.length, exceptionCount: exceptionIndices.length, exceptionIndices: Object.freeze(exceptionIndices), observedExceptionRate: observedRate, expectedExceptionRate: expectedRate, expectedExceptionCount: count.mul(expectedRate), kupiecLikelihoodRatio: likelihoodRatio, kupiecPValueApproximation: pValue });
+  }
+
 }

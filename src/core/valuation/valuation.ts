@@ -9,6 +9,7 @@ import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { Tax } from "../tax/tax.js";
 import type { NetOperatingProfitAfterTaxInput, NetOperatingProfitAfterTaxResult } from "./types.js";
 import type {
+  EnterpriseValueToEbitdaInput, EnterpriseValueToRevenueInput,
   DiscountedCashFlowSensitivityInput, DiscountedCashFlowSensitivityPoint,
   DiscountedCashFlowSensitivityResult, DiscountedCashFlowToEquityInput,
   DiscountedCashFlowToEquityResult, DiscountedCashFlowToFirmInput,
@@ -320,6 +321,25 @@ export class Valuation {
       valuePerShare: decimalToMoney(moneyToDecimal(input.equityValue).div(shares), input.equityValue.currency.code),
       shareCountBasis: input.shareCountBasis,
     });
+  }
+
+
+  /** Calculates enterprise value divided by a positive, same-currency EBITDA measure. Formula ID: VAL.MULTIPLE.EV_TO_EBITDA. Source: S15. */
+  public static enterpriseValueToEbitda(input: EnterpriseValueToEbitdaInput): QuantiFiDecimalInstance {
+    assertSameCurrency([input.enterpriseValue, input.ebitda]);
+    const denominator = moneyToDecimal(input.ebitda);
+    if (denominator.isZero()) throw new QuantiFiError("DIVISION_BY_ZERO", "ebitda must not be zero.");
+    if (denominator.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "ebitda must be greater than zero.");
+    return moneyToDecimal(input.enterpriseValue).div(denominator);
+  }
+
+  /** Calculates enterprise value divided by a positive, same-currency revenue measure. Formula ID: VAL.MULTIPLE.EV_TO_REVENUE. Source: S15. */
+  public static enterpriseValueToRevenue(input: EnterpriseValueToRevenueInput): QuantiFiDecimalInstance {
+    assertSameCurrency([input.enterpriseValue, input.revenue]);
+    const denominator = moneyToDecimal(input.revenue);
+    if (denominator.isZero()) throw new QuantiFiError("DIVISION_BY_ZERO", "revenue must not be zero.");
+    if (denominator.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "revenue must be greater than zero.");
+    return moneyToDecimal(input.enterpriseValue).div(denominator);
   }
 
   private constructor() {}

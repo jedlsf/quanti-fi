@@ -320,4 +320,38 @@ export class PortfolioManagement {
       return Object.freeze({ riskAversion, allocation });
     }));
   }
+
+  /** Calculates single-period Brinson-Fachler allocation, selection and interaction effects. Formula ID: PORT.ATTRIBUTION.BRINSON_FACHLER. Source: S55. */
+  public static brinsonFachlerAttribution(input: import("./types.js").BrinsonFachlerAttributionInput): import("./types.js").BrinsonFachlerAttributionResult {
+    if (!Array.isArray(input.sectors) || input.sectors.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one attribution sector is required.");
+    const names = new Set<string>();
+    let portfolioWeightTotal = new QuantiFiDecimal(0), benchmarkWeightTotal = new QuantiFiDecimal(0), portfolioReturn = new QuantiFiDecimal(0), benchmarkReturn = new QuantiFiDecimal(0);
+    const rows = input.sectors.map((sector) => {
+      if (sector.sector.trim().length === 0 || names.has(sector.sector)) throw new QuantiFiError("INVALID_ARGUMENT", "Attribution sector names must be non-empty and unique.", { sector: sector.sector });
+      names.add(sector.sector);
+      const pw = toDecimal(sector.portfolioWeight), bw = toDecimal(sector.benchmarkWeight), pr = toDecimal(sector.portfolioReturn), br = toDecimal(sector.benchmarkReturn);
+      if (pw.lt(0) || bw.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "Brinson-Fachler weights must be non-negative.");
+      portfolioWeightTotal = portfolioWeightTotal.add(pw);
+      benchmarkWeightTotal = benchmarkWeightTotal.add(bw);
+      portfolioReturn = portfolioReturn.add(pw.mul(pr));
+      benchmarkReturn = benchmarkReturn.add(bw.mul(br));
+      return { sector: sector.sector, pw, bw, pr, br };
+    });
+    if (portfolioWeightTotal.minus(1).abs().gt(WEIGHT_TOLERANCE) || benchmarkWeightTotal.minus(1).abs().gt(WEIGHT_TOLERANCE)) {
+      throw new QuantiFiError("INVALID_ARGUMENT", "Portfolio and benchmark sector weights must each sum to one.");
+    }
+    let allocationEffect = new QuantiFiDecimal(0), selectionEffect = new QuantiFiDecimal(0), interactionEffect = new QuantiFiDecimal(0);
+    const sectorResults = rows.map((row) => {
+      const allocation = row.pw.minus(row.bw).mul(row.br.minus(benchmarkReturn));
+      const selection = row.bw.mul(row.pr.minus(row.br));
+      const interaction = row.pw.minus(row.bw).mul(row.pr.minus(row.br));
+      allocationEffect = allocationEffect.add(allocation);
+      selectionEffect = selectionEffect.add(selection);
+      interactionEffect = interactionEffect.add(interaction);
+      return Object.freeze({ sector: row.sector, allocationEffect: allocation, selectionEffect: selection, interactionEffect: interaction, totalEffect: allocation.add(selection).add(interaction) });
+    });
+    const activeReturn = portfolioReturn.minus(benchmarkReturn), totalAttributionEffect = allocationEffect.add(selectionEffect).add(interactionEffect);
+    return Object.freeze({ portfolioReturn, benchmarkReturn, activeReturn, allocationEffect, selectionEffect, interactionEffect, totalAttributionEffect, reconciliationDifference: activeReturn.minus(totalAttributionEffect), sectors: Object.freeze(sectorResults) });
+  }
+
 }

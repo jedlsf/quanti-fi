@@ -110,3 +110,22 @@ describe("CostAccounting allocation and unit costing", () => {
     }).toMajorDecimal().toString()).toBe("20");
   });
 });
+
+describe("CostAccounting inventory cost formulas", () => {
+  it("issues FIFO inventory from oldest layers and preserves remaining layers", () => {
+    const result = CostAccounting.fifoInventoryCosting({ costLayers: [{ quantity: "2", unitCost: money("5") }, { quantity: "3", unitCost: money("7") }], quantityIssued: "3" });
+    expect(result.costOfGoodsIssued.toMajorDecimal().toString()).toBe("17");
+    expect(result.closingQuantity).toBe("2");
+    expect(result.closingInventoryValue.toMajorDecimal().toString()).toBe("14");
+    expect(result.remainingLayers).toHaveLength(1);
+    expect(result.remainingLayers[0].unitCost.toMajorDecimal().toString()).toBe("7");
+    expectError(() => CostAccounting.fifoInventoryCosting({ costLayers: [{ quantity: "1", unitCost: money("5") }], quantityIssued: "2" }), "INVALID_ARGUMENT");
+  });
+  it("allocates periodic weighted-average cost between issued and closing quantities", () => {
+    const result = CostAccounting.weightedAverageInventoryCosting({ openingQuantity: "2", openingInventoryValue: money("10"), purchasesQuantity: "3", purchaseCost: money("21"), quantityIssued: "3" });
+    expect(result.averageCostPerUnit.toString()).toBe("6.2");
+    expect(result.costOfGoodsIssued.toMajorDecimal().toString()).toBe("18.6");
+    expect(result.closingQuantity).toBe("2");
+    expect(result.closingInventoryValue.toMajorDecimal().toString()).toBe("12.4");
+  });
+});

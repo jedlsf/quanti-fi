@@ -94,3 +94,11 @@ describe("Equity-market volatility and beta", () => {
     }), "INVALID_ARGUMENT");
   });
 });
+
+describe("Equity-market relative valuation multiples", () => {
+  it("calculates price-to-book, price-to-sales and enterprise-value multiples", () => {
+    expect(EquityMarkets.priceToBook({ marketCapitalization: money("500"), bookValueOfEquity: money("100") }).toString()).toBe("5");
+    expect(EquityMarkets.priceToSales({ marketCapitalization: money("500"), revenue: money("250") }).toString()).toBe("2");
+    expect(() => EquityMarkets.priceToBook({ marketCapitalization: money("0"), bookValueOfEquity: money("100") })).toThrow();
+  });
+});

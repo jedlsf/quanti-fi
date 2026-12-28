@@ -1,5 +1,6 @@
 import type { MajikMoney } from "@thezelijah/majik-money";
 import type { DecimalInput } from "../numeric/decimal-input.js";
+import type { QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
 import type { TaxApplication, TaxCalculationResult } from "../tax/tax-types.js";
 
 /** Inputs for gross profit from revenue less cost of goods sold. */
@@ -96,4 +97,38 @@ export interface AfterTaxProfitResult {
   readonly taxAmount: MajikMoney;
   readonly afterTaxProfit: MajikMoney;
   readonly taxCalculation: TaxCalculationResult;
+}
+
+
+/** Inputs for operating-cycle days using matching period flows and average balances. */
+export interface CashConversionCycleInput {
+  readonly averageTradeReceivables: MajikMoney;
+  readonly creditSalesRevenue: MajikMoney;
+  readonly averageInventory: MajikMoney;
+  readonly costOfGoodsSold: MajikMoney;
+  readonly averageTradePayables: MajikMoney;
+  readonly creditPurchases: MajikMoney;
+  readonly daysInPeriod: DecimalInput;
+}
+export interface CashConversionCycleResult {
+  readonly daysSalesOutstanding: QuantiFiDecimalInstance;
+  readonly daysInventoryOutstanding: QuantiFiDecimalInstance;
+  readonly daysPayablesOutstanding: QuantiFiDecimalInstance;
+  readonly cashConversionCycle: QuantiFiDecimalInstance;
+}
+/** Driver-based working-capital forecast inputs for one period. */
+export interface WorkingCapitalForecastInput {
+  readonly creditSalesRevenue: MajikMoney;
+  readonly costOfGoodsSold: MajikMoney;
+  readonly creditPurchases: MajikMoney;
+  readonly daysSalesOutstanding: DecimalInput;
+  readonly daysInventoryOutstanding: DecimalInput;
+  readonly daysPayablesOutstanding: DecimalInput;
+  readonly daysInPeriod: DecimalInput;
+}
+export interface WorkingCapitalForecastResult {
+  readonly forecastTradeReceivables: MajikMoney;
+  readonly forecastInventory: MajikMoney;
+  readonly forecastTradePayables: MajikMoney;
+  readonly netOperatingWorkingCapital: MajikMoney;
 }

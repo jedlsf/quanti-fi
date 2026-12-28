@@ -1,5 +1,6 @@
 import type { MajikMoney } from "@thezelijah/majik-money";
 import type { DecimalInput } from "../numeric/decimal-input.js";
+import type { QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
 
 /** Inventory and purchasing components for cost of goods sold. */
 export interface CostOfGoodsSoldInput {
@@ -196,4 +197,31 @@ export interface AllocatedCostPerUnitInput {
   readonly directCosts: readonly MajikMoney[];
   readonly allocatedOverhead: MajikMoney;
   readonly units: DecimalInput;
+}
+
+
+/** One inventory cost layer, ordered from oldest receipt to newest for FIFO calculations. */
+export interface InventoryCostLayerInput { readonly quantity: DecimalInput; readonly unitCost: MajikMoney; }
+export interface FifoInventoryCostingInput { readonly costLayers: readonly InventoryCostLayerInput[]; readonly quantityIssued: DecimalInput; }
+export interface FifoInventoryCostingResult {
+  readonly quantityIssued: string;
+  readonly closingQuantity: string;
+  readonly costOfGoodsIssued: MajikMoney;
+  readonly closingInventoryValue: MajikMoney;
+  readonly remainingLayers: readonly { readonly quantity: string; readonly unitCost: MajikMoney }[];
+}
+/** Inputs for periodic weighted-average costing. */
+export interface WeightedAverageInventoryCostingInput {
+  readonly openingQuantity: DecimalInput;
+  readonly openingInventoryValue: MajikMoney;
+  readonly purchasesQuantity: DecimalInput;
+  readonly purchaseCost: MajikMoney;
+  readonly quantityIssued: DecimalInput;
+}
+export interface WeightedAverageInventoryCostingResult {
+  readonly averageCostPerUnit: QuantiFiDecimalInstance;
+  readonly quantityIssued: string;
+  readonly closingQuantity: string;
+  readonly costOfGoodsIssued: MajikMoney;
+  readonly closingInventoryValue: MajikMoney;
 }

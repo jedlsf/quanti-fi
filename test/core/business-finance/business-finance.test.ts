@@ -73,3 +73,20 @@ describe("BusinessFinance contribution and operating metrics", () => {
     expect(result.taxCalculation.ruleId).toBe("income");
   });
 });
+
+describe("BusinessFinance working-capital planning", () => {
+  it("calculates DSO, DIO, DPO and the cash-conversion cycle", () => {
+    const result = BusinessFinance.cashConversionCycle({ averageTradeReceivables: money("25"), creditSalesRevenue: money("200"), averageInventory: money("20"), costOfGoodsSold: money("100"), averageTradePayables: money("15"), creditPurchases: money("150"), daysInPeriod: "360" });
+    expect(result.daysSalesOutstanding.toString()).toBe("45");
+    expect(result.daysInventoryOutstanding.toString()).toBe("72");
+    expect(result.daysPayablesOutstanding.toString()).toBe("36");
+    expect(result.cashConversionCycle.toString()).toBe("81");
+  });
+  it("forecasts working-capital balances from explicit turnover-day drivers", () => {
+    const result = BusinessFinance.workingCapitalForecast({ creditSalesRevenue: money("200"), costOfGoodsSold: money("100"), creditPurchases: money("150"), daysSalesOutstanding: "45", daysInventoryOutstanding: "72", daysPayablesOutstanding: "36", daysInPeriod: "360" });
+    expect(result.forecastTradeReceivables.toMajorDecimal().toString()).toBe("25");
+    expect(result.forecastInventory.toMajorDecimal().toString()).toBe("20");
+    expect(result.forecastTradePayables.toMajorDecimal().toString()).toBe("15");
+    expect(result.netOperatingWorkingCapital.toMajorDecimal().toString()).toBe("30");
+  });
+});

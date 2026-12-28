@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0–9 foundations and all 18 current financial formula domains are merged. Phase 10 general mathematical formula families are implemented on the current feature branch; test execution, typecheck, build, and packed-package verification remain pending.
+**Status:** Phases 0–10, including all 18 existing financial domains and the general mathematical formula families, are merged to `main`. Selected Phase 11 professional formula families are implemented on `feat/phase-11-professional-formula-domain-completion`; focused tests are authored, while test execution, typecheck, build and packed-package verification remain pending.
 
 ## Mission
 
@@ -195,7 +195,30 @@ Phase 10 adds reusable mathematics that belongs in the universal SDK rather than
 
 The implementation uses QuantiFi's isolated Decimal context for real scalar formulas and bigint for exact integer counting/number theory. No currency abstraction is introduced; MajikMoney remains the only money type. Graph algorithms, tensor/vector calculus, symbolic algebra, complex numbers, and differential equations are deferred pending demonstrated cross-industry requirements.
 
-The Phase 10 source and tests are authored on the feature branch. Test execution, typecheck, build and packed-package verification remain required before merge.
+Phase 10 source and tests are merged to `main`. Test execution, typecheck, build and packed-package verification remain required validation gates.
+
+## Phase 11 professional and industry formula-domain completion
+
+Phase 11 audits the existing 18 financial formula façades and extends only selected reusable professional formula gaps. It does not introduce new domain abstractions, choose business/accounting policy, maintain mutable ledgers, fetch market data, or claim standards or regulatory compliance.
+
+### Selected formula additions
+
+- **Accounting:** IAS 2 lower-of-cost-and-net-realisable-value measurement; IAS 36 recoverable amount, impairment and capped reversal (with goodwill exclusion); IAS 12 separate deferred-tax asset/liability measurement for caller-recognized temporary differences.
+- **CostAccounting:** caller-ordered FIFO issue costing and periodic weighted-average inventory costing.
+- **BusinessFinance:** DSO/DIO/DPO, cash-conversion cycle and period-level driver-based working-capital balances.
+- **Investment:** three-factor DuPont decomposition of ROE.
+- **EquityMarkets and Valuation:** P/B, P/S, EV/EBITDA and EV/revenue multiples under their appropriate domain owners.
+- **PortfolioManagement:** single-period, long-only Brinson-Fachler allocation, selection and interaction attribution with reconciliation.
+- **QuantitativeAnalysis:** rolling descriptive statistics and lagged autocorrelation for equally spaced observations.
+- **RiskManagement:** zero-mean EWMA volatility with explicit initial variance/decay factor and Kupiec unconditional-coverage VaR backtesting.
+
+### Explicit boundaries and deferrals
+
+The phase records, but does not implement, full lease accounting, foreign-currency translation, consolidation, journals/period-close, standards-complete reporting, advanced deferred-tax recognition/offsetting, integrated three-statement budgeting, full IFRS 9 expected-credit-loss modelling, multi-period/long-short attribution, stochastic-volatility/jump models, parameter calibration, advanced nonlinear optimization and conditional/independence VaR backtesting. The separate pre-Phase 2 proposal for StochasticCalculus and FundManagement domain scaffolds is also deferred: the current Phase 11 scope does not add empty domain façades, and both boundaries require concrete public contracts and validated formula families before they warrant package subpaths. Those workflows require policy, richer contract/data models or numerical validation beyond a shared arithmetic SDK.
+
+### Evidence and validation policy
+
+Every added formula has a stable catalogue ID, public JSDoc, source references and focused tests. The source register adds S52–S58 and the professional coverage matrix records what remains incomplete. The existing 18 domain maturity marks are not promoted solely because methods were added. Focused test execution, full typecheck, build, package verification and packed-tarball import checks remain required; formulas remain Implemented, not Validated, until those gates and independent reference/invariant reviews are complete.
 
 ## Current financial formula domains
 
