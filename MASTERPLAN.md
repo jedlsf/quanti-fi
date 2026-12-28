@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0 package foundation and Phase 1 shared mathematical kernel implemented; execution of the full validation suite remains pending.
+**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, and Phase 1.5 tax profile/context engine implementation are present; execution of the full validation suite remains pending.
 
 ## Mission
 
@@ -19,6 +19,7 @@ It is a calculation library, not an application, ledger, data provider, tax fili
 - Strict types, deterministic errors, and comprehensive public JSDoc.
 - Each implemented formula is traceable to catalogue IDs, source references, conventions, and tests.
 - Tax is a reusable cross-cutting capability, not a global tax mode or nineteenth formula domain.
+- Phase 1.5 provides immutable TaxProfile and TaxContext objects, versioned percentage/progressive rules, deterministic effective-date resolution, and explicit per-call TaxApplication calculations.
 
 ## Architectural decisions
 
@@ -37,7 +38,11 @@ The package exposes root, 18 explicit formula-domain subpaths, /tax, and /utils.
 ### Tax configuration
 
 - Immutable TaxProfile + reusable TaxContext + explicit per-call TaxApplication.
-- Caller-owned, versioned rules with deterministic explicit effective-date resolution.
+- Caller-owned, versioned rules with deterministic explicit effective-date resolution and rejection of duplicate/overlapping versions.
+- Defensive profile snapshots and copy-on-write rule/metadata updates.
+- Percentage and progressive marginal calculations with per-call calculation overrides.
+- MajikMoney currency-bearing bases/thresholds/amounts; isolated Decimal rates and intermediates.
+- Treatment metadata is descriptive and does not decide taxable base or inclusive/exclusive price semantics.
 - No inferred current date, location, jurisdiction, or statutory rates.
 - Tax-aware formulas explicitly choose a rule and taxable base; unrelated formulas remain tax-free.
 - Initial rule models: percentage and progressive marginal rules.
@@ -71,7 +76,7 @@ The package exposes root, 18 explicit formula-domain subpaths, /tax, and /utils.
 - QuantitativeAnalysis — @thezelijah/quanti-fi/quantitative-analysis
 - RiskManagement — @thezelijah/quanti-fi/risk-management
 
-Tax is exposed separately through Tax, TaxProfile, and TaxContext.
+Tax is exposed separately through Tax, TaxProfile, TaxContext, TaxApplication, versioned TaxRule types, and typed calculation results. The engine supports caller-defined percentage and progressive marginal rules only; no statutory rates are bundled.
 
 ## Source structure
 
@@ -93,7 +98,7 @@ src/
     linear-algebra/ Decimal matrix primitives
     modeling/       periods, assumptions, forecasts and scenarios
     utils/          typed payloads, factories, inspection and migrations
-    tax/            separately phased tax-profile/context engine
+    tax/            immutable tax profiles/contexts, versioned rules, resolver, and calculation engine
     <18 formula domains>/
 ~~~
 
@@ -114,7 +119,7 @@ The shared mathematical kernel is implemented as pure primitives. Formula-domain
 
 1. Package foundation and directory scaffold.
 2. Shared mathematical kernel and utilities.
-3. Tax profile/context engine.
+3. Tax profile/context engine (Phase 1.5 implementation complete; full validation pending).
 4. Basic finance and time value of money.
 5. Loans, credit, and accounting.
 6. Business finance, pricing, and cost accounting.

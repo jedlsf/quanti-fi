@@ -36,17 +36,22 @@ This is the canonical root roadmap. It sequences the 18 formula domains and cros
 
 ## Phase 1.5 — Tax profiles, contexts, and shared tax engine
 
-- [ ] Add the dedicated src/core/tax/ module and its Tax, TaxProfile, and TaxContext public APIs.
-- [ ] Define immutable, versioned, caller-owned tax profiles with optional jurisdiction and source metadata.
-- [ ] Define reusable immutable calculation contexts with explicit effective-date handling and no implicit clock or location lookup.
-- [ ] Implement rule resolution by rule ID and effective date; reject overlapping versions, ambiguous matches, expired rules, and missing required dates.
-- [ ] Implement the initial percentage and progressive marginal rule models using Decimal for rates and MajikMoney for currency-bearing bases/results.
-- [ ] Keep treatment metadata separate from price inclusivity and from formula-specific handling of taxable bases/results.
-- [ ] Expose the module through @thezelijah/quanti-fi/tax, named root exports, and QuantiFi.Tax.
-- [ ] Add unit, boundary, immutability, currency, date-resolution, and packed-package export tests.
-- [ ] Integrate the explicit tax application into applicable Pricing, CorporateFinance, and Valuation formulas as those domains are implemented; do not add a tax argument to unrelated methods.
+- [x] Implement the dedicated src/core/tax/ module and public Tax, TaxProfile, and TaxContext APIs.
+- [x] Define immutable, versioned, caller-owned tax profiles with optional jurisdiction and source metadata.
+- [x] Add defensive profile snapshots and copy-on-write rule/metadata updates.
+- [x] Define reusable immutable calculation contexts with explicit default effective-date handling and no implicit clock, locale, or location lookup.
+- [x] Implement deterministic rule resolution by stable rule ID and effective date; reject duplicate versions, overlapping windows, ambiguous matches, unmatched dates, and missing required dates.
+- [x] Implement percentage and progressive marginal rules using QuantiFi's isolated Decimal context and MajikMoney currency boundaries.
+- [x] Keep treatment metadata separate from price inclusivity and from formula-specific handling of taxable bases/results.
+- [x] Expose the module through @thezelijah/quanti-fi/tax, named root exports, and QuantiFi.Tax.
+- [x] Add focused tests for profile immutability, context reuse, date resolution, overrides, progressive brackets, zero/negative bases, and currency validation.
+- [ ] Run npm run check and packed-package verification in a clean environment before treating Phase 1.5 as validated.
 
-**Exit criteria:** a caller can create one immutable profile/context and reuse it across independent tax-aware calculations; no global mutable tax settings, implicit statutory defaults, or automatic all-rules application exist.
+**Later domain integration (not a Phase 1.5 engine blocker):**
+- [ ] Integrate explicit TaxApplication into tax-aware Pricing, CorporateFinance, and Valuation formula methods as those domains are implemented.
+- [ ] Add tax support only to additional formulas with an explicit taxable base and documented treatment; do not add meaningless tax parameters to unrelated methods.
+
+**Phase 1.5 implementation exit criteria:** A caller can create one immutable profile/context and reuse it across independent tax calculations; each calculation selects exactly one rule; rule selection is deterministic; no global tax state, implicit statutory defaults, clock, location, or automatic all-rules application exists. The final repository validation command remains a release gate.
 
 ## Phase 2 — Basic finance and time value of money
 

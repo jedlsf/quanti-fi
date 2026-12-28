@@ -16,11 +16,19 @@ export type QuantiFiErrorCode =
   | "UNSUPPORTED_PAYLOAD_VERSION"
   | "MIGRATION_NOT_FOUND"
   | "AMBIGUOUS_MIGRATION"
-  | "MIGRATION_FAILED";
+  | "MIGRATION_FAILED"
+  | "INVALID_TAX_PROFILE"
+  | "INVALID_TAX_RULE"
+  | "INVALID_TAX_CONTEXT"
+  | "INVALID_TAX_APPLICATION"
+  | "TAX_RULE_NOT_FOUND"
+  | "TAX_RULE_AMBIGUOUS"
+  | "TAX_EFFECTIVE_DATE_REQUIRED"
+  | "UNSUPPORTED_TAX_BASE";
 
 /** Error thrown when a QuantiFi input or calculation violates a documented contract. */
 export class QuantiFiError extends Error {
-  /** Stable error identifier suitable for caller-side handling. */
+  /** Stable machine-readable error identifier suitable for caller-side handling. */
   public readonly code: QuantiFiErrorCode;
   /** Optional structured details; copied and frozen when the error is created. */
   public readonly context: Readonly<Record<string, unknown>>;
