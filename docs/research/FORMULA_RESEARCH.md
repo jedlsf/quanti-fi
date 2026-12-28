@@ -33,6 +33,33 @@ An authority is not universal merely because it is authoritative in one context.
 
 Rates are decimal fractions: 0.05 means 5%. Currency values remain MajikMoney. Intermediate precision and output rounding follow the approved architecture design.
 
+### Formula identifier convention
+
+Use stable identifiers in the form DOMAIN.METHOD.VARIANT. The domain token is fixed; METHOD names the calculation; VARIANT distinguishes materially different conventions or methodology profiles.
+
+| Domain | Token | Examples |
+|---|---|---|
+| Basic finance | BF | BF.CAGR, BF.EAR, BF.INFLATION_ADJUSTMENT |
+| Time value of money | TVM | TVM.NPV.PERIODIC, TVM.XNPV.DATED, TVM.IRR.PERIODIC |
+| Loans and credit | LC | LC.APR.US.REGZ.CLOSED_END, LC.EIR.PH.BSP.BANK |
+| Accounting | ACC | ACC.DEPRECIATION.STRAIGHT_LINE, ACC.EPS.BASIC.IAS33 |
+| Business finance | BIZ | BIZ.GROSS_MARGIN, BIZ.BREAK_EVEN.UNITS |
+| Pricing | PRC | PRC.COST_PLUS, PRC.ELASTICITY.MIDPOINT |
+| Cost accounting | COST | COST.ABC.ACTIVITY_RATE, COST.COGS.PERIOD |
+| Startup finance | START | START.RUNWAY.CONSTANT_BURN, START.RUNWAY.FORECAST |
+| SaaS economics | SAAS | SAAS.MRR.NORMALIZED, SAAS.LTV.COHORT_DISCOUNTED |
+| Corporate finance | CORP | CORP.CAPM, CORP.WACC |
+| Valuation | VAL | VAL.DCF.FCFF, VAL.DCF.FCFE, VAL.TERMINAL.GORDON |
+| Investment | INV | INV.HPR, INV.TWR, INV.MWR |
+| Equity markets | EQ | EQ.EPS.BASIC, EQ.BETA.HISTORICAL |
+| Fixed income | FI | FI.BOND.YTM, FI.DURATION.MODIFIED |
+| Derivatives | DER | DER.BSM.EUROPEAN_CALL, DER.OPTION.CRR_TREE |
+| Portfolio management | PORT | PORT.RETURN.EXPECTED, PORT.VARIANCE |
+| Quantitative analysis | QUANT | QUANT.REGRESSION.OLS, QUANT.MONTE_CARLO |
+| Risk management | RISK | RISK.VAR.HISTORICAL, RISK.ES.QUANTILE_INTEGRAL |
+
+Do not encode package versions in formula IDs. Record the source/standard version and jurisdiction separately in formula metadata. A change to a convention or definition that changes the result requires a distinct variant ID.
+
 ## 1. Basic financial mathematics
 
 ### Percentage of a base
@@ -885,6 +912,14 @@ CouponInterest=Notional\times CouponRate\times DayCountFraction
 
 Day-count conventions include ACT/360, ACT/365F, ACT/ACT ISDA, ACT/ACT ICMA, 30/360, and 30E/360. ACT/ACT ICMA can require coupon schedule and stub-period context. OpenGamma Strata documents distinct implementations; ISDA provides market definitions [S20, S21].
 
+For a continuously compounded zero rate \(z(T)\), a simple discount factor is:
+
+\[
+DF(0,T)=e^{-z(T)T}
+\]
+
+The curve construction, interpolation, compounding, reference date, and collateral/discounting framework must be explicit.
+
 ### Bond present value
 
 A regular periodic-compounding example:
@@ -1046,7 +1081,13 @@ For a floating leg period \(i\), a simplified coupon amount is:
 CF_i=N_i(L_i+s_i)\alpha_i
 \]
 
-where \(N_i\) is notional, \(L_i\) observed/forward rate, \(s_i\) spread, and \(\alpha_i\) contractual accrual fraction. A fixed leg replaces the floating rate plus spread with the fixed coupon rate. Discounting requires the selected curve and conventions.
+where \(N_i\) is notional, \(L_i\) observed/forward rate, \(s_i\) spread, and \(\alpha_i\) contractual accrual fraction. A fixed leg replaces the floating rate plus spread with the fixed coupon rate. Discounting requires the selected curve and conventions. For a standard single-currency vanilla swap with fixed-leg accrual fractions \(\alpha_i\) and discount factors \(D_i\), the par fixed rate is:
+
+\[
+K_{par}=\frac{PV(FloatingLeg)}{N\sum_i D_i\alpha_i}
+\]
+
+where \(N\) is the common notional. Amortizing notionals, stubs, payment lags, multi-curve frameworks, and collateral terms require the appropriate contractual cash-flow schedule.
 
 **QuantiFi requirements:** payoff and valuation are separate; name exercise style; include yield/carry and discrete distributions; define Greek units; implied volatility returns solver status and model price residual; never label theoretical model value as an executable quote.
 
@@ -1162,6 +1203,15 @@ S_t=S_0\exp\left((\mu-\frac12\sigma^2)t+\sigma W_t\right)
 \]
 
 This is a model assumption, not a universal description of asset returns.
+
+A general constrained optimization problem is:
+
+\[
+\min_x f(x)\quad\text{subject to}\quad
+g_i(x)\le 0,\;h_j(x)=0
+\]
+
+The objective, constraints, feasibility tolerances, stopping criteria, and convergence status must be returned or documented; portfolio optimization is one domain-specific application of this shared solver/model infrastructure.
 
 **QuantiFi requirements:** distinguish probability distributions, estimators, stochastic processes, and numerical algorithms; provide deterministic seeds and statistical error estimates; test conditioning, convergence, and stability; keep high-throughput binary64 paths distinct from exact monetary computation.
 
