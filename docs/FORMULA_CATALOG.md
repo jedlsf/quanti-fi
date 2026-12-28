@@ -78,3 +78,31 @@ No domain is complete because a class exists or a method returns a plausible num
 4. Unit and boundary tests.
 5. At least one independently checked reference example where applicable.
 6. Export coverage from both the domain barrel and package subpath.
+
+
+## Research traceability
+
+The formula scope is supported by the [QuantiFi Financial Formula Research](./research/FORMULA_RESEARCH.md) and [Source Register](./research/SOURCE_REGISTER.md). Every implementation should cite the relevant source IDs in public JSDoc and link tests to the formula identifier and selected convention.
+
+| Domain | Research source IDs |
+|---|---|
+| Basic financial mathematics | S01, S15 |
+| Time value of money | S01, S02 |
+| Loans and credit | S03, S08, S21, S29, S30, S31 |
+| Accounting mathematics | S04–S11 |
+| Business finance | S06, S07, S09, S12 |
+| Pricing | S12, S13, S14 |
+| Cost accounting | S06, S14 |
+| Startup finance | S09, S27, S28 |
+| SaaS economics | S07, S25 |
+| Corporate finance | S15, S16, S33 |
+| Valuation | S15, S16 |
+| Investment mathematics | S01, S17, S33–S36, S39 |
+| Equity markets | S11, S15, S16, S23, S33, S39 |
+| Bonds and fixed income | S20, S21, S22, S41 |
+| Derivatives | S19, S20, S21, S37, S40, S41 |
+| Portfolio management | S17, S18, S32–S36, S39 |
+| Quantitative analysis | S18, S23, S24, S32, S38–S41 |
+| Risk management | S23, S24, S26, S35, S36, S38, S39 |
+
+Research tiers and applicability are documented in the source register. Practitioner sources (especially SaaS and startup operating metrics) are methodologies, not universal standards. Regulatory source IDs must not be used outside their stated jurisdiction.

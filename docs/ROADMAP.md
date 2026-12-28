@@ -96,6 +96,15 @@ Deliver distributions, stochastic processes, Monte Carlo, regression, optimizati
 
 **Exit criteria:** all required formulas are implemented and validated or explicitly deferred; root and subpath imports work from the packed package; public JSDoc and examples are complete.
 
+## Pre-implementation research gate
+
+- [ ] Review and approve the formula research guide and source register.
+- [ ] Confirm jurisdiction-specific methods required for the first supported markets (including Philippine BSP EIR and US Regulation Z APR as separate methods).
+- [ ] Approve the formula variants, units, date/rate conventions, and mathematical assumptions before implementing each domain.
+- [ ] Require formula tests to cite independent reference values and catalogue source IDs.
+
+**Exit criteria:** formula research and domain conventions are reviewed; no implementation relies on a formula name alone.
+
 ## Cross-phase release gates
 
 A formula or domain cannot move to complete until the formula catalogue entry, JSDoc, tests, public export, and package verification are all satisfied. A green typecheck alone is not completion.
