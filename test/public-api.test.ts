@@ -6,6 +6,9 @@ import { Accounting as AccountingDomain } from "../src/core/accounting/index.js"
 import { BusinessFinance as BusinessFinanceDomain } from "../src/core/business-finance/index.js";
 import { Pricing as PricingDomain } from "../src/core/pricing/index.js";
 import { CostAccounting as CostAccountingDomain } from "../src/core/cost-accounting/index.js";
+import { StartupFinance as StartupFinanceDomain } from "../src/core/startup-finance/index.js";
+import { SaaSEconomics as SaaSEconomicsDomain } from "../src/core/saas-economics/index.js";
+import { CorporateFinance as CorporateFinanceDomain } from "../src/core/corporate-finance/index.js";
 import {
   QuantiFi, BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting,
   BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics,
@@ -57,6 +60,9 @@ describe("QuantiFi package public API", () => {
     expect(BusinessFinanceDomain).toBe(BusinessFinance);
     expect(PricingDomain).toBe(Pricing);
     expect(CostAccountingDomain).toBe(CostAccounting);
+    expect(StartupFinanceDomain).toBe(StartupFinance);
+    expect(SaaSEconomicsDomain).toBe(SaaSEconomics);
+    expect(CorporateFinanceDomain).toBe(CorporateFinance);
   });
 
   it("exposes the implemented BasicFinance and TimeValueOfMoney formula methods", () => {
@@ -73,7 +79,7 @@ describe("QuantiFi package public API", () => {
     expect(TimeValueOfMoney.mirr).toBeTypeOf("function");
   });
 
-  it("exposes implemented Phase 3 and Phase 4 formulas from the root façade", () => {
+  it("exposes implemented Phase 3, Phase 4, and Phase 5 formulas from the root façade", () => {
     expect(LoansAndCredit.payment).toBeTypeOf("function");
     expect(LoansAndCredit.amortizationSchedule).toBeTypeOf("function");
     expect(LoansAndCredit.usRegZClosedEndApr).toBeTypeOf("function");
@@ -89,8 +95,17 @@ describe("QuantiFi package public API", () => {
     expect(CostAccounting.costOfGoodsSold).toBeTypeOf("function");
     expect(CostAccounting.activityBasedCosting).toBeTypeOf("function");
     expect(CostAccounting.absorptionCosting).toBeTypeOf("function");
-    expect(Object.getOwnPropertyNames(StartupFinance)).toEqual(["length", "name", "prototype"]);
-    expect(Object.getOwnPropertyNames(SaaSEconomics)).toEqual(["length", "name", "prototype"]);
-    expect(Object.getOwnPropertyNames(CorporateFinance)).toEqual(["length", "name", "prototype"]);
+    expect(StartupFinance.grossBurn).toBeTypeOf("function");
+    expect(StartupFinance.cashFlowForecast).toBeTypeOf("function");
+    expect(StartupFinance.fundingRequirement).toBeTypeOf("function");
+    expect(StartupFinance.proFormaCapTable).toBeTypeOf("function");
+    expect(SaaSEconomics.monthlyRecurringRevenue).toBeTypeOf("function");
+    expect(SaaSEconomics.grossRevenueRetention).toBeTypeOf("function");
+    expect(SaaSEconomics.discountedCohortLifetimeValue).toBeTypeOf("function");
+    expect(SaaSEconomics.cacPaybackPeriods).toBeTypeOf("function");
+    expect(CorporateFinance.capmCostOfEquity).toBeTypeOf("function");
+    expect(CorporateFinance.weightedAverageCostOfCapital).toBeTypeOf("function");
+    expect(CorporateFinance.unleverBeta).toBeTypeOf("function");
+    expect(CorporateFinance.projectNetPresentValue).toBeTypeOf("function");
   });
 });

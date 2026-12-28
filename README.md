@@ -8,7 +8,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2, Phase 3, and Phase 4 domain implementations are present. Focused test files and public API coverage are in place, but Phase 4 tests, npm run check, and packed-package verification have not yet been executed. The other 11 formula domains remain scaffolds.
+> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2–5 domain implementations are present. Phase 4 and Phase 5 focused tests, npm run check, and packed-package verification remain pending.
 
 ## Implemented shared kernel
 
@@ -23,7 +23,7 @@
 - Financial-period, assumption, forecast, and scenario composition primitives.
 - Explicit versioned payload builders/parsers, inspection diagnostics, migration/upgrading, and cash-flow/scenario factories.
 
-BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas; BusinessFinance, Pricing, and CostAccounting expose Phase 4 formulas. The other 11 formula domains remain independent static façades whose formula methods will arrive in their assigned phases. LoansAndCredit includes regular-period amortization, separately named US closed-end APR and Philippine BSP bank EIR methods, and explicit date/day-count accrued interest. Accounting provides depreciation, amortization, accrual, liquidity, and statement arithmetic over caller-classified inputs. BusinessFinance adds revenue/expense, profit, margin, contribution, break-even, operating leverage, revenue-growth, expense-ratio, and explicit after-tax profit calculations. Pricing adds cost-plus and target-margin pricing, markup/margin conversions, sequential discounts, explicit tax components, volume tiers, elasticity, and assumption-driven value pricing. CostAccounting adds COGS, cost behavior, CVP, overhead/ABC allocation, absorption/standard costing, variance, and batch/unit costing. These methods do not make regulatory or accounting-compliance determinations. Tax remains a separate cross-cutting module with immutable profiles and contexts, caller-owned versioned rules, percentage and progressive calculations, and an explicit per-call application. Formula-specific tax integrations remain part of the relevant domain phases.
+BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas; BusinessFinance, Pricing, and CostAccounting expose Phase 4 formulas; StartupFinance, SaaSEconomics, and CorporateFinance expose Phase 5 formulas. StartupFinance adds burn/runway and reserve-aware cash forecasts, funding requirements, and simple priced-round dilution. SaaSEconomics adds MRR/ARR normalization, movement bridges, churn/retention, cohort retention, CAC/LTV variants, and payback under explicit definitions. CorporateFinance adds CAPM, after-tax debt cost with explicit tax inputs, market-value capital weights/WACC, leverage, beta transformations, and project NPV. The remaining eight formula domains are still scaffolds. These methods use MajikMoney for currency and isolated Decimal intermediates; they do not infer accounting policy, statutory tax treatment, customer attribution, market data, or investment recommendations. Tax remains a separate cross-cutting module with immutable profiles/contexts and caller-owned versioned rules.
 
 ## Dependency caveat
 

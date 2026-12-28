@@ -165,3 +165,36 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 ## Validation note
 
 Phase 0, Phase 1, Phase 1.5, Phase 2, Phase 3, and Phase 4 source implementations and focused test files are present on the current development line. Phase 4 focused tests, the full npm run check, and packed-package verification have not been executed in this session. Validation gates for earlier phases also remain outstanding; implementation and test-file checkboxes do not mean tests have passed.
+
+
+## Startup finance, SaaS economics, and corporate finance — Phase 5
+
+### StartupFinance
+- [x] Implement gross, net, and average cash burn.
+- [x] Implement constant-burn runway with reserve, no-burn, and cash-generative statuses.
+- [x] Implement period cash forecasts, reserve shortfalls, time-varying runway, and maximum funding requirements.
+- [x] Implement simple priced-round dilution and fully diluted pro forma cap-table calculations.
+- [ ] Extend dilution for SAFE/convertible/option-pool instruments only under a future explicit specification.
+
+### SaaSEconomics
+- [x] Implement normalized MRR and distinct run-rate ARR / annual contract value.
+- [x] Implement MRR movement bridge and sequential recurring revenue forecast.
+- [x] Implement ARPA/ARPU, customer churn, gross MRR churn, GRR/NRR, and fixed-cohort retention.
+- [x] Implement CAC, simplified churn-ratio LTV, discounted cohort LTV, and CAC payback.
+
+### CorporateFinance
+- [x] Implement CAPM and after-tax cost of debt using explicit tax inputs.
+- [x] Implement market-value capital structure weights and WACC.
+- [x] Implement debt/equity leverage, Hamada-style beta transformations, and project NPV.
+- [x] Implement explicit debt/equity cost comparison.
+
+### API, tests, and documentation
+- [x] Add typed public contracts, formula IDs, method JSDoc, and domain barrels.
+- [x] Verify existing package export paths and QuantiFi static façade by source inspection.
+- [x] Add focused tests for each Phase 5 domain and root/domain barrel assertions.
+- [x] Update the Phase 5 formula catalogue, roadmap, masterplan, README, and design/plan docs.
+- [ ] Execute StartupFinance, SaaSEconomics, CorporateFinance, and public API tests.
+- [ ] Run npm run check (typecheck, complete Vitest suite, build, and package verification).
+- [ ] Verify root plus all three Phase 5 paths from the packed package.
+
+**Implementation status:** Source, contracts, JSDoc, and tests have been added. Execution, build, and package verification have not been performed in this session and remain merge gates.

@@ -307,3 +307,62 @@ Tax methods use the existing Tax engine and its effective-date, version, and cur
 
 Cost classification, inventory policy, relevant range, allocation bases, cost drivers, and standard rates remain caller-owned. The APIs perform calculations and do not determine accounting-standard compliance.
 
+
+
+## Phase 5 implementation record — 2026-12-28
+
+**Domains:** StartupFinance, SaaSEconomics, CorporateFinance.  
+**Status:** Implemented — validation pending. Source contracts, method JSDoc, formula IDs, focused tests, and root/domain API coverage are present. Test execution, full typecheck/build, and packed-package verification remain pending.
+
+### StartupFinance
+
+| Formula ID | Implemented coverage | Sources |
+|---|---|---|
+| START.BURN.GROSS | Gross burn from caller-selected cash outflows. | S09, S27 |
+| START.BURN.NET | Net burn from caller-selected cash inflows/outflows; negative burn means cash generation. | S09, S27 |
+| START.BURN.AVERAGE | Equal-period average gross/net burn from explicit observations. | S27 |
+| START.RUNWAY.CONSTANT_BURN | Cash above minimum reserve divided by positive average monthly net burn; zero/negative burn has explicit status. | S27 |
+| START.FORECAST.CASH | Period cash roll-forward, reserve shortfall, minimum cash and maximum cumulative funding need. | S09, S27 |
+| START.RUNWAY.FORECAST | Time-varying runway from explicit forecast balances and reserve threshold. | S27 |
+| START.FUNDING.REQUIREMENT | Maximum funding required to preserve reserve over the forecast horizon. | S27 |
+| START.ROUND.DILUTION.SIMPLE | Simple pre-/post-money ownership for a priced equity round. | S27, S28 |
+| START.ROUND.CAP_TABLE.SIMPLE | Pro forma price/share issuance and ownership from supplied fully diluted shares. | S28 |
+
+### SaaSEconomics
+
+| Formula ID | Implemented coverage | Sources |
+|---|---|---|
+| SAAS.MRR.NORMALIZED | Month-normalized MRR from caller-classified recurring items and explicit discount basis. | S25 |
+| SAAS.ARR.RUN_RATE | Annualized run-rate ARR = 12 × MRR. | S25 |
+| SAAS.ARR.CONTRACT_VALUE | Annual recurring contract value, distinct from run-rate ARR. | S25 |
+| SAAS.MRR.BRIDGE | New, expansion, reactivation, contraction and churned MRR movement bridge. | S25 |
+| SAAS.MRR.FORECAST | Sequential period MRR forecast from explicit movement assumptions. | S25 |
+| SAAS.ARPA.MONTHLY / SAAS.ARPU.MONTHLY | Monthly revenue per active account/user. | S25 |
+| SAAS.CHURN.LOGO / SAAS.CHURN.GROSS_MRR | Fixed-opening-cohort customer churn and gross MRR churn. | S25 |
+| SAAS.RETENTION.GRR / SAAS.RETENTION.NRR | Gross and net retention on opening-cohort MRR; expansion is excluded from GRR and explicit in NRR. | S25 |
+| SAAS.COHORT.RETENTION.LOGO | Retention fractions for a fixed acquired customer cohort. | S25 |
+| SAAS.CAC.BLENDED | CAC for a caller-allocated blended or channel-specific cost pool. | S25 |
+| SAAS.LTV.CHURN_RATIO | Approximate steady-state ARPA × gross margin ÷ periodic churn. | S25 |
+| SAAS.LTV.COHORT_DISCOUNTED | Survival-weighted discounted contribution LTV. | S25 |
+| SAAS.CAC.PAYBACK | CAC divided by periodic contribution per customer. | S25 |
+
+### CorporateFinance
+
+| Formula ID | Implemented coverage | Sources |
+|---|---|---|
+| CORP.CAPM.COST_OF_EQUITY | CAPM cost of equity from risk-free rate, beta and market risk premium. | S15, S16, S32 |
+| CORP.COST_OF_DEBT.AFTER_TAX | After-tax debt cost using explicit no-tax, scalar-rate or TaxApplication input. | S15 |
+| CORP.CAPITAL_STRUCTURE.MARKET_WEIGHTS | Market-value debt/equity/preferred-equity weights. | S15 |
+| CORP.WACC.MARKET_VALUE | WACC from market capital weights and explicit after-tax debt cost. | S15 |
+| CORP.LEVERAGE.DEBT_TO_EQUITY / CORP.LEVERAGE.DEBT_TO_CAPITAL | Market-value debt leverage ratios. | S15 |
+| CORP.BETA.UNLEVER / CORP.BETA.RELEVER | Hamada-style unlevered/relevered beta with explicit tax-rate input. | S15 |
+| CORP.CAPITAL_BUDGETING.NPV.PERIODIC | Periodic project NPV with period zero at cash-flow index zero. | S02, S15 |
+| CORP.FUNDING.DEBT_VS_EQUITY | Explicit after-tax debt and equity component-cost comparison. | S15 |
+
+### Phase 5 convention and validation notes
+
+- Rates and ratios are decimal fractions. Currency amounts use MajikMoney; Decimal intermediates are retained until currency output rounding.
+- Startup forecast periods, reserve, and cash-flow composition are caller-supplied. The simple cap table is not a SAFE/convertible or option-pool conversion model.
+- SaaS metrics are operational definitions, not accounting recognition rules. Annualized ARR and annual contract value remain distinct. Attribution, cohort dates, and inclusion rules are caller-owned.
+- CAPM basis and beta estimate are caller-owned. WACC uses market-value weights; tax impact is explicit and never inferred.
+- Focused test files are test/core/startup-finance/startup-finance.test.ts, test/core/saas-economics/saas-economics.test.ts, test/core/corporate-finance/corporate-finance.test.ts, and test/public-api.test.ts. They have not been executed in this implementation session.
