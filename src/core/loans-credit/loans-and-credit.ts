@@ -75,7 +75,12 @@ export class LoansAndCredit {
     return calculateAmortizationSchedule(input);
   }
 
-  /** Sums rounded interest rows from an amortization schedule. Formula ID: LC.INTEREST.TOTAL. */
+  /**
+   * Sums the rounded interest components from a non-empty amortization schedule.
+   * Formula ID: LC.INTEREST.TOTAL.
+   * @param rows Amortization rows produced by this domain or an equivalent validated schedule.
+   * @returns Total interest in the schedule currency.
+   */
   public static totalInterest(rows: readonly AmortizationRow[]): MajikMoney {
     if (rows.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one amortization row is required.");
     return sumLoanAmounts(rows.map((row) => row.interest));
@@ -94,6 +99,8 @@ export class LoansAndCredit {
   /**
    * Converts an effective periodic rate to a nominal annual rate.
    * Formula: nominal annual rate = i × m. Formula ID: LC.NOMINAL.ANNUAL. Source: S01.
+   * @param input Effective periodic rate and number of periods per year.
+   * @returns Nominal annual rate as a decimal fraction.
    */
   public static nominalAnnualRate(input: EffectiveRateInput): QuantiFiDecimalInstance {
     return periodicToNominalAnnual(input.periodicRate, input.periodsPerYear);
@@ -123,6 +130,8 @@ export class LoansAndCredit {
   /**
    * Returns the contractual balance due as a balloon after the supplied payments.
    * Formula ID: LC.BALLOON.PAYMENT. Sources: S01, S21.
+   * @param input Principal, periodic rate, contractual payment, and payments already made.
+   * @returns Currency-rounded balloon balance.
    */
   public static balloonPayment(input: BalloonPaymentInput): MajikMoney {
     return this.remainingBalance(input);
@@ -221,7 +230,12 @@ export class LoansAndCredit {
     return calculateLoanToValue(input);
   }
 
-  /** Calculates net operating income divided by debt service. Formula ID: LC.DSCR. */
+  /**
+   * Calculates net operating income divided by debt service for the same period.
+   * Formula ID: LC.DSCR.
+   * @param input Net operating income and debt service in the same currency.
+   * @returns Debt-service coverage as a decimal ratio.
+   */
   public static debtServiceCoverageRatio(input: DebtServiceCoverageInput): QuantiFiDecimalInstance {
     return calculateDebtServiceCoverage(input);
   }
@@ -229,6 +243,8 @@ export class LoansAndCredit {
   /**
    * Computes the simplified PD × LGD × EAD loss estimate.
    * This is not a complete IFRS 9 expected-credit-loss calculation. Formula ID: LC.CREDIT.EXPECTED_LOSS.SIMPLIFIED. Source: S08.
+   * @param input Probability of default, loss given default, and exposure at default.
+   * @returns Currency-rounded simplified expected loss.
    */
   public static simplifiedExpectedCreditLoss(input: SimplifiedExpectedCreditLossInput): MajikMoney {
     return calculateSimplifiedExpectedCreditLoss(input);
