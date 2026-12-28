@@ -53,6 +53,16 @@ The objective is a coherent SDK API, not one independent implementation per requ
 
 **Decision:** B is retained from the original approved scope. The additional FundManagement domain (approach C, recommended below) is proposed to keep fund-level fee mechanics and NAV calculations separate from portfolio and investment-return mathematics.
 
+### C. Add FundManagement as domain 20 — recommended for the expanded scope
+
+**Advantages:** Gives fund-level economics a coherent home: NAV/unitization, management-fee accruals, performance or incentive fees, high-water marks, hurdle rates, crystallization, and net-of-fee investor returns. It can cover multiple fund vehicles and contractual fee structures rather than hard-coding hedge-fund conventions into Investment.
+
+**Trade-offs:** Adds a second domain scaffold and another public import path, export, verifier entry, and documentation surface. Its first formula scope must remain limited to deterministic calculations based on caller-supplied fund terms; it is not fund administration or accounting compliance.
+
+**Alternative considered:** Keep these calculations under Investment. That is smaller, but mixes investor return metrics with fund-level fee-contract mechanics, which have distinct bases, timing, investor/class allocation, and contractual rules.
+
+**Recommendation:** Add FundManagement as the twentieth domain. The 18 existing domains remain unchanged; StochasticCalculus is domain 19 and FundManagement is domain 20.
+
 ## 5. Formula-to-domain ownership
 
 The table distinguishes existing catalogue coverage from existing shared implementation. A formula mentioned in a domain's scope is not considered implemented until its domain API, JSDoc, tests, references, and package export are complete.
