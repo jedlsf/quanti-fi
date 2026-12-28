@@ -65,7 +65,7 @@ Deliver burn/runway, forecasted funding needs, dilution, MRR/ARR, churn, retenti
 
 Domains: Investment, EquityMarkets, and Valuation.
 
-Deliver investment returns, stock and dividend metrics, multiples, DCF, FCFF/FCFE, DDM, comparables, and terminal value.
+Deliver investment and risk-adjusted returns, stock/dividend/volatility metrics, multiples, DCF, FCFF/FCFE, DDM, comparables, and terminal value.
 
 **Exit criteria:** enterprise/equity value boundaries, cash-flow definitions, valuation dates, discount rates, and terminal assumptions are explicit.
 
