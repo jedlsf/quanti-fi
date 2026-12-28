@@ -245,6 +245,7 @@ Phase 0, Phase 1, Phase 1.5, and Phase 2–6 source implementations and focused 
 ### Derivatives
 - [x] Implement forward/futures carry, discrete distributions, linear contract payoffs, and option intrinsic/time value.
 - [x] Implement European Black-Scholes-Merton, Greeks with explicit scaling, and bounded implied volatility.
+- [x] Implement seeded Monte Carlo GBM option pricing with explicit 32-bit seed, bounded path count, and antithetic-pair-aware standard error.
 - [x] Implement European/American CRR binomial pricing and put-call-parity residuals.
 - [x] Implement fixed/floating swap legs and par swap rate from explicit schedules, fixings, accrual fractions, and discount factors.
 

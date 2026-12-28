@@ -10,7 +10,7 @@ import { assertNonNegativeMoney } from "../financial/money-calculations.js";
 import type {
   BlackScholesMertonInput, BlackScholesMertonResult, OptionGreeksResult,
   ImpliedVolatilityInput, ImpliedVolatilityResult, BinomialOptionInput,
-  BinomialOptionResult, ForwardPriceInput, LinearContractPayoffInput,
+  BinomialOptionResult, MonteCarloOptionInput, MonteCarloOptionResult, ForwardPriceInput, LinearContractPayoffInput,
   OptionValueComponentsInput, OptionValueComponentsResult, PutCallParityInput, FixedSwapLegInput,
   FloatingSwapLegInput, SwapLegValuationResult, ParSwapRateInput,
 } from "./types.js";
@@ -69,6 +69,21 @@ function positivePart(value: QuantiFiDecimalInstance): QuantiFiDecimalInstance {
 
 function intrinsic(optionType: "call" | "put", spot: QuantiFiDecimalInstance, strike: QuantiFiDecimalInstance): QuantiFiDecimalInstance {
   return optionType === "call" ? positivePart(spot.minus(strike)) : positivePart(strike.minus(spot));
+}
+
+function createSeededNormalGenerator(seed: number): () => number {
+  let state = seed >>> 0;
+  return (): number => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    const first = (state >>> 0) / 4294967296;
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    const second = (state >>> 0) / 4294967296;
+    return Math.sqrt(-2 * Math.log(first)) * Math.cos(2 * Math.PI * second);
+  };
 }
 
 function assertSwapPeriods(periods: readonly { readonly notional: MajikMoney; readonly accrualFraction: DecimalInput; readonly discountFactor: DecimalInput }[]): string {
@@ -284,6 +299,89 @@ export class Derivatives {
       iterations: solved.iterations,
       lowerBound: solved.lower,
       upperBound: solved.upper,
+    });
+  }
+
+  /**
+   * Estimates a European option price under risk-neutral geometric Brownian motion.
+   * Formula ID: DER.OPTION.MONTE_CARLO.GBM. Sources: S19, S37, S40.
+   * @remarks Uses deterministic seeded Box-Muller normals and binary64 path arithmetic; optional antithetic paths reduce sampling variance. Returns standard error, not an exact price or market quote.
+   */
+  public static monteCarloOptionPrice(input: MonteCarloOptionInput): MonteCarloOptionResult {
+    assertOptionType(input.optionType);
+    const currency = assertSameCurrency([input.spotPrice, input.strikePrice]);
+    const spot = assertNonNegativeMoney(input.spotPrice, "spotPrice").toNumber();
+    const strike = assertNonNegativeMoney(input.strikePrice, "strikePrice").toNumber();
+    if (spot <= 0 || strike <= 0) throw new QuantiFiError("INVALID_ARGUMENT", "spotPrice and strikePrice must be positive.");
+    const time = positiveTime(input.timeToMaturityYears).toNumber();
+    const volatility = positiveVolatility(input.volatility).toNumber();
+    if (!Number.isSafeInteger(input.paths) || input.paths < 100 || input.paths > 1_000_000) {
+      throw new QuantiFiError("INVALID_ARGUMENT", "paths must be a safe integer from 100 through 1,000,000.");
+    }
+    if (!Number.isSafeInteger(input.seed) || input.seed < 1 || input.seed > 0xffffffff) {
+      throw new QuantiFiError("INVALID_ARGUMENT", "seed must be a non-zero unsigned 32-bit safe integer.");
+    }
+    const antitheticVariates = input.antitheticVariates ?? true;
+    if (antitheticVariates && input.paths % 2 !== 0) {
+      throw new QuantiFiError("INVALID_ARGUMENT", "paths must be even when antitheticVariates is enabled.");
+    }
+    const rate = toDecimal(input.riskFreeRate).toNumber();
+    const dividend = toDecimal(input.dividendYield).toNumber();
+    if (![spot, strike, time, volatility, rate, dividend].every(Number.isFinite)) {
+      throw new QuantiFiError("INVALID_ARGUMENT", "Monte Carlo inputs must be finite in binary64 range.");
+    }
+    const drift = (rate - dividend - (volatility * volatility) / 2) * time;
+    const diffusion = volatility * Math.sqrt(time);
+    const discount = Math.exp(-rate * time);
+    if (![drift, diffusion, discount].every(Number.isFinite) || discount <= 0) {
+      throw new QuantiFiError("INVALID_ARGUMENT", "Monte Carlo parameters exceed the finite pricing range.");
+    }
+    const nextNormal = createSeededNormalGenerator(input.seed);
+    let independentSamples = 0;
+    let mean = 0;
+    let sumSquaredDeviations = 0;
+    const discountedPayoff = (standardNormal: number): number => {
+      const terminalSpot = spot * Math.exp(drift + diffusion * standardNormal);
+      if (!Number.isFinite(terminalSpot)) {
+        throw new QuantiFiError("INVALID_ARGUMENT", "A simulated terminal price exceeded the finite binary64 range.");
+      }
+      const payoff = input.optionType === "call"
+        ? Math.max(terminalSpot - strike, 0)
+        : Math.max(strike - terminalSpot, 0);
+      return payoff * discount;
+    };
+    const addIndependentSample = (sample: number): void => {
+      if (!Number.isFinite(sample)) throw new QuantiFiError("INVALID_ARGUMENT", "A simulated discounted payoff was not finite.");
+      independentSamples += 1;
+      const difference = sample - mean;
+      mean += difference / independentSamples;
+      sumSquaredDeviations += difference * (sample - mean);
+    };
+    if (antitheticVariates) {
+      for (let path = 0; path < input.paths; path += 2) {
+        const normal = nextNormal();
+        // An antithetic pair is one independent Monte Carlo observation.
+        addIndependentSample((discountedPayoff(normal) + discountedPayoff(-normal)) / 2);
+      }
+    } else {
+      for (let path = 0; path < input.paths; path += 1) {
+        addIndependentSample(discountedPayoff(nextNormal()));
+      }
+    }
+    const sampleVariance = independentSamples > 1
+      ? Math.max(sumSquaredDeviations / (independentSamples - 1), 0)
+      : 0;
+    const standardError = Math.sqrt(sampleVariance / independentSamples);
+    if (!Number.isFinite(mean) || !Number.isFinite(standardError)) {
+      throw new QuantiFiError("INVALID_ARGUMENT", "Monte Carlo estimate or standard error exceeded the finite binary64 range.");
+    }
+    return Object.freeze({
+      optionPrice: decimalToMoney(mean.toString(), currency),
+      standardError: decimalToMoney(standardError.toString(), currency),
+      standardErrorUnrounded: toDecimal(standardError.toString()),
+      paths: input.paths,
+      seed: input.seed,
+      antitheticVariates,
     });
   }
 

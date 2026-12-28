@@ -81,3 +81,20 @@ Source IDs are linked in `docs/FORMULA_CATALOG.md` and `docs/research/SOURCE_REG
 Reference tests cover coupon accrual and schedule generation, clean/dirty price parity, current yield, discount/premium signs, YTM/YTC/YTW solver results, duration/convexity/DV01, curve interpolation and no-extrapolation, continuous and discrete carry, long/short payoff, option intrinsic/time value, BSM price and Greeks, implied-volatility repricing, put-call parity, CRR European/American properties, swap PVs/par rate, currency mismatches, invalid inputs, and root/domain API references.
 
 The focused tests and full package gates are tracked in `CHECKLIST.md`. Source presence does not mean test execution has passed.
+
+
+## Seeded Monte Carlo option pricing
+
+European vanilla Monte Carlo is part of Phase 7 and uses risk-neutral geometric Brownian motion:
+
+\[
+S_T=S_0\exp((r-q-\tfrac12\sigma^2)T+\sigma\sqrt{T}Z)
+\]
+
+The simulated discounted payoff is averaged over a bounded path count. A non-zero unsigned 32-bit seed drives a deterministic xorshift32 generator; Box-Muller transforms the uniform draws into standard normal variates. Antithetic variates are enabled by default and require an even number of paths. For antithetic simulation, each paired payoff average is one independent observation for Welford sample-variance and standard-error calculation.
+
+Path generation/statistics use binary64 because Monte Carlo sampling error dominates exact scalar representation at this scale; the output currency estimate and rounded standard error are MajikMoney, and an unrounded Decimal standard-error diagnostic is also returned. Path counts are bounded from 100 through 1,000,000, and non-finite binary64 parameters/path outcomes are rejected. The method is European vanilla only. A generic stochastic-process framework, Monte Carlo calibration, exotic payoff simulation, local/stochastic volatility, and broader variance-reduction catalogues remain out of scope.
+
+## Currency and diagnostics
+
+All currency-bearing values—including option Greeks whose units are option-currency per full volatility/rate change, pricing residuals, and Monte Carlo standard errors—are returned as MajikMoney. Where currency rounding can conceal numerical convergence detail, a separately named unrounded Decimal diagnostic is returned (`residualUnrounded` or `standardErrorUnrounded`). Dimensionless ratios/Greeks, rates, durations, and curve quantities remain Decimal.

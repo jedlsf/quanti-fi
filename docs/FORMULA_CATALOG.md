@@ -460,6 +460,7 @@ Cost classification, inventory policy, relevant range, allocation bases, cost dr
 | DER.BSM.EUROPEAN | European Black-Scholes-Merton call/put model using continuous rates/yield and constant volatility. | S19, S37 |
 | DER.BSM.GREEKS | Analytic delta, gamma, theta, vega, and rho with documented scaling/time direction. | S19, S37 |
 | DER.OPTION.IMPLIED_VOLATILITY.BSM | Bounded implied-volatility bisection with model repricing residual and convergence diagnostics. | S19, S37 |
+| DER.OPTION.MONTE_CARLO.GBM | Seeded risk-neutral geometric-Brownian-motion Monte Carlo for European options, with antithetic-pair-aware standard error. | S19, S37, S40 |
 | DER.OPTION.CRR_TREE | Cox-Ross-Rubinstein binomial valuation for European/American exercise. | S40 |
 | DER.OPTION.PUT_CALL_PARITY | European put-call-parity residual under continuous carry. | S19, S37 |
 | DER.SWAP.FIXED_LEG / DER.SWAP.FLOATING_LEG | Periodic coupon amounts and discounted PV using explicit notional, accrual, fixings, spread, and discount factor. | S20, S21 |
@@ -475,6 +476,6 @@ Cost classification, inventory policy, relevant range, allocation bases, cost dr
 - Curves are constructed from explicit positive discount factors and increasing year maturities. The interpolation method is named; extrapolation, curve bootstrapping, curve calibration, and collateral/CSA selection are not inferred.
 - Forward/futures pricing assumes deterministic continuous risk-free carry. Known discrete cash distributions are discounted with the supplied continuous rate and explicit payment times. Stochastic-rate futures convexity adjustments are outside this method.
 - BSM is a European constant-volatility model. Normal CDF calls reuse the shared Abramowitz-Stegun approximation, so model values inherit its documented approximation error. Greeks use vega/rho per 1.0 change and theta per year of calendar-time passage.
-- Implied volatility returns the bounded root and repricing diagnostics. A volatility surface, smile interpolation, quote normalization, and market data retrieval are not included. CRR supports finite-step European/American exercise only.
+- Implied volatility returns the bounded root and repricing diagnostics. A volatility surface, smile interpolation, quote normalization, and market data retrieval are not included. CRR supports finite-step European/American exercise only. Seeded Monte Carlo prices European vanilla options with binary64 path arithmetic, explicit seed/path count, optional antithetic variates, and an unrounded standard-error diagnostic; it does not implement a generic stochastic-process engine or exotic payoffs.
 - Swap legs use caller-provided periods, notional, accrual fractions, fixings, spreads, and discount factors. Principal exchanges and contractual calendars/lags must be represented separately.
 - Focused tests are test/core/fixed-income/fixed-income.test.ts, test/core/derivatives/derivatives.test.ts, and test/public-api.test.ts. They have not been executed in this implementation session.

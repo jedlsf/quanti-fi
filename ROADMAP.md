@@ -225,6 +225,7 @@ Domains: FixedIncome and Derivatives.
 - [x] Separate option intrinsic and time value from a supplied market premium.
 - [x] Implement European Black-Scholes-Merton price, d1/d2, delta, gamma, theta, vega, and rho.
 - [x] Solve bounded BSM implied volatility with model repricing residual and convergence diagnostics.
+- [x] Implement seeded risk-neutral Monte Carlo European-option pricing with reproducible paths, antithetic variates, and a standard-error estimate.
 - [x] Implement European/American Cox-Ross-Rubinstein binomial pricing with bounded step count.
 - [x] Calculate European put-call-parity residuals and caller-scheduled fixed/floating swap-leg PVs and par swap rate.
 - [x] Add focused domain and root/façade public API tests.

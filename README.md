@@ -148,6 +148,18 @@ const optionModel = Derivatives.blackScholesMerton({
   volatility: "0.2",
   timeToMaturityYears: "1",
 });
+const simulatedOption = Derivatives.monteCarloOptionPrice({
+  optionType: "call",
+  spotPrice: MajikMoney.fromMajor("100", "USD"),
+  strikePrice: MajikMoney.fromMajor("100", "USD"),
+  riskFreeRate: "0.05",
+  dividendYield: "0",
+  volatility: "0.2",
+  timeToMaturityYears: "1",
+  paths: 20_000,
+  seed: 42_424_242,
+  antitheticVariates: true,
+});
 
 const taxResult = Tax.calculate({
   taxableBase: MajikMoney.fromMajor("1000", "USD"),

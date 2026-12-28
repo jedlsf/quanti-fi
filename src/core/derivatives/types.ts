@@ -86,6 +86,28 @@ export interface BinomialOptionResult {
   readonly exerciseStyle: OptionExerciseStyle;
 }
 
+/** Seeded Monte Carlo European option simulation inputs. */
+export interface MonteCarloOptionInput extends BlackScholesMertonInput {
+  /** Number of terminal-price paths, bounded to keep computation finite. */
+  readonly paths: number;
+  /** Non-zero unsigned 32-bit seed for deterministic pseudorandom paths. */
+  readonly seed: number;
+  /** Uses paired Z/-Z paths; requires an even path count. Defaults to true. */
+  readonly antitheticVariates?: boolean;
+}
+
+/** Monte Carlo estimate, currency-aware sampling error, and deterministic metadata. */
+export interface MonteCarloOptionResult {
+  readonly optionPrice: MajikMoney;
+  /** Currency-rounded standard error of the estimated option price. */
+  readonly standardError: MajikMoney;
+  /** Unrounded standard error retained for meaningful convergence analysis. */
+  readonly standardErrorUnrounded: QuantiFiDecimalInstance;
+  readonly paths: number;
+  readonly seed: number;
+  readonly antitheticVariates: boolean;
+}
+
 /** Linear forward/futures payoff at expiry. */
 export interface LinearContractPayoffInput {
   readonly position: ContractPosition;

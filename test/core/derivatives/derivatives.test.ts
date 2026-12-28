@@ -117,6 +117,37 @@ describe("Black-Scholes-Merton and option risk", () => {
 });
 
 describe("Binomial options and swap valuation", () => {
+  it("estimates seeded European option prices reproducibly with Monte Carlo standard error", () => {
+    const input = {
+      ...callInput,
+      paths: 20_000,
+      seed: 42_424_242,
+      antitheticVariates: true,
+    };
+    const first = Derivatives.monteCarloOptionPrice(input);
+    const second = Derivatives.monteCarloOptionPrice(input);
+    const analytic = Derivatives.blackScholesMerton(callInput).optionPrice.toMajorDecimal().toNumber();
+    const simulated = first.optionPrice.toMajorDecimal().toNumber();
+    expect(simulated).toBe(second.optionPrice.toMajorDecimal().toNumber());
+    expect(first.standardError.toMajorDecimal().toNumber()).toBe(second.standardError.toMajorDecimal().toNumber());
+    expect(first.paths).toBe(20_000);
+    expect(first.antitheticVariates).toBe(true);
+    expect(Math.abs(simulated - analytic)).toBeLessThan(first.standardErrorUnrounded.toNumber() * 4 + 0.05);
+    expect(first.standardErrorUnrounded.toNumber()).toBeGreaterThan(0);
+  });
+
+  it("validates Monte Carlo seed, path count, and antithetic pairing", () => {
+    expectError(() => Derivatives.monteCarloOptionPrice({
+      ...callInput, paths: 100, seed: 0,
+    }), "INVALID_ARGUMENT");
+    expectError(() => Derivatives.monteCarloOptionPrice({
+      ...callInput, paths: 101, seed: 1, antitheticVariates: true,
+    }), "INVALID_ARGUMENT");
+    expectError(() => Derivatives.monteCarloOptionPrice({
+      ...callInput, paths: 99, seed: 1, antitheticVariates: false,
+    }), "INVALID_ARGUMENT");
+  });
+
   it("prices European and American options by a bounded CRR tree", () => {
     const european = Derivatives.binomialOptionPrice({
       ...callInput, steps: 100, exerciseStyle: "european",

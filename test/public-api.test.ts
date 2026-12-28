@@ -158,6 +158,7 @@ describe("QuantiFi package public API", () => {
     expect(Derivatives.blackScholesMerton).toBeTypeOf("function");
     expect(Derivatives.blackScholesMertonGreeks).toBeTypeOf("function");
     expect(Derivatives.impliedVolatility).toBeTypeOf("function");
+    expect(Derivatives.monteCarloOptionPrice).toBeTypeOf("function");
     expect(Derivatives.binomialOptionPrice).toBeTypeOf("function");
     expect(Derivatives.putCallParityResidual).toBeTypeOf("function");
     expect(Derivatives.fixedSwapLeg).toBeTypeOf("function");
