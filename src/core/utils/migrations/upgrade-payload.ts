@@ -4,12 +4,14 @@ import { migratePayload } from "./migrate-payload.js";
 import type { PayloadEnvelope, PayloadMigration } from "../payload/payload-types.js";
 
 /**
- * Upgrades a payload through a deterministic chain to the requested current version.
+ * Upgrades an untrusted payload through a deterministic caller-supplied migration chain.
+ * Migration handlers may retain their precise input types; the payload data is passed
+ * through the version-specific handler and remains subject to that handler's validation.
  * Exactly one migration must exist for each kind and source version along the path.
  */
 export function upgradePayload(
   input: unknown,
-  migrations: readonly PayloadMigration[],
+  migrations: readonly PayloadMigration<never, unknown>[],
   currentVersion: number,
   expectedKind?: string,
 ): PayloadEnvelope {
@@ -38,7 +40,7 @@ export function upgradePayload(
     if (migration.toVersion > currentVersion) {
       throw new QuantiFiError("UNSUPPORTED_PAYLOAD_VERSION", "Migration would skip beyond the requested current version.");
     }
-    payload = migratePayload(payload, migration);
+    payload = migratePayload(payload as PayloadEnvelope<string, never>, migration);
   }
   return payload;
 }
