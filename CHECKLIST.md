@@ -352,3 +352,40 @@ Phase 0–8 source implementations and focused test files are present on the cur
 - [ ] Verify root, /fixed-income, and /derivatives from the packed artifact.
 
 **Implementation status:** Phase 7 formulas, contracts, JSDoc, and tests are present on the feature branch. Test execution, full typecheck/build, and packed-package verification have not been performed in this implementation session and remain merge gates.
+
+
+## General mathematical formula catalogue — Phase 10
+
+### Arithmetic and algebra
+- [x] Add real absolute value, general real powers, square/nth roots, exponentials, natural/common/arbitrary-base logarithms, floor/ceiling/truncation and half-even decimal-place rounding.
+- [x] Define and enforce real-domain behavior for negative bases, non-integer exponents, logarithm arguments/bases, roots, zero powers and finite outputs.
+- [x] Implement linear equation classification and real quadratic solutions with stable root calculation.
+- [x] Implement polynomial evaluation using Horner's method and polynomial addition, subtraction and multiplication with canonical coefficient arrays.
+
+### Combinatorics and number theory
+- [x] Implement bounded exact bigint factorial, permutations, combinations, and with-replacement variants.
+- [x] Keep Probability.combinations as a compatibility export of the shared Combinatorics implementation.
+- [x] Distinguish signed truncating remainder from Euclidean modulo.
+- [x] Implement bigint GCD/LCM, divisibility, modular exponentiation and congruence.
+- [x] Implement Decimal-valued arithmetic and geometric sequence generation with bounded lengths.
+
+### Geometry and trigonometry
+- [x] Implement circle, rectangle, triangle/Heron, cuboid, sphere and cylinder formulas.
+- [x] Implement planar point distance, midpoint and slope (including vertical/coincident-point handling).
+- [x] Implement radians/degrees conversions, real trig/inverse trig functions, atan2, law of cosines and included-angle area.
+- [x] Document consistent caller-supplied length units, radians as trig input convention, and real-domain restrictions.
+
+### API, tests, documentation and package
+- [x] Add six explicit package subpaths and readonly QuantiFi namespace references.
+- [x] Extend package verification and public API tests for all Phase 10 entrypoints.
+- [x] Add focused arithmetic, algebra, combinatorics, number-theory, geometry and trigonometry test files.
+- [x] Update formula catalogue, research notes/source register, architecture, README, masterplan, roadmap and implementation plan.
+- [x] Extend the existing Rates namespace with generic unit rate and average rate of change while preserving established financial rate-conversion APIs.
+- [x] Evaluate graph/network, tensor and vector-calculus candidates and defer pending demonstrated cross-industry requirements.
+- [ ] Run all focused Phase 10 tests and the public API tests.
+- [ ] Run npm run typecheck and npm test.
+- [ ] Run npm run build and npm run verify:package.
+- [ ] Verify all explicit subpaths and declarations from the packed tarball.
+- [ ] Complete whole-branch code and architecture review.
+
+**Implementation status:** Phase 10 production source, focused tests, public exports and documentation are authored on the feature branch. The tests, typecheck, build and packed-package verification have not been executed in this implementation session; all validation boxes above remain open.

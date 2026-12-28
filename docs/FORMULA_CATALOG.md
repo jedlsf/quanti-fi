@@ -637,3 +637,95 @@ Phase 9 publishes broadly reusable mathematical functions. These are distinct fr
 - Matrix rank uses a relative tolerance. Cholesky requires symmetric positive-definite input and rejects semidefinite matrices. Vector/matrix operations use Decimal and do not mutate inputs.
 - Phase 9 does not imply symbolic algebra, complex arithmetic, automatic differentiation, tensor calculus, adaptive quadrature, splines, ODE/PDE solvers, parameter estimation, robust inference, sparse solvers, SVD/eigenvalue public APIs, condition numbers, multivariate global optimization or a complete units registry. These remain candidates for later formula-research phases.
 
+
+
+## Phase 10 general mathematical formula catalogue
+
+Phase 10 adds universal formula families that are reusable across professional and industry engines. Decimal-valued results use the isolated QuantiFi Decimal context. Exact counting and integer number theory use bigint. Source identifiers resolve in `docs/research/SOURCE_REGISTER.md`.
+
+### Real arithmetic and elementary functions
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| ARITH.ABSOLUTE | `absoluteValue` | Real absolute value, `\|x\|`. | S49, S51 |
+| ARITH.POWER.REAL | `power` | Real `x^y`; negative bases require integer exponents; zero to zero/negative powers is rejected. | S46, S51 |
+| ARITH.ROOT.SQUARE / ARITH.ROOT.NTH | `squareRoot` / `nthRoot` | Principal non-negative square root; real integer-degree root, with negative radicands allowed only for odd degrees. | S46, S51 |
+| ARITH.EXPONENTIAL | `exponential` | Natural exponential `e^x`. | S46, S51 |
+| ARITH.LOG.NATURAL / ARITH.LOG.COMMON / ARITH.LOG.BASE | `naturalLogarithm` / `commonLogarithm` / `logarithm` | Natural, base-10 and arbitrary-base real logarithms; argument positive, base positive and not one. | S46, S51 |
+| ARITH.ROUNDING | `floorValue`, `ceilingValue`, `truncateValue`, `roundToDecimalPlaces` | Floor, ceiling, truncation toward zero, and half-even rounding to an explicit non-negative decimal-place count. | S51 |
+
+### Algebra and polynomials
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| ALG.LINEAR.SOLVE | `solveLinearEquation` | Classifies and solves `ax+b=0` over reals, including no-solution and all-real cases. | S49 |
+| ALG.QUADRATIC.SOLVE.REAL | `solveQuadraticEquation` | Real roots of `ax²+bx+c=0`; stable q-form when possible; complex roots are not represented. | S49 |
+| ALG.POLYNOMIAL.EVALUATE | `evaluatePolynomial` | Horner evaluation; coefficients are supplied in descending degree order. | S49 |
+| ALG.POLYNOMIAL.ADD / SUBTRACT / MULTIPLY | `addPolynomials` / `subtractPolynomials` / `multiplyPolynomials` | Polynomial arithmetic over Decimal coefficients in descending-degree order; leading zero coefficients are normalized. | S49 |
+
+### Combinatorics
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| COMB.FACTORIAL | `factorial` | Exact `n!` as bigint for a bounded non-negative safe integer n. | S47 |
+| COMB.PERMUTATION | `permutations` | Ordered selection without replacement `nPr = n!/(n-r)!`; returns zero when r exceeds n. | S47 |
+| COMB.PERMUTATION.REPETITION | `permutationsWithRepetition` | Ordered selection with replacement `n^r`; adopts `0^0 = 1` for the empty selection. | S47 |
+| COMB.COMBINATION | `combinations` | Unordered selection without replacement `nCr = n!/[r!(n-r)!]`; returns zero when r exceeds n. | S47 |
+| COMB.COMBINATION.REPETITION | `combinationsWithRepetition` | Unordered selection with replacement `C(n+r-1,r)`; zero available kinds and positive r returns zero. | S47 |
+
+### Number theory and discrete sequences
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| NT.REMAINDER.TRUNCATING | `remainder` | Signed remainder using quotient truncated toward zero. | S48 |
+| NT.MODULO.EUCLIDEAN | `euclideanModulo` | Non-negative residue in `[0,m)` for strictly positive Decimal modulus m. | S48 |
+| NT.GCD / NT.LCM | `greatestCommonDivisor` / `leastCommonMultiple` | Exact non-negative bigint greatest common divisor and least common multiple; GCD(0,0)=0 and LCM with zero is zero. | S48 |
+| NT.DIVISIBILITY | `isDivisibleBy` | Exact bigint divisibility; divisor zero is rejected. | S48 |
+| NT.MODULAR.POWER / NT.CONGRUENCE | `modularExponentiation` / `isCongruent` | Repeated-squaring modular exponentiation and congruence for positive bigint moduli. | S48 |
+| NT.SEQUENCE.ARITHMETIC / GEOMETRIC | `arithmeticSequence` / `geometricSequence` | Generate a caller-bounded number of Decimal sequence terms from the first value and common difference/ratio. | S49, S50 |
+
+### Euclidean geometry
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| GEOM.CIRCLE.AREA / CIRCUMFERENCE | `circleArea` / `circleCircumference` | `πr²` and `2πr`. | S50 |
+| GEOM.RECTANGLE.AREA / PERIMETER | `rectangleArea` / `rectanglePerimeter` | `wh` and `2(w+h)`. | S50 |
+| GEOM.TRIANGLE.AREA / HERON / PERIMETER | `triangleArea` / `triangleAreaFromSides` / `trianglePerimeter` | Base-height area, Heron's formula, and perimeter; side-based triangle methods enforce strict triangle inequalities. | S50 |
+| GEOM.CUBOID.VOLUME / SURFACE | `cuboidVolume` / `cuboidSurfaceArea` | `lwh` and `2(lw+lh+wh)`. | S50 |
+| GEOM.SPHERE.VOLUME / SURFACE | `sphereVolume` / `sphereSurfaceArea` | `4πr³/3` and `4πr²`. | S50 |
+| GEOM.CYLINDER.VOLUME / SURFACE | `cylinderVolume` / `cylinderSurfaceArea` | `πr²h` and total area `2πr(h+r)`. | S50 |
+| GEOM.COORDINATE.DISTANCE / MIDPOINT / SLOPE | `distance2D` / `midpoint2D` / `slope2D` | Cartesian 2D distance, midpoint and slope; vertical or coincident x-coordinates return null slope. | S49 |
+
+All geometry inputs are lengths in a consistent caller-supplied unit. Area and volume results carry the corresponding squared/cubed unit by convention; these scalar functions do not attach or convert units themselves. Use the Phase 9 Units API when typed physical quantities and dimensional arithmetic are required.
+
+### Trigonometry
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| TRIG.ANGLE.DEGREES_TO_RADIANS / RADIANS_TO_DEGREES | `degreesToRadians` / `radiansToDegrees` | Explicit angle-unit conversion. | S46 |
+| TRIG.SIN / COS / TAN | `sine` / `cosine` / `tangent` | Real circular functions; inputs are radians. Tangent near odd multiples of π/2 is numerically ill-conditioned. | S46, S51 |
+| TRIG.ASIN / ACOS / ATAN / ATAN2 | `arcsine` / `arccosine` / `arctangent` / `arctangent2` | Real inverse functions; arcsine/arccosine inputs are in [-1,1]; atan2 is quadrant-aware and undefined at the zero vector. | S46, S51 |
+| TRIG.LAW_OF_COSINES.SIDE / ANGLE | `lawOfCosinesSide` / `lawOfCosinesAngle` | Side/angle forms of the law of cosines with angles in radians and strict triangle validation for inverse side-to-angle evaluation. | S50 |
+| TRIG.TRIANGLE.AREA.INCLUDED_ANGLE | `triangleAreaFromIncludedAngle` | `ab sin(C)/2` for two sides and included angle C in radians. | S50 |
+
+### General rates and compounding continuity
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| RATE.UNIT | `unitRate` | Numerator divided by a strictly positive denominator, yielding a value per denominator unit. | S49 |
+| RATE.AVERAGE_CHANGE | `averageRateOfChange` | `(finalValue − initialValue) / elapsed` over a strictly positive interval; signed decreases remain negative. | S43, S49 |
+
+The existing `/rates` API also implements nominal-to-effective annual, effective-to-nominal annual, effective annual-to-periodic, periodic-to-effective annual, continuous-to-effective annual, effective-annual-to-continuous, and periodic-to-nominal conversions. Phase 10 extends the same namespace with generic rates while preserving those financial conversion APIs. BasicFinance percentage-change and CAGR methods retain their finance-facing semantics.
+
+### Phase 10 convention and scope notes
+
+- Decimal real arithmetic uses QuantiFi's isolated 100-significant-digit, half-even context. Numerical transcendental results are finite-precision approximations from decimal.js; they are not symbolic expressions.
+- Negative scalar bases may only use integer real exponents. Even roots of negative inputs, non-positive logarithm arguments, invalid logarithm bases, `0^0`, and zero raised to negative exponents are rejected.
+- Linear and quadratic solvers return real roots only. No complex-number representation is introduced. Polynomial arrays are ordered highest degree first and return canonical leading-zero normalization.
+- Factorial, permutation and combination outputs are exact bigint values. Combinatorial iteration is bounded; callers requiring larger enumerations should use a separately bounded strategy rather than expect unbounded synchronous work.
+- Signed remainder and Euclidean modulo are intentionally different. `remainder(-13,5)=-3`, whereas `euclideanModulo(-13,5)=2`. Euclidean modulus must be positive.
+- GCD, LCM, divisibility, modular exponentiation and congruence use bigint to preserve exact integer semantics. Modular exponentiation requires a non-negative exponent and positive modulus.
+- Sequence generators return frozen arrays of Decimal terms and impose a maximum length.
+- Geometry scalar functions do not attach physical units. All lengths must use a consistent unit; area and volume dimensions are implied. Use `Units` for typed dimension-aware quantities.
+- Trigonometric inputs and inverse-trigonometric outputs are radians. Decimal.js supplies finite-precision real functions; no complex trigonometry or arbitrary tolerance around tangent poles is promised.
+- Graph/network algorithms, tensor/vector calculus, symbolic mathematics, complex arithmetic, numerical differential equations, and exhaustive formula registries are deferred until a consuming SDK demonstrates a clear shared contract.

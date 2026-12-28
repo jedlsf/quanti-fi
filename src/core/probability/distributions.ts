@@ -1,4 +1,6 @@
 import { QuantiFiDecimal } from "../numeric/decimal-context.js";
+import { combinations } from "../combinatorics/combinatorics.js";
+export { combinations };
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { assertNonNegative } from "../validation/numeric.js";
 import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
@@ -14,18 +16,6 @@ function assertCount(value: number, field: string): number {
     );
   }
   return value;
-}
-
-/** Computes n choose k using exact integer arithmetic. */
-export function combinations(n: number, k: number): bigint {
-  assertCount(n, "n");
-  assertCount(k, "k");
-  if (k > n) return 0n;
-  const count = Math.min(k, n - k);
-  let result = 1n;
-  for (let index = 1; index <= count; index += 1)
-    result = (result * BigInt(n - count + index)) / BigInt(index);
-  return result;
 }
 
 /** Computes the probability mass for a binomial distribution. */

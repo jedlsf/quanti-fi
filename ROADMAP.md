@@ -313,14 +313,23 @@ Domains: QuantitativeAnalysis, PortfolioManagement, and RiskManagement.
 
 ## Phase 10 — General mathematical formula catalogue expansion
 
-- [ ] Expand reusable arithmetic and number theory (divisibility, modular arithmetic, sequences, factorial/combinatorial families where bounded and useful).
-- [ ] Add general algebraic formula families (linear/quadratic/polynomial operations and equation-solving contracts).
-- [ ] Add geometry and measurement formula families (planar geometry, solids, coordinate geometry, dimensional constraints).
-- [ ] Add trigonometric and common transcendental formula families with explicit radians/degrees and numerical-domain behavior.
-- [ ] Evaluate discrete mathematics, combinatorics, graph/network and tensor/vector calculus requirements by cross-industry reuse.
-- [ ] Add authoritative formula references, stable IDs, boundary/reference tests and public exports for each selected family.
+- [x] Add shared real arithmetic: absolute value, real powers, square/nth roots, exponentials, natural/common/arbitrary-base logarithms and documented decimal rounding.
+- [x] Add algebra: degenerate-aware linear equations, real quadratic equations with stable root calculation, and polynomial evaluation/addition/subtraction/multiplication.
+- [x] Add exact combinatorics: factorial, nPr, nCr, ordered/unordered selection with repetition, bounded work and bigint results.
+- [x] Preserve the existing `Probability.combinations` export by delegating it to the canonical Combinatorics implementation.
+- [x] Add number theory: signed remainder, Euclidean modulo, bigint GCD/LCM, divisibility, modular exponentiation/congruence, arithmetic and geometric sequences.
+- [x] Add common planar/solid geometry and planar coordinate formulas with dimension/unit conventions and geometric-domain validation.
+- [x] Add trigonometric/inverse trigonometric functions, explicit radians/degrees, atan2, law of cosines and included-angle triangle area.
+- [x] Extend the existing `/rates` namespace with generic unit rate and average rate of change; preserve Phase 9 nominal/effective/periodic/continuous conversions and compounding without duplicating them.
+- [x] Evaluate graph/network and tensor/vector-calculus candidates; defer them because no bounded, cross-industry core contract was justified for this phase. Revisit with concrete consumer requirements.
+- [x] Add stable catalogue IDs, authoritative mathematical references, focused boundary/reference tests, root namespaces and six explicit package subpaths.
+- [ ] Execute focused Phase 10 tests and public API/package tests; resolve all failures.
+- [ ] Run `npm run typecheck`, `npm test`, `npm run build`, and `npm run verify:package`.
+- [ ] Verify runtime and declaration imports from the packed package and complete whole-branch review.
 
-**Exit criteria:** every selected general formula family has a documented mathematical definition, explicit variables/units, source references, robust contracts, independent tests and a justified shared-layer location.
+**Implementation status:** Six reusable mathematical families, tests, documentation, package exports and namespace references are authored on the feature branch. Validation and packed-package checks have not been executed in this implementation environment and remain merge gates.
+
+**Exit criteria:** each selected family has a documented definition, explicit input/output conventions, source references, typed domain validation, tests and a justified shared-layer location. Phase 10 is not a claim to provide complex arithmetic, symbolic computation, arbitrary graph algorithms, tensor calculus or a comprehensive mathematics system.
 
 ## Phase 11 — Professional and industry formula-domain completion
 

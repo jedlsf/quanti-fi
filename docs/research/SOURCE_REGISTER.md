@@ -1,4 +1,4 @@
-# QuantiFi Financial Formula Research — Source Register
+# QuantiFi Mathematical and Financial Formula Research — Source Register
 
 **Last reviewed:** 2026-12-28  
 **Purpose:** Primary and supporting references for FORMULA_RESEARCH.md.
@@ -407,3 +407,52 @@ Source tiers indicate authority for the stated subject, not blanket authority fo
 - **Use:** Golden-section minimization, interval reduction and convergence behavior.
 - **Limit:** A reference algorithm does not prove an arbitrary objective is unimodal. QuantiFi returns bounded-search diagnostics and leaves objective assumptions to the caller.
 
+
+
+### S46 — NIST Digital Library of Mathematical Functions, Chapter 4: Elementary Functions
+
+- **Tier:** 3 — national metrology/science reference.
+- **Links:** [Elementary functions](https://dlmf.nist.gov/4.2), [power series and logarithmic/exponential functions](https://dlmf.nist.gov/4.6), [trigonometric functions](https://dlmf.nist.gov/4.14).
+- **Domains:** Universal mathematics: arithmetic, elementary functions and trigonometry.
+- **Use:** Definitions, domains and identities for real exponential, logarithmic and trigonometric functions.
+- **Limit:** QuantiFi implements selected real-valued functions only; this reference includes broader complex and analytic-function topics.
+
+### S47 — NIST Digital Library of Mathematical Functions, Chapter 26: Combinatorial Analysis
+
+- **Tier:** 3 — national metrology/science reference.
+- **Links:** [Basic definitions](https://dlmf.nist.gov/26.2), [permutations and related counting](https://dlmf.nist.gov/26.13).
+- **Domains:** Universal mathematics: combinatorics and discrete mathematics.
+- **Use:** Counting definitions and permutation formula families.
+- **Limit:** The implemented API is a bounded elementary counting subset, not an exhaustive combinatorics library.
+
+### S48 — MIT OpenCourseWare, Mathematics for Computer Science, Lecture 09: Modular Arithmetic (Spring 2024)
+
+- **Tier:** 3 — university course material.
+- **Link:** [Lecture notes](https://ocw.mit.edu/courses/6-1200j-mathematics-for-computer-science-spring-2024/mit6_1200j_s24_lec09.pdf).
+- **Domains:** Universal mathematics: divisibility, modular arithmetic and discrete mathematics.
+- **Use:** Congruence, modular arithmetic and integer-remainder concepts.
+- **Limit:** Educational course notes; bigint implementation contracts and signed-remainder conventions are specified by QuantiFi.
+
+### S49 — OpenStax, Algebra and Trigonometry 2e
+
+- **Tier:** 3 — open educational mathematics reference.
+- **Links:** [Chapter 2 key equations](https://openstax.org/books/algebra-and-trigonometry-2e/pages/2-key-equations), [quadratic equations](https://openstax.org/books/algebra-and-trigonometry-2e/pages/2-5-quadratic-equations).
+- **Domains:** Universal mathematics: real algebra, equations, exponents and coordinate geometry.
+- **Use:** Algebraic identities, quadratic equations, distance/slope and exponent conventions.
+- **Limit:** Introductory reference; it does not define QuantiFi's Decimal precision, output shape or API constraints.
+
+### S50 — OpenStax, Precalculus 2e
+
+- **Tier:** 3 — open educational mathematics reference.
+- **Links:** [Chapter 8 key equations](https://openstax.org/books/precalculus-2e/pages/8-key-equations), [textbook preface and scope](https://openstax.org/books/precalculus-2e/pages/preface).
+- **Domains:** Universal mathematics: trigonometry, geometry, sequences and analytic geometry.
+- **Use:** Law of sines/cosines, triangle area, Heron's formula, geometric measurements and broader precalculus context.
+- **Limit:** Introductory reference; production APIs still require explicit unit/domain/error contracts and independent tests.
+
+### S51 — decimal.js 10.6.0 API and TypeScript declarations
+
+- **Tier:** Implementation dependency reference, not a mathematical authority.
+- **Links:** [10.6.0 TypeScript declarations](https://app.unpkg.com/decimal.js%4010.6.0/files/decimal.d.ts), [API documentation](https://mikemcl.github.io/decimal.js/).
+- **Domains:** QuantiFi scalar arithmetic implementation.
+- **Use:** Confirm availability and signatures for Decimal power, logarithm, roots, rounding, trigonometric and inverse-trigonometric operations, and atan2.
+- **Limit:** A library API reference does not establish mathematical correctness or substitute for independent reference and boundary tests.

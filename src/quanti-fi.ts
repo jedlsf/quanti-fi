@@ -32,6 +32,12 @@ import * as Dates from "./core/dates/index.js";
 import * as Rates from "./core/rates/index.js";
 import * as CashFlow from "./core/cash-flow/index.js";
 import * as Modeling from "./core/modeling/index.js";
+import * as Arithmetic from "./core/arithmetic/index.js";
+import * as Algebra from "./core/algebra/index.js";
+import * as Combinatorics from "./core/combinatorics/index.js";
+import * as NumberTheory from "./core/number-theory/index.js";
+import * as Geometry from "./core/geometry/index.js";
+import * as Trigonometry from "./core/trigonometry/index.js";
 export class QuantiFi {
   /** Read-only BasicFinance domain façade reference. */
   public static readonly BasicFinance = BasicFinance;
@@ -97,6 +103,18 @@ export class QuantiFi {
   public static readonly CashFlow = CashFlow;
   /** Readonly namespace of reusable assumptions, forecasts and scenarios. */
   public static readonly Modeling = Modeling;
+  /** Readonly namespace of real arithmetic and elementary functions. */
+  public static readonly Arithmetic = Arithmetic;
+  /** Readonly namespace of real algebra and polynomial operations. */
+  public static readonly Algebra = Algebra;
+  /** Readonly namespace of exact integer permutations and combinations. */
+  public static readonly Combinatorics = Combinatorics;
+  /** Readonly namespace of divisibility, modular arithmetic and sequences. */
+  public static readonly NumberTheory = NumberTheory;
+  /** Readonly namespace of planar and solid Euclidean geometry. */
+  public static readonly Geometry = Geometry;
+  /** Readonly namespace of trigonometric functions and triangle relations. */
+  public static readonly Trigonometry = Trigonometry;
   /** Read-only shared tax façade reference. */
   public static readonly Tax = Tax;
   /** Read-only immutable profile placeholder reference. */

@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0–8 foundations and all 18 current financial formula domains are implemented. Phase 9 universal mathematical-foundation expansion is being delivered on the current feature branch; focused tests, typecheck, build, and packed-package verification remain outstanding across the project.
+**Status:** Phase 0–9 foundations and all 18 current financial formula domains are merged. Phase 10 general mathematical formula families are implemented on the current feature branch; test execution, typecheck, build, and packed-package verification remain pending.
 
 ## Mission
 
@@ -27,7 +27,7 @@ The current 18 financial domains are the first professional formula collection b
 
 ### Package shape
 
-The package exposes root, 18 explicit financial-domain subpaths, explicit reusable foundation subpaths (numeric, statistics, probability, linear algebra, solvers, units, calculus, interpolation, optimization, curves, dates, rates, cash-flow and modeling), /tax, and /utils. Wildcard exports are not used. Package verification checks runtime JavaScript and declaration files. The QuantiFi static namespace exposes readonly references to foundation namespaces and all existing domain façades.
+The package exposes root, 18 explicit financial-domain subpaths, explicit reusable foundation subpaths (numeric, statistics, probability, linear algebra, solvers, units, calculus, interpolation, optimization, curves, dates, rates, cash-flow and modeling), general mathematics subpaths (arithmetic, algebra, combinatorics, number theory, geometry and trigonometry), /tax, and /utils. Wildcard exports are not used. Package verification checks runtime JavaScript and declaration files. The QuantiFi static namespace exposes readonly references to foundation namespaces and all existing domain façades.
 
 ### Money and precision
 
@@ -179,7 +179,23 @@ Phase 8 continues to use MajikMoney for all monetary inputs and outputs, the iso
 - Phase 9 does not implement every possible formula, physical unit, distribution, tensor, symbolic operation, differential equation, time series method, or domain-specific standard. Those remain governed by Phase 10/11 formula research and prioritization.
 - No separate math package, new runtime dependency, CI workflow, market-data source or industry workflow engine is added.
 
-Phase 9 source, public contracts, authored tests and architecture documentation are being delivered together. Test execution, full validation and packed-package verification remain merge gates.
+Phase 9 source, public contracts, authored tests and architecture documentation are merged. Test execution, full validation and packed-package verification remain merge gates.
+
+## Phase 10 general mathematical formula families
+
+Phase 10 adds reusable mathematics that belongs in the universal SDK rather than in an industry-specific formula domain.
+
+- `arithmetic` provides real absolute value, powers, roots, exponentials, natural/common/arbitrary-base logarithms and explicit rounding operations. Negative bases require integer exponents; logarithm arguments and bases follow real-domain constraints; (0^0) and zero to negative powers are rejected.
+- `algebra` provides degenerate-aware real linear equation solving, real quadratic roots, and descending-coefficient polynomial evaluation/addition/subtraction/multiplication. Complex roots are deliberately outside this phase.
+- `combinatorics` provides exact bigint factorials, permutations and combinations, with and without replacement. Work is bounded. The existing Probability `combinations` export remains a compatibility re-export of the same function.
+- `number-theory` distinguishes signed truncating remainder from non-negative Euclidean modulo; it also provides exact bigint GCD/LCM, divisibility, congruences, modular exponentiation, and Decimal arithmetic/geometric sequences.
+- `geometry` provides common circle, rectangle, triangle, cuboid, sphere and cylinder measurements plus planar distance, midpoint and slope. Length values must share a caller-selected unit; outputs inherit the corresponding area/volume unit.
+- `trigonometry` provides explicit radians/degrees conversion, real circular trigonometric/inverse functions, atan2 and selected law-of-cosines/triangle-area formulae. Complex trigonometry is excluded.
+- The existing `rates` subpath provides generic unit-rate and average-rate-of-change formulas alongside nominal/effective/periodic/continuous annual-rate conversions and compounding. Phase 10 extends the same namespace without duplicating its established financial conversion APIs.
+
+The implementation uses QuantiFi's isolated Decimal context for real scalar formulas and bigint for exact integer counting/number theory. No currency abstraction is introduced; MajikMoney remains the only money type. Graph algorithms, tensor/vector calculus, symbolic algebra, complex numbers, and differential equations are deferred pending demonstrated cross-industry requirements.
+
+The Phase 10 source and tests are authored on the feature branch. Test execution, typecheck, build and packed-package verification remain required before merge.
 
 ## Current financial formula domains
 
@@ -212,6 +228,12 @@ src/
   quanti-fi.ts
   core/
     numeric/        isolated Decimal context and MajikMoney adapters
+    arithmetic/     elementary real arithmetic, exponents and logarithms
+    algebra/        real equations and polynomial operations
+    combinatorics/  exact integer permutations, factorials and combinations
+    number-theory/  divisibility, modular arithmetic and sequences
+    geometry/       planar coordinates, planar shapes and solids
+    trigonometry/   trigonometric functions and triangle relations
     validation/     numeric, period, currency and invariant checks
     errors/         typed QuantiFi errors
     types/          shared numeric and financial contracts

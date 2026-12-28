@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { effectiveAnnualToPeriodic, effectiveAnnualToContinuous, nominalToEffectiveAnnual, periodicToEffectiveAnnual } from "../../src/index.js";
+import { averageRateOfChange, unitRate, effectiveAnnualToPeriodic, effectiveAnnualToContinuous, nominalToEffectiveAnnual, periodicToEffectiveAnnual } from "../../src/index.js";
+
+describe("general mathematical rates", () => {
+  it("calculates a positive-denominator unit rate and signed average rate of change", () => {
+    expect(unitRate(45, 9).toString()).toBe("5");
+    expect(averageRateOfChange(10, 25, 3).toString()).toBe("5");
+    expect(averageRateOfChange(25, 10, 3).toString()).toBe("-5");
+    expect(() => unitRate(1, 0)).toThrow();
+    expect(() => unitRate(1, -2)).toThrow();
+    expect(() => averageRateOfChange(1, 2, 0)).toThrow();
+  });
+});
 
 describe("rate conversion", () => {
   it("converts nominal annual rates to effective annual rates", () => {

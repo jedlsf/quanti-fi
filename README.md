@@ -213,6 +213,10 @@ All eighteen current financial formula domains expose formula methods through Ph
 - Explicit formulas, units, assumptions, conventions, and rounding behavior.
 - Immutable caller-defined tax profiles and calculation contexts; no global tax configuration or implicit statutory defaults.
 
+## General mathematical formula families
+
+The universal API includes explicit `/arithmetic`, `/algebra`, `/combinatorics`, `/number-theory`, `/geometry`, and `/trigonometry` subpaths for real scalar functions, polynomial operations, exact counting, modular arithmetic, sequences, Euclidean measurements, and trigonometric calculations. The established `/rates` subpath includes generic unit rate and average rate of change as well as nominal/effective/periodic/continuous rate conversion and compounding. See the formula catalogue for conventions and limits.
+
 ## Formula domains
 
 The package currently exposes 18 implemented financial formula domains covering basic finance, time value of money, credit, accounting, business finance, pricing, startup/SaaS finance, corporate finance, valuation, investments, equity markets, fixed income, derivatives, portfolio management, quantitative analysis, and risk management. These are one industry-oriented formula collection, not the limit of QuantiFi. General mathematical formula families and future industry-neutral domains are tracked by the [roadmap](ROADMAP.md) and [professional coverage matrix](docs/architecture/PROFESSIONAL_COVERAGE_MATRIX.md).

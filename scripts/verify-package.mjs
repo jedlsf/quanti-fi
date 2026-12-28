@@ -8,7 +8,7 @@ const root = resolve(import.meta.dirname, "..");
 const manifest = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));
 const expected = {
   ".": [
-    "QuantiFi", "BasicFinance", "TimeValueOfMoney", "LoansAndCredit", "Accounting",
+    "QuantiFi", "combinations", "unitRate", "averageRateOfChange", "BasicFinance", "TimeValueOfMoney", "LoansAndCredit", "Accounting",
     "BusinessFinance", "Pricing", "CostAccounting", "StartupFinance", "SaaSEconomics",
     "CorporateFinance", "Valuation", "Investment", "EquityMarkets", "FixedIncome",
     "Derivatives", "PortfolioManagement", "QuantitativeAnalysis", "RiskManagement",
@@ -18,6 +18,22 @@ const expected = {
     "linearInterpolate", "logLinearInterpolate", "minimizeBounded", "maximizeBounded",
     "Curve", "geometricMean", "sampleExcessKurtosis", "normalQuantile", "matrixRank",
     "choleskyDecomposition",
+    "absoluteValue", "power", "squareRoot", "nthRoot", "exponential",
+    "naturalLogarithm", "commonLogarithm", "logarithm", "floorValue",
+    "ceilingValue", "truncateValue", "roundToDecimalPlaces",
+    "solveLinearEquation", "solveQuadraticEquation", "evaluatePolynomial",
+    "addPolynomials", "subtractPolynomials", "multiplyPolynomials",
+    "factorial", "permutations", "permutationsWithRepetition",
+    "combinationsWithRepetition", "remainder", "euclideanModulo",
+    "greatestCommonDivisor", "leastCommonMultiple", "isDivisibleBy",
+    "modularExponentiation", "isCongruent", "arithmeticSequence", "geometricSequence",
+    "circleArea", "circleCircumference", "rectangleArea", "rectanglePerimeter",
+    "triangleArea", "trianglePerimeter", "triangleAreaFromSides", "cuboidVolume",
+    "cuboidSurfaceArea", "sphereVolume", "sphereSurfaceArea", "cylinderVolume",
+    "cylinderSurfaceArea", "distance2D", "midpoint2D", "slope2D",
+    "degreesToRadians", "radiansToDegrees", "sine", "cosine", "tangent",
+    "arcsine", "arccosine", "arctangent", "arctangent2",
+    "lawOfCosinesSide", "lawOfCosinesAngle", "triangleAreaFromIncludedAngle",
   ],
   "./basic-finance": ["BasicFinance"],
   "./time-value": ["TimeValueOfMoney"],
@@ -75,10 +91,16 @@ const expected = {
   "./rates": [
     "nominalToEffectiveAnnual", "effectiveToNominalAnnual", "effectiveAnnualToPeriodic",
     "periodicToEffectiveAnnual", "continuousToEffectiveAnnual", "effectiveAnnualToContinuous",
-    "periodicToNominalAnnual",
+    "periodicToNominalAnnual", "unitRate", "averageRateOfChange",
   ],
   "./cash-flow": ["createCashFlow", "CashFlowSeries"],
   "./modeling": ["createFinancialPeriod", "createAssumption", "createForecast", "createScenario", "applyScenario"],
+  "./arithmetic": ["absoluteValue", "power", "squareRoot", "nthRoot", "exponential", "naturalLogarithm", "commonLogarithm", "logarithm", "floorValue", "ceilingValue", "truncateValue", "roundToDecimalPlaces"],
+  "./algebra": ["solveLinearEquation", "solveQuadraticEquation", "evaluatePolynomial", "addPolynomials", "subtractPolynomials", "multiplyPolynomials"],
+  "./combinatorics": ["factorial", "permutations", "permutationsWithRepetition", "combinations", "combinationsWithRepetition"],
+  "./number-theory": ["remainder", "euclideanModulo", "greatestCommonDivisor", "leastCommonMultiple", "isDivisibleBy", "modularExponentiation", "isCongruent", "arithmeticSequence", "geometricSequence"],
+  "./geometry": ["circleArea", "circleCircumference", "rectangleArea", "rectanglePerimeter", "triangleArea", "trianglePerimeter", "triangleAreaFromSides", "cuboidVolume", "cuboidSurfaceArea", "sphereVolume", "sphereSurfaceArea", "cylinderVolume", "cylinderSurfaceArea", "distance2D", "midpoint2D", "slope2D"],
+  "./trigonometry": ["degreesToRadians", "radiansToDegrees", "sine", "cosine", "tangent", "arcsine", "arccosine", "arctangent", "arctangent2", "lawOfCosinesSide", "lawOfCosinesAngle", "triangleAreaFromIncludedAngle"],
 };
 
 assert.equal(manifest.type, "module");
@@ -106,6 +128,7 @@ const packageRoot = await import(pathToFileURL(resolve(root, manifest.exports[".
 for (const namespace of [
   "Numeric", "Statistics", "Probability", "LinearAlgebra", "Solvers", "Units",
   "Calculus", "Interpolation", "Optimization", "Curves", "Dates", "Rates", "CashFlow", "Modeling",
+  "Arithmetic", "Algebra", "Combinatorics", "NumberTheory", "Geometry", "Trigonometry",
 ]) {
   assert.equal(typeof packageRoot.QuantiFi[namespace], "object", "Missing QuantiFi." + namespace);
 }
