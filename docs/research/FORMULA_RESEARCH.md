@@ -662,7 +662,7 @@ HPR=\frac{EndingValue-BeginningValue+Distributions}{BeginningValue}
 ### ROI, ROIC, ROE, and ROA
 
 \[
-ROI=\frac{InvestmentGain-InvestmentCost}{InvestmentCost}
+ROI=\frac{NetInvestmentGain}{InvestmentCost}
 \]
 
 \[
@@ -675,7 +675,7 @@ ROE=\frac{NetIncome}{AverageEquity}
 ROA=\frac{NetIncome}{AverageAssets}
 \]
 
-Each ratio needs a defined period, numerator, denominator, and capital averaging policy.
+For ROI, NetInvestmentGain means total value received plus distributions less initial capital cost; avoid subtracting InvestmentCost again if the supplied gain is already net profit. Each ratio needs a defined period, numerator, denominator, and capital averaging policy.
 
 ### Time-weighted return
 
@@ -754,7 +754,7 @@ Name trailing/forward, basic/diluted, adjusted/unadjusted earnings. Dividend yie
 
 ### Beta and historical volatility
 
-Beta uses covariance/variance as above. Historical volatility is standard deviation of a defined return series; annualization factor is selected from return frequency and explicitly stated.
+Beta uses covariance/variance as above. Historical volatility is the standard deviation of a defined return series. A common annualization is \(\sigma_{annual}=\sigma_{period}\sqrt{m}\), where \(m\) is periods per year; square-root-of-time scaling assumes a suitable uncorrelated/stationary return process. Serial correlation and volatility clustering can make the simple scaling inaccurate [S39].
 
 **QuantiFi requirements:** basic and diluted shares differ; price and share class are explicit; adjusted vs unadjusted inputs are not mixed silently; corporate actions belong to a clear adjustment layer.
 
@@ -857,7 +857,7 @@ d_2=d_1-\sigma\sqrt T
 P=Ke^{-rT}N(-d_2)-S_0e^{-qT}N(-d_1)
 \]
 
-This is a European exercise model under its assumptions, not an exact American-option pricing model. The original Black–Scholes paper is a foundational source [S19].
+This is a European exercise model under its assumptions, not an exact American-option pricing model. The original Black–Scholes paper is foundational [S19]; Merton's original 1973 work extends the framework and addresses dividend-paying assets [S37].
 
 ### Greeks
 
@@ -990,7 +990,7 @@ ES_\alpha(L)=\frac{1}{1-\alpha}\int_\alpha^1 VaR_u(L)\,du
 
 For a continuous loss distribution this corresponds to the average loss conditional on exceeding VaR. For discrete distributions with probability mass at the quantile, the quantile-integral definition avoids applying a naive conditional-tail average that mishandles atoms.
 
-Basel MAR33.3 prescribes a 97.5th percentile, one-tailed confidence level for its bank internal-model market-risk capital methodology [S26]. This is not a universal default for all risk analytics.
+The quantile-integral definition is appropriate for discrete probability mass at the VaR threshold; expected-shortfall estimators and alternative definitions are discussed by Acerbi and Tasche [S38]. Basel MAR33.3 prescribes a 97.5th percentile, one-tailed confidence level for its bank internal-model market-risk capital methodology [S26]. This is not a universal default for all risk analytics.
 
 ### Sensitivity and stress
 
