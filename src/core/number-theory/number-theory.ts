@@ -16,7 +16,7 @@ export function remainder(dividend: DecimalInput, divisor: DecimalInput): Quanti
 export function euclideanModulo(value: DecimalInput, modulus: DecimalInput): QuantiFiDecimalInstance {
   const x = toDecimal(value);
   const m = toDecimal(modulus);
-  if (!m.isPositive()) {
+  if (!m.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "Euclidean modulus must be strictly positive.");
   }
   const result = remainder(x, m);

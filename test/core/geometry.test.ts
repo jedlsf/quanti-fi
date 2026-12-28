@@ -20,6 +20,7 @@ describe("Euclidean geometry formulas", () => {
     expect(triangleAreaFromSides(3, 4, 5).toString()).toBe("6");
     expect(trianglePerimeter(3, 4, 5).toString()).toBe("12");
     expect(() => triangleAreaFromSides(1, 2, 3)).toThrow();
+    expect(() => triangleAreaFromSides(0, 1, 1)).toThrow();
   });
 
   it("computes selected solid measurements", () => {

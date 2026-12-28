@@ -30,5 +30,6 @@ describe("real trigonometry and triangle relations", () => {
     expect(lawOfCosinesAngle(5, 3, 4).toNumber()).toBeCloseTo(Math.PI / 2, 12);
     expect(triangleAreaFromIncludedAngle(3, 4, halfPi).toFixed(8)).toBe("6.00000000");
     expect(() => lawOfCosinesAngle(10, 3, 4)).toThrow();
+    expect(() => lawOfCosinesSide(0, 4, 1)).toThrow();
   });
 });

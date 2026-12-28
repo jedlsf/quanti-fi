@@ -11,7 +11,7 @@ function finiteResult(value: QuantiFiDecimalInstance, operation: string): Quanti
 
 function positiveSide(value: DecimalInput, field: string): QuantiFiDecimalInstance {
   const result = toDecimal(value);
-  if (!result.isPositive()) throw new QuantiFiError("INVALID_ARGUMENT", field + " must be positive.");
+  if (!result.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", field + " must be positive.");
   return result;
 }
 

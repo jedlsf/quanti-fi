@@ -17,7 +17,7 @@ function nonNegative(value: DecimalInput, field: string): QuantiFiDecimalInstanc
 
 function positive(value: DecimalInput, field: string): QuantiFiDecimalInstance {
   const result = toDecimal(value);
-  if (!result.isPositive()) throw new QuantiFiError("INVALID_ARGUMENT", field + " must be positive.", { field });
+  if (!result.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", field + " must be positive.", { field });
   return result;
 }
 

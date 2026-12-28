@@ -27,6 +27,8 @@ describe("general arithmetic and elementary functions", () => {
     expect(logarithm(81, 3).toString()).toBe("4");
     expect(naturalLogarithm(2).toNumber()).toBeCloseTo(Math.log(2), 12);
     expect(() => naturalLogarithm(0)).toThrow();
+    expect(() => commonLogarithm(0)).toThrow();
+    expect(() => logarithm(10, 0)).toThrow();
     expect(() => commonLogarithm(-1)).toThrow();
     expect(() => logarithm(10, 1)).toThrow();
     expect(() => logarithm(10, -2)).toThrow();

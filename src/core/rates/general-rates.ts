@@ -26,7 +26,7 @@ export function averageRateOfChange(
   elapsed: DecimalInput,
 ): QuantiFiDecimalInstance {
   const interval = toDecimal(elapsed);
-  if (!interval.isPositive()) {
+  if (!interval.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "elapsed must be strictly positive.");
   }
   return toDecimal(finalValue).minus(toDecimal(initialValue)).div(interval);

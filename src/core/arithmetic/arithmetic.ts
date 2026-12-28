@@ -64,7 +64,7 @@ export function exponential(value: DecimalInput): QuantiFiDecimalInstance {
 /** Calculates the natural logarithm; the input must be strictly positive. */
 export function naturalLogarithm(value: DecimalInput): QuantiFiDecimalInstance {
   const x = toDecimal(value);
-  if (!x.isPositive()) {
+  if (!x.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "Natural logarithm requires a positive value.");
   }
   return finiteResult(x.ln(), "naturalLogarithm");
@@ -86,7 +86,7 @@ export function logarithm(value: DecimalInput, base: DecimalInput): QuantiFiDeci
   if (!x.isPositive()) {
     throw new QuantiFiError("INVALID_ARGUMENT", "Logarithm value must be positive.");
   }
-  if (!b.isPositive() || b.eq(1)) {
+  if (!b.gt(0) || b.eq(1)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "Logarithm base must be positive and different from one.");
   }
   return finiteResult(x.log(b), "logarithm");
