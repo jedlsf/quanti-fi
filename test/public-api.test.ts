@@ -3,29 +3,15 @@ import { BasicFinance as BasicFinanceDomain } from "../src/core/basic-finance/in
 import { TimeValueOfMoney as TimeValueOfMoneyDomain } from "../src/core/time-value/index.js";
 import { LoansAndCredit as LoansAndCreditDomain } from "../src/core/loans-credit/index.js";
 import { Accounting as AccountingDomain } from "../src/core/accounting/index.js";
+import { BusinessFinance as BusinessFinanceDomain } from "../src/core/business-finance/index.js";
+import { Pricing as PricingDomain } from "../src/core/pricing/index.js";
+import { CostAccounting as CostAccountingDomain } from "../src/core/cost-accounting/index.js";
 import {
-  QuantiFi,
-  BasicFinance,
-  TimeValueOfMoney,
-  LoansAndCredit,
-  Accounting,
-  BusinessFinance,
-  Pricing,
-  CostAccounting,
-  StartupFinance,
-  SaaSEconomics,
-  CorporateFinance,
-  Valuation,
-  Investment,
-  EquityMarkets,
-  FixedIncome,
-  Derivatives,
-  PortfolioManagement,
-  QuantitativeAnalysis,
-  RiskManagement,
-  Tax,
-  TaxProfile,
-  TaxContext,
+  QuantiFi, BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting,
+  BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics,
+  CorporateFinance, Valuation, Investment, EquityMarkets, FixedIncome,
+  Derivatives, PortfolioManagement, QuantitativeAnalysis, RiskManagement,
+  Tax, TaxProfile, TaxContext,
 } from "../src/index.js";
 
 describe("QuantiFi package public API", () => {
@@ -63,22 +49,22 @@ describe("QuantiFi package public API", () => {
     expect(QuantiFi.TaxContext).toBe(TaxContext);
   });
 
-  it("exposes the matching BasicFinance and TimeValueOfMoney domain barrels", () => {
+  it("exposes the matching domain barrel class references", () => {
     expect(BasicFinanceDomain).toBe(BasicFinance);
     expect(TimeValueOfMoneyDomain).toBe(TimeValueOfMoney);
     expect(LoansAndCreditDomain).toBe(LoansAndCredit);
     expect(AccountingDomain).toBe(Accounting);
+    expect(BusinessFinanceDomain).toBe(BusinessFinance);
+    expect(PricingDomain).toBe(Pricing);
+    expect(CostAccountingDomain).toBe(CostAccounting);
   });
 
-  it("exposes the implemented BasicFinance formula methods", () => {
+  it("exposes the implemented BasicFinance and TimeValueOfMoney formula methods", () => {
     expect(BasicFinance.percentageOf).toBeTypeOf("function");
     expect(BasicFinance.percentageChange).toBeTypeOf("function");
     expect(BasicFinance.compoundGrowth).toBeTypeOf("function");
     expect(BasicFinance.cagr).toBeTypeOf("function");
     expect(BasicFinance.nominalToEffectiveAnnual).toBeTypeOf("function");
-  });
-
-  it("exposes the implemented TimeValueOfMoney formula methods and root diagnostics", () => {
     expect(TimeValueOfMoney.presentValue).toBeTypeOf("function");
     expect(TimeValueOfMoney.netPresentValue).toBeTypeOf("function");
     expect(TimeValueOfMoney.xnpv).toBeTypeOf("function");
@@ -87,16 +73,24 @@ describe("QuantiFi package public API", () => {
     expect(TimeValueOfMoney.mirr).toBeTypeOf("function");
   });
 
-  it("exposes implemented Phase 3 APIs while leaving later formula domains as placeholders", () => {
-    expect(Tax.calculate).toBeTypeOf("function");
-    expect(TaxProfile.create).toBeTypeOf("function");
-    expect(TaxContext.create).toBeTypeOf("function");
+  it("exposes implemented Phase 3 and Phase 4 formulas from the root façade", () => {
     expect(LoansAndCredit.payment).toBeTypeOf("function");
     expect(LoansAndCredit.amortizationSchedule).toBeTypeOf("function");
     expect(LoansAndCredit.usRegZClosedEndApr).toBeTypeOf("function");
     expect(Accounting.straightLineDepreciation).toBeTypeOf("function");
     expect(Accounting.incomeStatement).toBeTypeOf("function");
     expect(Accounting.balanceSheet).toBeTypeOf("function");
-    expect(Object.getOwnPropertyNames(BusinessFinance)).toEqual(["length", "name", "prototype"]);
+    expect(BusinessFinance.grossProfit).toBeTypeOf("function");
+    expect(BusinessFinance.breakEvenUnits).toBeTypeOf("function");
+    expect(BusinessFinance.afterTaxProfit).toBeTypeOf("function");
+    expect(Pricing.costPlusPrice).toBeTypeOf("function");
+    expect(Pricing.taxInclusiveComponents).toBeTypeOf("function");
+    expect(Pricing.volumePrice).toBeTypeOf("function");
+    expect(CostAccounting.costOfGoodsSold).toBeTypeOf("function");
+    expect(CostAccounting.activityBasedCosting).toBeTypeOf("function");
+    expect(CostAccounting.absorptionCosting).toBeTypeOf("function");
+    expect(Object.getOwnPropertyNames(StartupFinance)).toEqual(["length", "name", "prototype"]);
+    expect(Object.getOwnPropertyNames(SaaSEconomics)).toEqual(["length", "name", "prototype"]);
+    expect(Object.getOwnPropertyNames(CorporateFinance)).toEqual(["length", "name", "prototype"]);
   });
 });

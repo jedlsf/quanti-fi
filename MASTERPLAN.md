@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney implementations, and Phase 3 LoansAndCredit/Accounting implementations are present. Phase 3 test execution, full validation, and packed-package verification remain pending.
+**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney, Phase 3 LoansAndCredit/Accounting, and Phase 4 BusinessFinance/Pricing/CostAccounting implementations are present. Phase 4 test execution, full validation, and packed-package verification remain pending.
 
 ## Mission
 
@@ -100,10 +100,11 @@ src/
     modeling/       periods, assumptions, forecasts and scenarios
     utils/          typed payloads, factories, inspection and migrations
     tax/            immutable tax profiles/contexts, versioned rules, resolver, and calculation engine
+    financial/      internal shared MajikMoney aggregation and calculation helpers
     <18 formula domains>/
 ~~~
 
-The shared mathematical kernel is implemented as pure primitives. BasicFinance and TimeValueOfMoney contain their Phase 2 formula methods; LoansAndCredit and Accounting contain their Phase 3 implementations. The other 14 formula-domain directories remain static façade scaffolds until their assigned domain phases. Shared and utility folders expose public barrels.
+The shared mathematical kernel is implemented as pure primitives. BasicFinance and TimeValueOfMoney contain their Phase 2 formula methods; LoansAndCredit and Accounting contain their Phase 3 implementations; BusinessFinance, Pricing, and CostAccounting contain their Phase 4 implementations. The other 11 formula-domain directories remain static façade scaffolds until their assigned domain phases. Shared and utility folders expose public barrels.
 
 ## Phase 1 implementation boundaries
 
@@ -139,6 +140,16 @@ LoansAndCredit uses effective periodic rates for period-based loan schedules, ro
 Nominal annual rate and effective annual rate are separate formulas. The US closed-end Regulation Z method is limited to consecutive equal-period payments and retains an explicit actuarial/US Rule method label; it does not infer amount financed or finance-charge treatment. Philippine BSP bank EIR solves dated borrower cash flows against caller-supplied net proceeds with an explicit day-count. Neither method is a universal APR calculation or a regulatory-compliance determination. The simplified PD × LGD × EAD method is an expected-loss approximation only, not a complete IFRS 9 ECL engine.
 
 Accounting methods calculate from caller-classified monetary inputs. Depreciation/amortization methods apply explicit useful-life, residual-value, and production assumptions; accrual and recognition helpers perform arithmetic only. Financial statements calculate totals and reconciliation identities rather than deciding recognition, presentation, or standards compliance. QuantiFi does not claim IFRS, PFRS, or US GAAP compliance from these computations.
+
+## Phase 4 implementation boundaries
+
+BusinessFinance reports revenue/expense totals, profit and margin layers, contribution economics, break-even/target-profit quantities, operating leverage, and revenue/expense ratios. Tax-aware after-tax profit requires a caller-supplied taxable base and exactly one explicit TaxApplication.
+
+Pricing keeps markup-on-cost distinct from margin-on-selling-price, compounds stacked discounts sequentially, and offers all-units and graduated volume tiers. Elasticity results preserve sign and use named point or midpoint/arc methods. Linear-demand revenue maximization is limited to Q = a − bP; value-based pricing requires explicit reference value and value-capture assumptions. Tax-added price composition requires a caller-selected rule explicitly marked additive; inclusive decomposition also requires a caller-supplied taxable base and an inclusive total that reconciles against the selected rule.
+
+CostAccounting implements periodic COGS, explicit cost classification and behavior, single-product CVP, proportional overhead allocation, absorption costing, activity-based costing, standard-cost variance, and batch/unit/allocated unit cost. Allocation bases, activity drivers, relevant ranges, and standards are caller-owned assumptions. Currency rounding is reconciled at allocation boundaries.
+
+All three domains use MajikMoney for currency values and QuantiFi Decimal intermediates. Tax calculations use the existing Tax engine; no statutory rate lookup or treatment is inferred. These methods are calculation utilities, not an inventory ledger or accounting compliance engine.
 
 ## Quality gates
 
