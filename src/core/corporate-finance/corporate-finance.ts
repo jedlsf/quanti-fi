@@ -31,7 +31,7 @@ function nonNegativeRate(value: DecimalInput, field: string): QuantiFiDecimalIns
   return rate;
 }
 
-/** Resolves an explicit tax adjustment to an marginal tax fraction. */
+/** Resolves an explicit tax adjustment to a marginal tax fraction. */
 function resolveMarginalTaxRate(adjustment: CorporateTaxAdjustment): { readonly rate: QuantiFiDecimalInstance; readonly calculation?: TaxCalculationResult } {
   if (adjustment.kind === "none") return Object.freeze({ rate: new QuantiFiDecimal(0) });
   if (adjustment.kind === "rate") return Object.freeze({ rate: taxFraction(adjustment.rate, "taxAdjustment.rate") });
@@ -84,6 +84,7 @@ export class CorporateFinance {
    * Formula ID: CORP.COST_OF_DEBT.AFTER_TAX. Source: S15.
    * @param input Pre-tax market borrowing cost and explicit no-tax, scalar-rate, or TaxApplication adjustment.
    * @returns Pre-tax cost, marginal tax fraction, after-tax cost, and optional tax calculation metadata.
+   * @remarks A TaxApplication uses the selected rule's marginal rate at caller-supplied taxable income before the interest deduction. It does not determine whether interest is legally deductible.
    */
   public static afterTaxCostOfDebt(input: AfterTaxCostOfDebtInput): AfterTaxCostOfDebtResult {
     const before = nonNegativeRate(input.costOfDebt, "costOfDebt");

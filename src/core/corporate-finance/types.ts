@@ -7,7 +7,12 @@ import type { TaxApplication, TaxCalculationResult } from "../tax/tax-types.js";
 export type CorporateTaxAdjustment =
   | { readonly kind: "none" }
   | { readonly kind: "rate"; readonly rate: DecimalInput }
-  | { readonly kind: "application"; readonly taxableIncomeBeforeInterestDeduction: MajikMoney; readonly application: TaxApplication };
+  | {
+      readonly kind: "application";
+      /** Caller-supplied taxable income before the interest deduction; its marginal bracket supplies the tax-shield rate. */
+      readonly taxableIncomeBeforeInterestDeduction: MajikMoney;
+      readonly application: TaxApplication;
+    };
 
 /** Inputs for the CAPM cost-of-equity calculation. */
 export interface CapmCostOfEquityInput {
