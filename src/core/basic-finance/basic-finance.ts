@@ -16,7 +16,7 @@ import {
 
 function positiveAccumulationBase(rate: DecimalInput, field: string): QuantiFiDecimalInstance {
   const base = new QuantiFiDecimal(1).add(toDecimal(rate));
-  if (!base.isPositive()) {
+  if (!base.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", field + " must be greater than -1.", { field });
   }
   return base;

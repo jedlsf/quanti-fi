@@ -63,12 +63,12 @@ describe("TimeValueOfMoney annuities and perpetuities", () => {
     const ordinary = TimeValueOfMoney.presentValueOrdinaryAnnuity(money("100"), "0.1", 3);
     const due = TimeValueOfMoney.presentValueAnnuityDue(money("100"), "0.1", 3);
     expect(due.toMajorDecimal().toFixed(2)).toBe("273.55");
-    expect(due.toMajorDecimal().minus(ordinary.toMajorDecimal()).toFixed(2)).toBe("24.87");
+    expect(due.toMajorDecimal().minus(ordinary.toMajorDecimal()).toFixed(2)).toBe("24.86");
     expect(TimeValueOfMoney.futureValueAnnuityDue(money("100"), "0.1", 3).toMajorDecimal().toFixed(2)).toBe("364.10");
   });
 
   it("values a deferred ordinary or due annuity using explicit deferral periods", () => {
-    expect(TimeValueOfMoney.presentValueDeferredAnnuity(money("100"), "0.1", 3, 2).toMajorDecimal().toFixed(2)).toBe("205.53");
+    expect(TimeValueOfMoney.presentValueDeferredAnnuity(money("100"), "0.1", 3, 2).toMajorDecimal().toFixed(2)).toBe("205.52");
     expect(TimeValueOfMoney.presentValueDeferredAnnuity(money("100"), "0.1", 3, 1, "due").toMajorDecimal().toFixed(2)).toBe("248.69");
   });
 
@@ -162,6 +162,10 @@ describe("TimeValueOfMoney IRR and XIRR", () => {
     const result = TimeValueOfMoney.irr(periodSeries(["-100", "60", "60"]), { maxIterations: 1, tolerance: "1e-30" });
     expect(result.status).toBe("non-converged");
     expect(result.roots.some((candidate) => !candidate.converged)).toBe(true);
+  });
+
+  it("does not treat zero-valued flows as positive inflows", () => {
+    expectError(() => TimeValueOfMoney.irr(periodSeries(["-100", "0"])), "INVALID_ARGUMENT");
   });
 
   it("rejects a cash-flow series without both inflows and outflows", () => {

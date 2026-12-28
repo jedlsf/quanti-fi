@@ -97,7 +97,7 @@ function normalizeIrrOptions(options: IrrOptions = {}): NormalizedIrrOptions {
   if (!maxRate.gt(minRate)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "IRR maximum rate must exceed its minimum rate.");
   }
-  if (!tolerance.isPositive()) {
+  if (!tolerance.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "IRR tolerance must be positive.");
   }
   if (!Number.isSafeInteger(scanIntervals) || scanIntervals < 2) {
@@ -154,7 +154,7 @@ function findRateRoots(
         lowerBound: currentRate,
         upperBound: currentRate,
       }, normalized.tolerance);
-    } else if (!previousValue.isZero() && previousValue.isPositive() !== currentValue.isPositive()) {
+    } else if (!previousValue.isZero() && previousValue.gt(0) !== currentValue.gt(0)) {
       const solved = solveBisection(fn, previousRate, currentRate, {
         tolerance: normalized.tolerance,
         maxIterations: normalized.maxIterations,
@@ -207,8 +207,8 @@ function assertBothFlowSigns(series: CashFlowSeries, timeline: "period" | "date"
   let hasInflow = false;
   let hasOutflow = false;
   for (const amount of netByPosition.values()) {
-    hasInflow ||= amount.isPositive();
-    hasOutflow ||= amount.isNegative();
+    hasInflow ||= amount.gt(0);
+    hasOutflow ||= amount.lt(0);
   }
   if (!hasInflow || !hasOutflow) {
     throw new QuantiFiError("INVALID_ARGUMENT", "IRR and MIRR require positive net inflows and negative net outflows at distinct timeline positions.");
@@ -267,11 +267,11 @@ export function calculateMirr(
   for (const [period, amount] of byPeriod) {
     if (amount.isNegative()) {
       presentValueOfOutflows = presentValueOfOutflows.add(amount.neg().div(financeBase.pow(period)));
-    } else if (amount.isPositive()) {
+    } else if (amount.gt(0)) {
       futureValueOfInflows = futureValueOfInflows.add(amount.mul(reinvestmentBase.pow(terminalPeriod - period)));
     }
   }
-  if (!presentValueOfOutflows.isPositive() || !futureValueOfInflows.isPositive()) {
+  if (!presentValueOfOutflows.gt(0) || !futureValueOfInflows.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "MIRR requires positive net inflows and negative net outflows across the timeline.");
   }
   return futureValueOfInflows.div(presentValueOfOutflows)

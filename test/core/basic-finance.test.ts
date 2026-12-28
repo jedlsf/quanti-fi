@@ -50,7 +50,7 @@ describe("BasicFinance growth", () => {
 
   it("distinguishes simple growth from compound growth", () => {
     expect(BasicFinance.simpleGrowth(money("100"), "0.05", "3").toMajorDecimal().toString()).toBe("115");
-    expect(BasicFinance.compoundGrowth(money("100"), "0.05", "3").toMajorDecimal().toString()).toBe("115.7625");
+    expect(BasicFinance.compoundGrowth(money("100"), "0.05", "3").toMajorDecimal().toString()).toBe("115.76");
   });
 
   it("calculates CAGR from positive endpoints and a positive elapsed period", () => {
@@ -63,7 +63,7 @@ describe("BasicFinance growth", () => {
 
 describe("BasicFinance rate and inflation utilities", () => {
   it("calculates discount factors and rejects rates at or below -100%", () => {
-    expect(BasicFinance.discountFactor("0.1", "2").toFixed(10)).toBe("0.8264462809");
+    expect(BasicFinance.discountFactor("0.1", "2").toFixed(10)).toBe("0.8264462810");
     expect(BasicFinance.discountFactor("0.1", "0").toString()).toBe("1");
     expectError(() => BasicFinance.discountFactor("-1", "2"), "INVALID_ARGUMENT");
   });

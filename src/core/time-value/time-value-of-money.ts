@@ -188,7 +188,7 @@ export class TimeValueOfMoney {
   public static presentValuePerpetuity(payment: MajikMoney, discountRatePerPeriod: DecimalInput): MajikMoney {
     assertMoney(payment);
     const rate = toDecimal(discountRatePerPeriod);
-    if (!rate.isPositive()) {
+    if (!rate.gt(0)) {
       throw new QuantiFiError("INVALID_ARGUMENT", "Perpetuity discount rate must be positive.");
     }
     return monetaryResult(moneyToDecimal(payment).div(rate), payment.currency.code);
@@ -211,7 +211,7 @@ export class TimeValueOfMoney {
     const growth = assertRate(growthRate, "growthRate");
     const discount = assertRate(discountRatePerPeriod, "discountRatePerPeriod");
     const spread = discount.minus(growth);
-    if (!spread.isPositive()) {
+    if (!spread.gt(0)) {
       throw new QuantiFiError("INVALID_ARGUMENT", "Growing perpetuity requires discountRatePerPeriod to exceed growthRate.");
     }
     return monetaryResult(moneyToDecimal(firstPayment).div(spread), firstPayment.currency.code);
