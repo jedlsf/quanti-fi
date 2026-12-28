@@ -14,6 +14,10 @@ import {
   calculateBasicEarningsPerShare,
   calculateCashFlowStatement,
   calculateCurrentRatio,
+  calculateDeferredTaxBalances,
+  calculateImpairmentAssessment,
+  calculateImpairmentReversal,
+  calculateLowerOfCostAndNetRealizableValue,
   calculateExpenseAccrual,
   calculateIncomeStatement,
   calculateIndirectOperatingCashFlow,
@@ -292,6 +296,16 @@ export class Accounting {
   ): AmortizedCostRollForwardResult {
     return calculateAmortizedCostRollForward(input);
   }
+
+
+  /** IAS 2 lower-of-cost-and-net-realisable-value measurement. Formula ID: ACC.INVENTORY.LOWER_OF_COST_AND_NRV. Source: S52. */
+  public static lowerOfCostAndNetRealizableValue(input: import("./types.js").LowerOfCostAndNetRealizableValueInput): import("./types.js").LowerOfCostAndNetRealizableValueResult { return calculateLowerOfCostAndNetRealizableValue(input); }
+  /** IAS 36 recoverable amount: higher of value in use and fair value less costs of disposal. Formula ID: ACC.IMPAIRMENT.IAS36.RECOVERABLE_AMOUNT. Source: S53. */
+  public static impairmentAssessment(input: import("./types.js").ImpairmentAssessmentInput): import("./types.js").ImpairmentAssessmentResult { return calculateImpairmentAssessment(input); }
+  /** IAS 36 reversal with no-impairment carrying-value cap and goodwill exclusion. Formula ID: ACC.IMPAIRMENT.IAS36.REVERSAL_CAP. Source: S53. */
+  public static impairmentReversal(input: import("./types.js").ImpairmentReversalInput): import("./types.js").ImpairmentReversalResult { return calculateImpairmentReversal(input); }
+  /** Separate IAS 12 temporary-difference deferred tax balances; no recognition or offsetting policy is inferred. Formula ID: ACC.DEFERRED_TAX.IAS12.TEMPORARY_DIFFERENCE. Source: S54. */
+  public static deferredTaxBalances(input: import("./types.js").DeferredTaxBalancesInput): import("./types.js").DeferredTaxBalancesResult { return calculateDeferredTaxBalances(input); }
 
   private constructor() {}
 }

@@ -202,3 +202,11 @@ describe("Valuation per-share and comparable-company arithmetic", () => {
     }), "INVALID_ARGUMENT");
   });
 });
+
+
+describe("Valuation enterprise trading multiples", () => {
+  it("calculates EV/EBITDA and EV/revenue with positive denominators", () => {
+    expect(Valuation.enterpriseValueToEbitda({ enterpriseValue: money("600"), ebitda: money("50") }).toString()).toBe("12");
+    expect(Valuation.enterpriseValueToRevenue({ enterpriseValue: money("600"), revenue: money("250") }).toString()).toBe("2.4");
+  });
+});

@@ -79,3 +79,20 @@ describe("PortfolioManagement", () => {
     })).toThrow();
   });
 });
+
+describe("PortfolioManagement performance attribution", () => {
+  it("reconciles Brinson-Fachler allocation, selection and interaction effects", () => {
+    const result = PortfolioManagement.brinsonFachlerAttribution({ sectors: [
+      { sector: "A", portfolioWeight: "0.6", benchmarkWeight: "0.5", portfolioReturn: "0.1", benchmarkReturn: "0.08" },
+      { sector: "B", portfolioWeight: "0.4", benchmarkWeight: "0.5", portfolioReturn: "0.05", benchmarkReturn: "0.04" },
+    ] });
+    expect(result.portfolioReturn.toString()).toBe("0.08");
+    expect(result.benchmarkReturn.toString()).toBe("0.06");
+    expect(result.activeReturn.toString()).toBe("0.02");
+    expect(result.allocationEffect.toString()).toBe("0.004");
+    expect(result.selectionEffect.toString()).toBe("0.015");
+    expect(result.interactionEffect.toString()).toBe("0.001");
+    expect(result.reconciliationDifference.toString()).toBe("0");
+    expect(result.sectors).toHaveLength(2);
+  });
+});

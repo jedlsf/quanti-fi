@@ -1,5 +1,6 @@
 import type { MajikMoney } from "@thezelijah/majik-money";
 import type { DecimalInput } from "../numeric/decimal-input.js";
+import type { QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
 
 /** Inputs for straight-line depreciation over a finite useful life. */
 export interface StraightLineDepreciationInput {
@@ -232,3 +233,16 @@ export interface AmortizedCostRollForwardResult {
   readonly cashReceived: MajikMoney;
   readonly closingAmortizedCost: MajikMoney;
 }
+
+
+/** IAS 2 arithmetic inputs for lower of inventory cost and net realisable value. */
+export interface LowerOfCostAndNetRealizableValueInput { readonly inventoryCost: MajikMoney; readonly netRealizableValue: MajikMoney; }
+export interface LowerOfCostAndNetRealizableValueResult { readonly inventoryCarryingAmount: MajikMoney; readonly writeDown: MajikMoney; }
+/** IAS 36 inputs for one asset or consistently scoped cash-generating unit. */
+export interface ImpairmentAssessmentInput { readonly carryingAmount: MajikMoney; readonly fairValueLessCostsOfDisposal: MajikMoney; readonly valueInUse: MajikMoney; }
+export interface ImpairmentAssessmentResult { readonly recoverableAmount: MajikMoney; readonly impairmentLoss: MajikMoney; readonly carryingAmountAfterImpairment: MajikMoney; }
+export interface ImpairmentReversalInput { readonly assetKind: "goodwill" | "other"; readonly currentCarryingAmount: MajikMoney; readonly recoverableAmount: MajikMoney; readonly carryingAmountWithoutPriorImpairment: MajikMoney; }
+export interface ImpairmentReversalResult { readonly reversalAmount: MajikMoney; readonly carryingAmountAfterReversal: MajikMoney; }
+/** IAS 12 measurement using caller-recognized temporary differences and an explicit applicable rate. */
+export interface DeferredTaxBalancesInput { readonly taxableTemporaryDifference: MajikMoney; readonly recognizedDeductibleTemporaryDifference: MajikMoney; readonly expectedApplicableTaxRate: DecimalInput; }
+export interface DeferredTaxBalancesResult { readonly deferredTaxAsset: MajikMoney; readonly deferredTaxLiability: MajikMoney; readonly expectedApplicableTaxRate: QuantiFiDecimalInstance; }

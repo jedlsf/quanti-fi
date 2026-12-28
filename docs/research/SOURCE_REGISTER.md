@@ -350,21 +350,21 @@ Source tiers indicate authority for the stated subject, not blanket authority fo
 | Basic financial mathematics | S01 | S15 |
 | Time value of money | S01, S02 | — |
 | Loans and credit | S03, S29, S30 | S01, S08, S21, S31 |
-| Accounting mathematics | S04–S11 | S06, S08 |
+| Accounting mathematics | S04–S11, S53, S54 | S06, S08, S52 |
 | Business finance | S12 | S06, S07, S09 |
 | Pricing | S12, S13 | S14 |
-| Cost accounting | S06, S14 | S12 |
+| Cost accounting | S06, S14, S52 | S12 |
 | Startup finance | S27 | S09, S28 |
 | SaaS economics | S25 | S07 |
 | Corporate finance | S15, S16, S33 | S01 |
 | Valuation | S15 | S16 |
-| Investment mathematics | S17, S33–S36 | S01, S16, S39 |
+| Investment mathematics | S15, S17, S33–S36 | S01, S16, S39, S55 |
 | Equity markets | S11, S15, S16 | S23, S33, S39 |
 | Bonds and fixed income | S20, S21 | S22, S41 |
 | Derivatives | S19, S20, S37, S40, S41 | S21 |
-| Portfolio management | S17, S18, S32–S36 | S16, S23, S39 |
-| Quantitative analysis | S23, S24, S32, S38–S41 | S18 |
-| Risk management | S26, S38 | S23, S24, S35, S36, S39 |
+| Portfolio management | S17, S18, S32–S36, S55 | S16, S23, S39 |
+| Quantitative analysis | S23, S24, S32, S38–S41, S56 | S18, S44, S57 |
+| Risk management | S26, S38, S57, S58 | S23, S24, S35, S36, S39 |
 
 ## Source maintenance
 
@@ -456,3 +456,60 @@ Source tiers indicate authority for the stated subject, not blanket authority fo
 - **Domains:** QuantiFi scalar arithmetic implementation.
 - **Use:** Confirm availability and signatures for Decimal power, logarithm, roots, rounding, trigonometric and inverse-trigonometric operations, and atan2.
 - **Limit:** A library API reference does not establish mathematical correctness or substitute for independent reference and boundary tests.
+
+
+### S52 — IFRS Foundation, IAS 2 Inventories
+
+- **Tier:** 1 — issued accounting standard.
+- **Link:** [IAS 2 Inventories](https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/).
+- **Domains:** Accounting, CostAccounting.
+- **Use:** Lower of cost and net realisable value; cost assignment for ordinarily interchangeable inventories using FIFO or weighted-average cost formulas.
+- **Limit:** The standard contains detailed cost inclusion/exclusion, write-down, reversal, and disclosure requirements. QuantiFi implements selected measurement arithmetic only; it does not select an entity's cost formula, inventory grouping or accounting policy.
+
+### S53 — IFRS Foundation, IAS 36 Impairment of Assets
+
+- **Tier:** 1 — issued accounting standard.
+- **Link:** [IAS 36 Impairment of Assets](https://www.ifrs.org/issued-standards/list-of-standards/ias-36-impairment-of-assets/).
+- **Domains:** Accounting.
+- **Use:** Recoverable amount as the higher of fair value less costs of disposal and value in use; impairment loss; reversal cap and goodwill-reversal prohibition.
+- **Limit:** Cash-generating-unit identification, impairment indicators, cash-flow forecasts, discount rates, goodwill allocation and detailed recognition/disclosure requirements remain accounting-policy and valuation judgments outside the arithmetic methods.
+
+### S54 — IFRS Foundation, IAS 12 Income Taxes
+
+- **Tier:** 1 — issued accounting standard.
+- **Link:** [IAS 12 Income Taxes](https://www.ifrs.org/issued-standards/list-of-standards/ias-12-income-taxes/).
+- **Domains:** Accounting.
+- **Use:** Deferred tax measurement from temporary differences using the applicable rate expected when assets are realized or liabilities settled.
+- **Limit:** Recognition exceptions, probability assessment for deferred tax assets, rate enactment, jurisdictional tax rules and offsetting criteria are not inferred. The API requires a deductible difference already assessed as recognizable.
+
+### S55 — CFA Institute Research Foundation, Performance Attribution
+
+- **Tier:** 3 — professional research foundation.
+- **Link:** [Performance Attribution](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf).
+- **Domains:** PortfolioManagement, Investment.
+- **Use:** Single-period Brinson-Fachler allocation, selection and interaction effect decomposition.
+- **Limit:** Attribution results depend on sector classification, benchmark, return/weight alignment, geometric linking and multi-period methodology. QuantiFi's current method is single-period, long-only, and sector-bucket based.
+
+### S56 — NIST/SEMATECH e-Handbook of Statistical Methods, Autocorrelation
+
+- **Tier:** 3 — national metrology/statistics institute.
+- **Link:** [Autocorrelation](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35c.htm).
+- **Domains:** QuantitativeAnalysis.
+- **Use:** Sample autocorrelation for equally spaced observations using a full-series mean and lagged cross-products.
+- **Limit:** Autocorrelation is a diagnostic statistic, not by itself a stationarity test, model specification, or causal inference method.
+
+### S57 — J.P. Morgan/Reuters, RiskMetrics Technical Document, Fourth Edition
+
+- **Tier:** 3 — technical methodology document.
+- **Link:** [RiskMetrics Technical Document](https://my.liuc.it/MatSup/2006/F85555/rmtd.pdf).
+- **Domains:** RiskManagement, QuantitativeAnalysis.
+- **Use:** Exponentially weighted moving-average variance updates with an explicit decay factor.
+- **Limit:** Decay-factor selection, mean treatment, sampling frequency and model calibration are not universal. QuantiFi requires an initial variance, uses a zero-mean update and does not infer lambda.
+
+### S58 — Paul Kupiec (1995), Techniques for Verifying the Accuracy of Risk Measurement Models
+
+- **Tier:** 2 — original academic/professional research.
+- **Links:** [Federal Reserve FEDS Working Paper 95-24](https://fraser.stlouisfed.org/files/docs/publications/bog_feds/feds_1995-024.pdf), [Journal of Derivatives DOI](https://doi.org/10.3905/jod.1995.407942).
+- **Domains:** RiskManagement.
+- **Use:** Proportion-of-failures / unconditional-coverage likelihood-ratio test for VaR exception frequency.
+- **Limit:** Unconditional coverage alone does not test exception independence or conditional coverage. The implemented p-value is explicitly approximate and uses QuantiFi's normal-CDF approximation to the chi-square(1) tail.

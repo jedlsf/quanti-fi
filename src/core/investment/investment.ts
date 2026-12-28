@@ -2,7 +2,7 @@ import type { MajikMoney } from "@thezelijah/majik-money";
 import { QuantiFiDecimal, type QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
 import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
 import type {
-  CompoundAnnualGrowthRateInput, HoldingPeriodReturnInput, InformationRatioInput, JensenAlphaInput,
+  CompoundAnnualGrowthRateInput, DuPontAnalysisInput, DuPontAnalysisResult, HoldingPeriodReturnInput, InformationRatioInput, JensenAlphaInput,
   MoneyWeightedReturnInput, ReturnOnAssetsInput, ReturnOnEquityInput,
   ReturnOnInvestedCapitalInput, SharpeRatioInput, SortinoRatioInput,
   TimeWeightedReturnInput, TreynorRatioInput,
@@ -256,6 +256,18 @@ export class Investment {
     const downsideDeviation = downsideSquares.div(input.portfolioReturns.length).sqrt();
     if (downsideDeviation.isZero()) throw new QuantiFiError("DIVISION_BY_ZERO", "Downside deviation must be greater than zero for the Sortino ratio.");
     return mean(input.portfolioReturns).minus(mar).div(downsideDeviation);
+  }
+
+
+  /** Decomposes ROE into net margin x asset turnover x equity multiplier. Formula ID: INV.DUPONT.ROE.THREE_FACTOR. Source: S15. */
+  public static duPontAnalysis(input: DuPontAnalysisInput): DuPontAnalysisResult {
+    assertSameCurrency([input.netIncome, input.revenue, input.averageAssets, input.averageEquity]);
+    const revenue = moneyToDecimal(input.revenue), assets = moneyToDecimal(input.averageAssets), equity = moneyToDecimal(input.averageEquity);
+    if (!revenue.gt(0)) throw new QuantiFiError(revenue.isZero() ? "DIVISION_BY_ZERO" : "INVALID_ARGUMENT", "revenue must be greater than zero.");
+    if (!assets.gt(0)) throw new QuantiFiError(assets.isZero() ? "DIVISION_BY_ZERO" : "INVALID_ARGUMENT", "averageAssets must be greater than zero.");
+    if (!equity.gt(0)) throw new QuantiFiError(equity.isZero() ? "DIVISION_BY_ZERO" : "INVALID_ARGUMENT", "averageEquity must be greater than zero.");
+    const netIncome = moneyToDecimal(input.netIncome);
+    return Object.freeze({ netProfitMargin: netIncome.div(revenue), totalAssetTurnover: revenue.div(assets), equityMultiplier: assets.div(equity), returnOnEquity: netIncome.div(equity) });
   }
 
   private constructor() {}

@@ -359,3 +359,44 @@ export function calculateAmortizedCostRollForward(
     closingAmortizedCost: decimalToMoney(closing, currency),
   });
 }
+
+
+/** IAS 2 lower-of-cost-and-net-realisable-value arithmetic; inventory policy remains caller-owned. */
+export function calculateLowerOfCostAndNetRealizableValue(input: import("./types.js").LowerOfCostAndNetRealizableValueInput): import("./types.js").LowerOfCostAndNetRealizableValueResult {
+  assertSameCurrency([input.inventoryCost, input.netRealizableValue]);
+  const cost = moneyToDecimal(input.inventoryCost), nrv = moneyToDecimal(input.netRealizableValue);
+  if (cost.lt(0) || nrv.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "Inventory cost and net realisable value must be non-negative.");
+  const carrying = cost.lte(nrv) ? cost : nrv;
+  return Object.freeze({ inventoryCarryingAmount: decimalToMoney(carrying, input.inventoryCost.currency.code), writeDown: decimalToMoney(cost.minus(carrying), input.inventoryCost.currency.code) });
+}
+
+/** IAS 36 recoverable amount and impairment loss for a consistently scoped asset/CGU. */
+export function calculateImpairmentAssessment(input: import("./types.js").ImpairmentAssessmentInput): import("./types.js").ImpairmentAssessmentResult {
+  const values = [input.carryingAmount, input.fairValueLessCostsOfDisposal, input.valueInUse], currency = assertSameCurrency(values), amounts = values.map(moneyToDecimal);
+  if (amounts.some((amount) => amount.lt(0))) throw new QuantiFiError("INVALID_ARGUMENT", "Impairment measurement amounts must be non-negative.");
+  const recoverable = amounts[1].gte(amounts[2]) ? amounts[1] : amounts[2];
+  const loss = amounts[0].gt(recoverable) ? amounts[0].minus(recoverable) : new QuantiFiDecimal(0);
+  return Object.freeze({ recoverableAmount: decimalToMoney(recoverable, currency), impairmentLoss: decimalToMoney(loss, currency), carryingAmountAfterImpairment: decimalToMoney(amounts[0].minus(loss), currency) });
+}
+
+/** IAS 36 reversal capped at the no-prior-impairment carrying amount; goodwill impairment is not reversed. */
+export function calculateImpairmentReversal(input: import("./types.js").ImpairmentReversalInput): import("./types.js").ImpairmentReversalResult {
+  const values = [input.currentCarryingAmount, input.recoverableAmount, input.carryingAmountWithoutPriorImpairment], currency = assertSameCurrency(values), amounts = values.map(moneyToDecimal);
+  if (amounts.some((amount) => amount.lt(0))) throw new QuantiFiError("INVALID_ARGUMENT", "Impairment reversal amounts must be non-negative.");
+  if (input.assetKind !== "goodwill" && input.assetKind !== "other") throw new QuantiFiError("INVALID_ARGUMENT", "assetKind must be 'goodwill' or 'other'.");
+  const [current, recoverable, cap] = amounts;
+  if (current.gt(cap)) throw new QuantiFiError("INVALID_ARGUMENT", "currentCarryingAmount cannot exceed the no-impairment carrying-value cap.");
+  const capped = recoverable.lte(cap) ? recoverable : cap;
+  const reversal = input.assetKind === "goodwill" || capped.lte(current) ? new QuantiFiDecimal(0) : capped.minus(current);
+  return Object.freeze({ reversalAmount: decimalToMoney(reversal, currency), carryingAmountAfterReversal: decimalToMoney(current.plus(reversal), currency) });
+}
+
+/** Measures separate IAS 12 deferred tax balances for differences already assessed as recognizable by the caller. */
+export function calculateDeferredTaxBalances(input: import("./types.js").DeferredTaxBalancesInput): import("./types.js").DeferredTaxBalancesResult {
+  assertSameCurrency([input.taxableTemporaryDifference, input.recognizedDeductibleTemporaryDifference]);
+  const taxable = moneyToDecimal(input.taxableTemporaryDifference), deductible = moneyToDecimal(input.recognizedDeductibleTemporaryDifference), rate = toDecimal(input.expectedApplicableTaxRate);
+  if (taxable.lt(0) || deductible.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "Temporary differences must be non-negative.");
+  if (rate.lt(0) || rate.gt(1)) throw new QuantiFiError("INVALID_ARGUMENT", "expectedApplicableTaxRate must be between zero and one.");
+  const currency = input.taxableTemporaryDifference.currency.code;
+  return Object.freeze({ deferredTaxAsset: decimalToMoney(deductible.mul(rate), currency), deferredTaxLiability: decimalToMoney(taxable.mul(rate), currency), expectedApplicableTaxRate: rate });
+}

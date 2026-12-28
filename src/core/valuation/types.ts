@@ -172,3 +172,9 @@ export interface ImpliedValuePerShareResult {
   readonly valuePerShare: MajikMoney;
   readonly shareCountBasis: "basic" | "diluted";
 }
+
+
+/** Inputs for enterprise-value-to-EBITDA trading multiple. */
+export interface EnterpriseValueToEbitdaInput { readonly enterpriseValue: MajikMoney; readonly ebitda: MajikMoney; }
+/** Inputs for enterprise-value-to-revenue trading multiple. */
+export interface EnterpriseValueToRevenueInput { readonly enterpriseValue: MajikMoney; readonly revenue: MajikMoney; }

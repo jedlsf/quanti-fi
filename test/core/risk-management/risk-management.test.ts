@@ -71,3 +71,27 @@ describe("RiskManagement", () => {
     expect(scenarios.map((scenario) => scenario.stressedValue.toMajorDecimal().toString())).toEqual(["1001", "998"]);
   });
 });
+
+describe("RiskManagement time-series and VaR diagnostics", () => {
+  it("updates a zero-mean EWMA volatility forecast from explicit prior variance", () => {
+    const result = RiskManagement.ewmaVolatility({ returns: ["0.1", "-0.2"], initialVariance: "0.01", decayFactor: "0.9" });
+    expect(result.varianceForecast.toFixed(6)).toBe("0.013000");
+    expect(result.volatilityForecast.toNumber()).toBeCloseTo(Math.sqrt(0.013), 12);
+    expect(result.observationsApplied).toBe(2);
+  });
+  it("reports strict VaR exceedances and Kupiec unconditional-coverage diagnostics", () => {
+    const result = RiskManagement.valueAtRiskBacktest({
+      realizedLosses: ["10", "20", "30", "40"].map(money),
+      forecastValueAtRisk: ["15", "15", "25", "50"].map(money),
+      confidenceLevel: "0.75",
+    });
+    expect(result.observationCount).toBe(4);
+    expect(result.exceptionCount).toBe(2);
+    expect(result.exceptionIndices).toEqual([1, 2]);
+    expect(result.observedExceptionRate.toString()).toBe("0.5");
+    expect(result.expectedExceptionRate.toString()).toBe("0.25");
+    expect(result.kupiecLikelihoodRatio.gt(0)).toBe(true);
+    expect(result.kupiecPValueApproximation.gte(0)).toBe(true);
+    expect(result.kupiecPValueApproximation.lte(1)).toBe(true);
+  });
+});

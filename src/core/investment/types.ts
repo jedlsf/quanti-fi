@@ -1,5 +1,6 @@
 import type { MajikMoney } from "@thezelijah/majik-money";
 import type { DecimalInput } from "../numeric/decimal-input.js";
+import type { QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
 import type { DayCountConvention } from "../types/financial.js";
 import type { IrrOptions } from "../time-value/time-value-types.js";
 
@@ -119,4 +120,19 @@ export interface SortinoRatioInput {
   readonly portfolioReturns: readonly DecimalInput[];
   /** Minimum acceptable return (MAR) per period, expressed as a decimal fraction. */
   readonly minimumAcceptableReturnPerPeriod: DecimalInput;
+}
+
+
+/** Inputs for three-factor DuPont return-on-equity decomposition. */
+export interface DuPontAnalysisInput {
+  readonly netIncome: MajikMoney;
+  readonly revenue: MajikMoney;
+  readonly averageAssets: MajikMoney;
+  readonly averageEquity: MajikMoney;
+}
+export interface DuPontAnalysisResult {
+  readonly netProfitMargin: QuantiFiDecimalInstance;
+  readonly totalAssetTurnover: QuantiFiDecimalInstance;
+  readonly equityMultiplier: QuantiFiDecimalInstance;
+  readonly returnOnEquity: QuantiFiDecimalInstance;
 }

@@ -99,3 +99,27 @@ describe("Accounting statement arithmetic", () => {
     expect(result.closingAmortizedCost.toMajorDecimal().toString()).toBe("1020");
   });
 });
+
+describe("Accounting standards-referenced measurement arithmetic", () => {
+  it("calculates IAS 2 lower of cost and net realisable value", () => {
+    const result = Accounting.lowerOfCostAndNetRealizableValue({ inventoryCost: money("120"), netRealizableValue: money("95") });
+    expect(result.inventoryCarryingAmount.toMajorDecimal().toString()).toBe("95");
+    expect(result.writeDown.toMajorDecimal().toString()).toBe("25");
+  });
+  it("calculates IAS 36 impairment and caps reversals, excluding goodwill", () => {
+    const assessment = Accounting.impairmentAssessment({ carryingAmount: money("200"), fairValueLessCostsOfDisposal: money("150"), valueInUse: money("170") });
+    expect(assessment.recoverableAmount.toMajorDecimal().toString()).toBe("170");
+    expect(assessment.impairmentLoss.toMajorDecimal().toString()).toBe("30");
+    const reversal = Accounting.impairmentReversal({ assetKind: "other", currentCarryingAmount: money("140"), recoverableAmount: money("190"), carryingAmountWithoutPriorImpairment: money("160") });
+    expect(reversal.reversalAmount.toMajorDecimal().toString()).toBe("20");
+    expect(reversal.carryingAmountAfterReversal.toMajorDecimal().toString()).toBe("160");
+    const goodwill = Accounting.impairmentReversal({ assetKind: "goodwill", currentCarryingAmount: money("140"), recoverableAmount: money("190"), carryingAmountWithoutPriorImpairment: money("160") });
+    expect(goodwill.reversalAmount.toMajorDecimal().toString()).toBe("0");
+  });
+  it("measures IAS 12 deferred tax asset and liability separately", () => {
+    const result = Accounting.deferredTaxBalances({ taxableTemporaryDifference: money("100"), recognizedDeductibleTemporaryDifference: money("80"), expectedApplicableTaxRate: "0.25" });
+    expect(result.deferredTaxLiability.toMajorDecimal().toString()).toBe("25");
+    expect(result.deferredTaxAsset.toMajorDecimal().toString()).toBe("20");
+    expect(result.expectedApplicableTaxRate.toString()).toBe("0.25");
+  });
+});

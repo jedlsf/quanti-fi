@@ -80,3 +80,31 @@ export interface MeanVarianceFrontierPoint {
   readonly riskAversion: QuantiFiDecimalInstance;
   readonly allocation: MeanVarianceOptimizationResult;
 }
+
+/** One aligned sector row for single-period Brinson-Fachler attribution. */
+export interface BrinsonFachlerSectorInput {
+  readonly sector: string;
+  readonly portfolioWeight: DecimalInput;
+  readonly benchmarkWeight: DecimalInput;
+  readonly portfolioReturn: DecimalInput;
+  readonly benchmarkReturn: DecimalInput;
+}
+export interface BrinsonFachlerSectorResult {
+  readonly sector: string;
+  readonly allocationEffect: QuantiFiDecimalInstance;
+  readonly selectionEffect: QuantiFiDecimalInstance;
+  readonly interactionEffect: QuantiFiDecimalInstance;
+  readonly totalEffect: QuantiFiDecimalInstance;
+}
+export interface BrinsonFachlerAttributionInput { readonly sectors: readonly BrinsonFachlerSectorInput[]; }
+export interface BrinsonFachlerAttributionResult {
+  readonly portfolioReturn: QuantiFiDecimalInstance;
+  readonly benchmarkReturn: QuantiFiDecimalInstance;
+  readonly activeReturn: QuantiFiDecimalInstance;
+  readonly allocationEffect: QuantiFiDecimalInstance;
+  readonly selectionEffect: QuantiFiDecimalInstance;
+  readonly interactionEffect: QuantiFiDecimalInstance;
+  readonly totalAttributionEffect: QuantiFiDecimalInstance;
+  readonly reconciliationDifference: QuantiFiDecimalInstance;
+  readonly sectors: readonly BrinsonFachlerSectorResult[];
+}

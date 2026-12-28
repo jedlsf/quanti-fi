@@ -12,7 +12,8 @@ import type {
   ActivityCostObjectInput, ActivityObjectPoolAllocation, ActivityPoolAllocation,
   AllocatedCostPerUnitInput, BatchCostInput, CostClassificationInput,
   CostClassificationResult, CostOfGoodsSoldInput, CostVarianceInput, CostVarianceResult,
-  CostVolumeProfitInput, CostVolumeProfitResult, MixedCostAtActivityInput,
+  CostVolumeProfitInput, CostVolumeProfitResult, FifoInventoryCostingInput, FifoInventoryCostingResult, MixedCostAtActivityInput,
+  WeightedAverageInventoryCostingInput, WeightedAverageInventoryCostingResult,
   OverheadAllocation, OverheadAllocationInput, OverheadAllocationResult,
   StandardCostInput, UnitCostInput, VariableCostAtActivityInput,
 } from "./types.js";
@@ -313,5 +314,47 @@ export class CostAccounting {
     return decimalToMoney(total.amount.div(units), total.currency);
   }
 
+  /** Calculates FIFO issue cost using cost layers ordered oldest first. Formula ID: CA.INVENTORY.FIFO.ISSUE. Source: S52. */
+  public static fifoInventoryCosting(input: FifoInventoryCostingInput): FifoInventoryCostingResult {
+    if (!Array.isArray(input.costLayers) || input.costLayers.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one FIFO cost layer is required.");
+    const currency = assertSameCurrency(input.costLayers.map((layer) => layer.unitCost));
+    const requested = nonNegativeQuantity(input.quantityIssued, "quantityIssued");
+    let remainingToIssue = requested, costOfGoodsIssued = new QuantiFiDecimal(0), closingInventoryValue = new QuantiFiDecimal(0), closingQuantity = new QuantiFiDecimal(0), availableQuantity = new QuantiFiDecimal(0);
+    const remainingLayers: { quantity: string; unitCost: MajikMoney }[] = [];
+    for (const [index, layer] of input.costLayers.entries()) {
+      const quantity = nonNegativeQuantity(layer.quantity, "costLayers[" + index + "].quantity");
+      const unitCost = assertNonNegativeMoney(layer.unitCost, "costLayers[" + index + "].unitCost");
+      availableQuantity = availableQuantity.add(quantity);
+      const issued = quantity.lte(remainingToIssue) ? quantity : remainingToIssue;
+      const remaining = quantity.minus(issued);
+      costOfGoodsIssued = costOfGoodsIssued.add(issued.mul(unitCost));
+      if (remaining.gt(0)) {
+        closingQuantity = closingQuantity.add(remaining);
+        closingInventoryValue = closingInventoryValue.add(remaining.mul(unitCost));
+        remainingLayers.push(Object.freeze({ quantity: remaining.toString(), unitCost: layer.unitCost }));
+      }
+      remainingToIssue = remainingToIssue.minus(issued);
+    }
+    if (requested.gt(availableQuantity)) throw new QuantiFiError("INVALID_ARGUMENT", "quantityIssued cannot exceed the quantity available in FIFO cost layers.");
+    return Object.freeze({ quantityIssued: requested.toString(), closingQuantity: closingQuantity.toString(), costOfGoodsIssued: decimalToMoney(costOfGoodsIssued, currency), closingInventoryValue: decimalToMoney(closingInventoryValue, currency), remainingLayers: Object.freeze(remainingLayers) });
+  }
+
+  /** Calculates periodic weighted-average unit cost and allocates it between issues and closing inventory. Formula ID: CA.INVENTORY.WEIGHTED_AVERAGE.ISSUE. Source: S52. */
+  public static weightedAverageInventoryCosting(input: WeightedAverageInventoryCostingInput): WeightedAverageInventoryCostingResult {
+    assertSameCurrency([input.openingInventoryValue, input.purchaseCost]);
+    const openingQuantity = nonNegativeQuantity(input.openingQuantity, "openingQuantity");
+    const purchasesQuantity = nonNegativeQuantity(input.purchasesQuantity, "purchasesQuantity");
+    const quantityIssued = nonNegativeQuantity(input.quantityIssued, "quantityIssued");
+    const openingValue = assertNonNegativeMoney(input.openingInventoryValue, "openingInventoryValue");
+    const purchaseValue = assertNonNegativeMoney(input.purchaseCost, "purchaseCost");
+    const availableQuantity = openingQuantity.add(purchasesQuantity);
+    if (availableQuantity.isZero()) throw new QuantiFiError("DIVISION_BY_ZERO", "Total quantity available for weighted-average costing must be greater than zero.");
+    if (quantityIssued.gt(availableQuantity)) throw new QuantiFiError("INVALID_ARGUMENT", "quantityIssued cannot exceed the quantity available.");
+    const averageCost = openingValue.add(purchaseValue).div(availableQuantity);
+    const closingQuantity = availableQuantity.minus(quantityIssued), currency = input.openingInventoryValue.currency.code;
+    return Object.freeze({ averageCostPerUnit: averageCost, quantityIssued: quantityIssued.toString(), closingQuantity: closingQuantity.toString(), costOfGoodsIssued: decimalToMoney(averageCost.mul(quantityIssued), currency), closingInventoryValue: decimalToMoney(averageCost.mul(closingQuantity), currency) });
+  }
+
   private constructor() {}
+
 }

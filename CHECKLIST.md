@@ -389,3 +389,38 @@ Phase 0–8 source implementations and focused test files are present on the cur
 - [ ] Complete whole-branch code and architecture review.
 
 **Implementation status:** Phase 10 production source, focused tests, public exports and documentation are authored on the feature branch. The tests, typecheck, build and packed-package verification have not been executed in this implementation session; all validation boxes above remain open.
+
+## Professional and industry formula-domain completion — Phase 11
+
+### Audit and prioritization
+- [x] Audit the 18 existing financial formula domains against the professional coverage matrix, formula catalogue, source register and four maturity levels.
+- [x] Prioritize selected formula gaps against CFO, Accountant/Controller, Investment Analyst, Quantitative Finance, Investor/Portfolio Manager and Startup Entrepreneur workflows.
+- [x] Preserve the 18 existing domains and existing public subpaths; add formulas to canonical owners rather than introducing duplicate domain façades.
+
+### Accounting, cost and operating finance
+- [x] Add IAS 2 lower-of-cost-and-net-realisable-value arithmetic.
+- [x] Add IAS 36 recoverable amount, impairment measurement and capped reversal with goodwill exclusion.
+- [x] Add IAS 12 separate deferred-tax asset/liability measurement for caller-recognized temporary differences and explicit rates.
+- [x] Add FIFO layer issue costing and periodic weighted-average inventory costing.
+- [x] Add DSO/DIO/DPO, cash-conversion cycle and period-level working-capital driver forecasts.
+
+### Investment, portfolio and quantitative methods
+- [x] Add three-factor DuPont ROE decomposition.
+- [x] Add price-to-book and price-to-sales in EquityMarkets; add EV/EBITDA and EV/revenue in Valuation.
+- [x] Add single-period long-only Brinson-Fachler performance attribution with effect reconciliation.
+- [x] Add rolling statistics and lagged autocorrelation for equally spaced time series.
+- [x] Add zero-mean EWMA volatility with explicit initial variance and decay factor.
+- [x] Add Kupiec unconditional-coverage VaR exception diagnostics with the p-value approximation disclosed.
+
+### Evidence and scope controls
+- [x] Add formula IDs, JSDoc, public type exports, focused tests and formula catalogue rows for the new methods.
+- [x] Add standards and research references S52–S58 and update the domain source map.
+- [x] Update the professional coverage matrix without overstating whole-domain maturity.
+- [x] Record explicit deferrals for lease accounting, foreign-currency translation, consolidation, full reporting, integrated three-statement planning, full ECL, multi-period attribution and advanced quantitative methods.
+- [ ] Execute all focused Phase 11 tests and inspect independent reference/invariant results.
+- [ ] Run full `npm run typecheck` and `npm test`.
+- [ ] Run `npm run build` and `npm run verify:package`.
+- [ ] Verify root, domain subpaths and declarations from a packed tarball.
+- [ ] Complete whole-branch code and architecture review.
+
+**Implementation status:** Phase 11 method implementations, type contracts, focused tests, formula catalogue, research register, coverage matrix and roadmap updates are authored on this feature branch. The execution/typecheck/build/package gates above have not been run in this implementation environment and remain merge gates. Formula status is Implemented, not Validated.

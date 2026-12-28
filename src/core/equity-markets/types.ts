@@ -106,3 +106,9 @@ export interface HistoricalBetaResult {
   readonly covariance: QuantiFiDecimalInstance;
   readonly benchmarkVariance: QuantiFiDecimalInstance;
 }
+
+
+/** Inputs for price-to-book using market capitalization and common book equity. */
+export interface PriceToBookInput { readonly marketCapitalization: MajikMoney; readonly bookValueOfEquity: MajikMoney; }
+/** Inputs for price-to-sales using market capitalization and period revenue. */
+export interface PriceToSalesInput { readonly marketCapitalization: MajikMoney; readonly revenue: MajikMoney; }

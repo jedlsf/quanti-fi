@@ -10,7 +10,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phase 0–8 foundations and the current 18 financial formula domains are present. Phase 9 expands the universal mathematical layer and public foundation entrypoints. Phase 4–9 focused tests, npm run check, and packed-package verification remain outstanding.
+> Project status: Phases 0–10, including all 18 financial formula domains and the universal mathematical families, are merged to `main`. Selected Phase 11 professional formula families are implemented on the current feature branch. Focused tests are authored, but test execution, typecheck, build and packed-package verification remain outstanding.
 
 ## Implemented shared kernel
 
@@ -216,6 +216,13 @@ All eighteen current financial formula domains expose formula methods through Ph
 ## General mathematical formula families
 
 The universal API includes explicit `/arithmetic`, `/algebra`, `/combinatorics`, `/number-theory`, `/geometry`, and `/trigonometry` subpaths for real scalar functions, polynomial operations, exact counting, modular arithmetic, sequences, Euclidean measurements, and trigonometric calculations. The established `/rates` subpath includes generic unit rate and average rate of change as well as nominal/effective/periodic/continuous rate conversion and compounding. See the formula catalogue for conventions and limits.
+
+
+## Selected Phase 11 professional methods
+
+The current feature branch adds selected professional formulas to existing domain façades: IAS 2 inventory measurement, IAS 36 impairment, IAS 12 deferred-tax measurement, FIFO and periodic weighted-average inventory costing, working-capital operating-cycle/forecast drivers, DuPont ROE decomposition, equity/enterprise trading multiples, Brinson-Fachler attribution, rolling statistics, autocorrelation, EWMA volatility and Kupiec unconditional VaR coverage diagnostics.
+
+These are explicit calculation methods, not complete accounting, budgeting, investment-management or regulatory engines. Lease accounting, FX translation, consolidation, full three-statement planning, full expected-credit-loss, multi-period attribution and advanced quantitative models remain documented deferrals. See the [Phase 11 formula catalogue](docs/FORMULA_CATALOG.md), [professional coverage matrix](docs/architecture/PROFESSIONAL_COVERAGE_MATRIX.md) and [roadmap](ROADMAP.md). Validation remains pending on the feature branch.
 
 ## Formula domains
 

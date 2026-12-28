@@ -1,9 +1,13 @@
 # Quantitative Finance Formula Coverage and Stochastic Calculus Domain Design
 
 **Date:** 2026-12-28  
-**Status:** Design revision — original StochasticCalculus scope accepted; FundManagement domain boundary proposed for approval  
+**Status:** Deferred design proposal — domain scaffolds require separate API and phase approval; not part of Phase 11  
 **Package:** `@thezelijah/quanti-fi`  
 **Scope:** Formula coverage alignment before Phase 2 implementation
+
+## Scope disposition
+
+This design remains a proposal for a later, separately scoped domain-boundary phase. It is not a Phase 11 deliverable and neither empty facade should be added merely to satisfy a historical count target. Phase 11 prioritizes selected, executable formula gaps within the current 18 canonical domains. Existing geometric Brownian-motion simulation remains in QuantitativeAnalysis for now. A future StochasticCalculus proposal must specify actual stochastic-process contracts and independently validated methods; a future FundManagement proposal must specify NAV/unitization and caller-supplied fee terms including timing, fee base, hurdles, high-water marks, crystallization and class/allocation treatment. Keep the original scaffold plan unchecked until that separate scope is approved.
 
 ## 1. Intent
 

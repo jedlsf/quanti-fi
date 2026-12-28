@@ -1411,3 +1411,84 @@ The same namespace retains nominal/effective annual, periodic, and continuous co
 
 ### Explicit deferrals
 Complex arithmetic, symbolic simplification, graph/network algorithms, tensor calculus, vector calculus beyond existing linear algebra, differential equation solvers, and exhaustive formula encyclopedias are not part of Phase 10. They require clearly scoped consumers, numeric contracts and formula-specific validation before becoming shared dependencies.
+
+
+## Phase 11 — Professional and industry formula-domain completion
+
+This phase closes selected reusable formula gaps identified by the professional coverage matrix. Formula variants are explicit and caller-driven. The methods do not determine accounting policy, regulatory treatment, reporting eligibility, market-data adjustments or investment suitability.
+
+### Accounting measurement extensions
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| ACC.INVENTORY.LOWER_OF_COST_AND_NRV | `Accounting.lowerOfCostAndNetRealizableValue` | Carrying amount = min(inventory cost, net realisable value); write-down = cost − carrying amount. | S52 |
+| ACC.IMPAIRMENT.IAS36.RECOVERABLE_AMOUNT | `Accounting.impairmentAssessment` | Recoverable amount = max(fair value less costs of disposal, value in use); impairment = max(carrying amount − recoverable amount, 0). | S53 |
+| ACC.IMPAIRMENT.IAS36.REVERSAL_CAP | `Accounting.impairmentReversal` | Reversal is limited to recoverable amount and the carrying amount that would have existed without the prior impairment; goodwill reversal is zero. | S53 |
+| ACC.DEFERRED_TAX.IAS12.TEMPORARY_DIFFERENCE | `Accounting.deferredTaxBalances` | Separate DTA and DTL amounts = caller-recognized deductible / taxable temporary difference × explicit applicable tax rate. No offsetting. | S54 |
+
+The inventory measurement accepts a caller-selected cost amount and net realisable value. The API does not decide which costs are capitalizable, which items are interchangeable, or whether FIFO or weighted average is the entity's accounting policy. The recoverable-amount calculation does not identify cash-generating units or generate value-in-use cash flows. A reversal uses a caller-supplied no-prior-impairment carrying-value cap and prohibits goodwill reversal. Deferred-tax measurement requires a deductible difference already assessed as recognizable; tax-loss recognition, exceptions, rate enactment and balance-sheet offsetting are intentionally outside the formula.
+
+### Inventory cost-flow methods
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| CA.INVENTORY.FIFO.ISSUE | `CostAccounting.fifoInventoryCosting` | Issues quantity from oldest-first caller-supplied cost layers; remaining layer values are reconciled. | S52 |
+| CA.INVENTORY.WEIGHTED_AVERAGE.ISSUE | `CostAccounting.weightedAverageInventoryCosting` | Periodic weighted-average unit cost = (opening inventory value + purchase cost) / (opening quantity + purchases quantity); allocates cost to issues and closing stock. | S52 |
+
+FIFO requires layers in chronological order and uses the supplied layer unit costs. Periodic weighted average combines the explicitly supplied opening and purchase balances. Both methods are deterministic calculations, not persistent inventory ledgers, perpetual moving-average systems, lot-tracking engines, or policy selectors.
+
+### CFO and operating working-capital methods
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| BF.WORKING_CAPITAL.CASH_CONVERSION_CYCLE | `BusinessFinance.cashConversionCycle` | DSO = average trade receivables / credit sales × days; DIO = average inventory / COGS × days; DPO = average trade payables / credit purchases × days; CCC = DSO + DIO − DPO. | S06, S12 |
+| BF.WORKING_CAPITAL.FORECAST | `BusinessFinance.workingCapitalForecast` | Forecast receivables = credit sales × DSO / period days; inventory = COGS × DIO / days; payables = credit purchases × DPO / days; NOWC = receivables + inventory − payables. | S06, S12 |
+
+The formulas require period flows and average balances to use comparable periods and definitions. Credit sales, credit purchases, days in period, and the average-balance methodology are explicit caller inputs. The forecast returns a working-capital position only; it is not a full integrated three-statement, budget, liquidity or cash-flow model.
+
+### Financial statement and relative valuation analysis
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| INV.DUPONT.ROE.THREE_FACTOR | `Investment.duPontAnalysis` | ROE = net profit margin × total asset turnover × equity multiplier; components are net income/revenue, revenue/average assets and average assets/average equity. | S15 |
+| EQ.MULTIPLE.PRICE_TO_BOOK | `EquityMarkets.priceToBook` | Market capitalization / common book value of equity. | S15 |
+| EQ.MULTIPLE.PRICE_TO_SALES | `EquityMarkets.priceToSales` | Market capitalization / period revenue. | S15 |
+| VAL.MULTIPLE.EV_TO_EBITDA | `Valuation.enterpriseValueToEbitda` | Enterprise value / EBITDA. | S15 |
+| VAL.MULTIPLE.EV_TO_REVENUE | `Valuation.enterpriseValueToRevenue` | Enterprise value / revenue. | S15 |
+
+The caller is responsible for valuation date, share-count basis, diluted/equivalent securities, common versus total equity, enterprise-value bridge, period alignment, consolidation scope and metric adjustments. These ratios are arithmetic outputs, not company-comparable datasets, transaction opinions or valuation recommendations.
+
+### Portfolio performance attribution
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| PORT.ATTRIBUTION.BRINSON_FACHLER | `PortfolioManagement.brinsonFachlerAttribution` | Allocation = (portfolio weight − benchmark weight) × (sector benchmark return − benchmark total return); selection = benchmark weight × (sector portfolio return − sector benchmark return); interaction = (portfolio weight − benchmark weight) × (sector portfolio return − sector benchmark return). | S55 |
+
+The current method is a single-period arithmetic Brinson-Fachler decomposition over mutually exclusive caller-defined sectors. Portfolio and benchmark weights must each be long-only and sum to one. Benchmark and portfolio sector returns must be aligned for the same period. Multi-period geometric linking, currency attribution, cross effects, derivatives and long/short attribution are not inferred.
+
+### Quantitative time-series and risk diagnostics
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| QUANT.TIME_SERIES.ROLLING_STATISTICS | `QuantitativeAnalysis.rollingStatistics` | Rolling mean and sample or population variance / standard deviation over a fixed observation-count window. | S44 |
+| QUANT.TIME_SERIES.AUTOCORRELATION | `QuantitativeAnalysis.autocorrelation` | Lag-k sample autocorrelation: `sum((x[t]−mean)(x[t−k]−mean)) / sum((x[t]−mean)^2)`, with full-series mean and denominator. | S56 |
+| RISK.VOLATILITY.EWMA | `RiskManagement.ewmaVolatility` | `variance[t+1] = λ × variance[t] + (1−λ) × return[t]^2`; zero-mean update with caller-supplied initial variance and λ. | S57 |
+| RISK.VAR.KUPIEC.UNCONDITIONAL_COVERAGE | `RiskManagement.valueAtRiskBacktest` | Strict VaR exception count and Kupiec proportion-of-failures likelihood-ratio statistic against expected exception probability (1−confidence). | S58 |
+
+Rolling and autocorrelation methods assume equally spaced ordered observations. They do not fill missing data, infer sampling frequency, select a forecasting model or test stationarity. EWMA requires a caller-selected decay factor and initial variance. VaR backtesting counts an exception only when realized loss is strictly greater than the forecast VaR. Its Kupiec test checks unconditional exception frequency only; it does not test independence, conditional coverage, stress adequacy or regulatory compliance. The reported chi-square(1) tail probability is an approximation via QuantiFi's normal-CDF implementation.
+
+### Phase 11 deliberate deferrals
+
+The following areas were reviewed but remain outside this formula-focused SDK increment:
+
+- **Lease accounting (IFRS 16):** contract terms, renewal/termination options, modifications, indexation, discount-rate selection and recognition policy need a richer lease contract model.
+- **Foreign-currency translation (IAS 21):** functional currency, transaction/non-monetary classifications, rate dates, presentation currency and translation-reserve logic require explicit accounting context.
+- **Consolidation and full reporting:** control assessment, non-controlling interests, acquisition accounting, intercompany eliminations, journals and close controls belong in an accounting engine.
+- **Advanced deferred tax:** recognition probability, loss/credit carryforwards, uncertain tax positions, rate changes and offsetting remain policy/jurisdiction-aware.
+- **Integrated budgeting and three-statement forecasting:** the new working-capital drivers are calculation primitives; dependency graphs, circularity, scenarios and management workflows belong in a modelling or finance engine.
+- **Full expected-credit-loss modelling:** staging, probability of default, loss given default, exposure at default, forward-looking scenarios and discounting require validated data and policy inputs beyond the simplified existing calculation.
+- **Broader investment attribution:** multi-period linking, currency/sector/asset attribution, fee effects and long/short decompositions require explicit benchmark and performance methodologies.
+- **Advanced quantitative methods:** stochastic-volatility/jump models, parameter estimation and calibration, advanced constrained optimization, exception-independence and conditional-coverage testing remain deferred pending validated algorithms and concrete shared consumers.
+- **New domain façades:** the older pre-Phase 2 proposal for empty `StochasticCalculus` and `FundManagement` domains is not included here. StochasticCalculus needs an actual stochastic-process/SDE contract beyond the current GBM simulation; FundManagement needs explicit NAV, unitization, fee-base/timing, hurdle, high-water-mark, crystallization and investor-class contracts. Keep both as a separate, unchecked proposal rather than adding empty package namespaces.
+
+These boundaries are part of the phase deliverable. Phase 11 is not a claim that the listed accounting standards, professional processes, investment methods or regulations are fully implemented or certified.

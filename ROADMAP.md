@@ -333,13 +333,17 @@ Domains: QuantitativeAnalysis, PortfolioManagement, and RiskManagement.
 
 ## Phase 11 — Professional and industry formula-domain completion
 
-- [ ] Audit all 18 existing financial domains against the professional coverage matrix, formula catalogue, research guide and four maturity levels.
-- [ ] Prioritize gaps by real workflow coverage across CFO, Accountant/Controller, Investment Analyst, Quantitative Finance, Investor/Portfolio Manager and Startup Entrepreneur profiles.
-- [ ] Deepen Accounting and CostAccounting with standards-aware, explicitly versioned formula treatments where justified (inventory, leases, impairment, deferred tax, foreign currency, consolidation and reporting).
-- [ ] Deepen CFO/management finance with integrated planning, cash/liquidity, budgeting and forecasting formula families.
-- [ ] Deepen investment analysis with financial statement metrics, relative valuation, credit and performance/attribution methods.
-- [ ] Deepen quantitative/portfolio/risk domains with time-series, estimation, calibration, backtesting and advanced optimization where supported by validated methods.
-- [ ] Research and scope further industry formula families only where they are reusable and belong in the shared calculation SDK.
+- [x] Audit all 18 existing financial domains against the professional coverage matrix, formula catalogue, research guide and four maturity levels.
+- [x] Prioritize gaps by real workflow coverage across CFO, Accountant/Controller, Investment Analyst, Quantitative Finance, Investor/Portfolio Manager and Startup Entrepreneur profiles.
+- [x] Add explicitly scoped IAS 2/12/36 measurement arithmetic and IAS 2 inventory-costing formulas; defer lease, foreign-currency, consolidation and complete reporting policies to accounting engines.
+- [x] Add reusable cash-conversion-cycle and period-level working-capital forecast drivers; defer integrated liquidity, budgeting and three-statement models to the modelling/finance layer.
+- [x] Add DuPont, selected equity/enterprise multiples and single-period Brinson-Fachler attribution; defer broader credit and multi-period attribution methods.
+- [x] Add rolling statistics, autocorrelation, EWMA volatility and unconditional VaR coverage diagnostics; defer model calibration, advanced optimization and conditional/independence backtesting pending validated methods.
+- [x] Research and scope further industry formula families only where they are reusable and belong in the shared calculation SDK.
+
+**Implementation status:** Selected formula gaps are implemented in their existing domain façades, with formula IDs, source references, focused tests and catalogue entries. Remaining work is validation; no legal, accounting-standard or regulatory compliance claim is made.
+
+**Deferred domain-boundary proposal:** The older pre-Phase 2 proposal for empty StochasticCalculus and FundManagement facades remains a separate, unchecked design task. It is not part of Phase 11: StochasticCalculus needs validated process/SDE contracts beyond the existing GBM simulation, while FundManagement needs a concrete NAV, unitization and contractual-fee model. No empty domains or additional package subpaths are introduced by this phase.
 
 **Exit criteria:** selected professional formula gaps are explicitly implemented or deferred with rationale; the coverage matrix is supported by formula-level catalogue entries and tests. This is not a claim of legal, accounting-standard or regulatory compliance.
 

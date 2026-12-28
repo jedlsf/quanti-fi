@@ -75,3 +75,19 @@ describe("QuantitativeAnalysis", () => {
     expect(minimum.minimumValue.toNumber()).toBeCloseTo(0, 8);
   });
 });
+
+describe("QuantitativeAnalysis time-series diagnostics", () => {
+  it("calculates rolling sample statistics with stable source indexes", () => {
+    const result = QuantitativeAnalysis.rollingStatistics({ observations: [1, 2, 3, 4], windowSize: 3 });
+    expect(result.windows).toHaveLength(2);
+    expect(result.windows[0].mean.toString()).toBe("2");
+    expect(result.windows[0].variance.toString()).toBe("1");
+    expect(result.windows[0].startIndex).toBe(0);
+    expect(result.windows[1].mean.toString()).toBe("3");
+    expect(result.windows[1].endIndex).toBe(3);
+  });
+  it("calculates lagged autocorrelation using the documented full-series mean", () => {
+    expect(QuantitativeAnalysis.autocorrelation({ observations: [1, 2, 3, 4], lag: 1 }).toString()).toBe("0.25");
+    expect(() => QuantitativeAnalysis.autocorrelation({ observations: [2, 2, 2], lag: 1 })).toThrow();
+  });
+});

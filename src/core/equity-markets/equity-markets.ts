@@ -8,11 +8,22 @@ import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { standardDeviation, covariance, variance } from "../statistics/statistics.js";
 import type {
   AnnualizedHistoricalVolatilityInput, AnnualizedHistoricalVolatilityResult,
+  PriceToBookInput, PriceToSalesInput,
   DividendPerShareInput, DividendYieldInput, EarningsPerShareInput,
   HistoricalBetaInput, HistoricalBetaResult, HistoricalVolatilityInput,
   HistoricalVolatilityResult, MarketCapitalizationInput, PriceReturnInput,
   PriceToEarningsInput,
 } from "./types.js";
+
+/** Divides positive same-currency market capitalization by a positive equity/operating metric. */
+function positiveMetricMultiple(numerator: MajikMoney, denominator: MajikMoney, field: string): QuantiFiDecimalInstance {
+  assertSameCurrency([numerator, denominator]);
+  assertPositive(moneyToDecimal(numerator), "marketCapitalization");
+  const divisor = moneyToDecimal(denominator);
+  if (divisor.isZero()) throw new QuantiFiError("DIVISION_BY_ZERO", field + " must not be zero.");
+  if (divisor.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", field + " must be greater than zero.");
+  return moneyToDecimal(numerator).div(divisor);
+}
 
 /** Validates the observation count required for a sample statistic. */
 function assertObservations(values: readonly unknown[], field: string): void {
@@ -203,5 +214,13 @@ export class EquityMarkets {
     });
   }
 
+
+
+  /** Calculates market capitalization divided by common book equity. Formula ID: EQ.MULTIPLE.PRICE_TO_BOOK. Source: S15. */
+  public static priceToBook(input: PriceToBookInput): QuantiFiDecimalInstance { return positiveMetricMultiple(input.marketCapitalization, input.bookValueOfEquity, "bookValueOfEquity"); }
+  /** Calculates market capitalization divided by revenue. Formula ID: EQ.MULTIPLE.PRICE_TO_SALES. Source: S15. */
+  public static priceToSales(input: PriceToSalesInput): QuantiFiDecimalInstance { return positiveMetricMultiple(input.marketCapitalization, input.revenue, "revenue"); }
+
   private constructor() {}
+
 }

@@ -729,3 +729,43 @@ The existing `/rates` API also implements nominal-to-effective annual, effective
 - Geometry scalar functions do not attach physical units. All lengths must use a consistent unit; area and volume dimensions are implied. Use `Units` for typed dimension-aware quantities.
 - Trigonometric inputs and inverse-trigonometric outputs are radians. Decimal.js supplies finite-precision real functions; no complex trigonometry or arbitrary tolerance around tangent poles is promised.
 - Graph/network algorithms, tensor/vector calculus, symbolic mathematics, complex arithmetic, numerical differential equations, and exhaustive formula registries are deferred until a consuming SDK demonstrates a clear shared contract.
+
+
+## Phase 11 professional and industry formula-domain completion
+
+The methods below close selected, reusable gaps from the professional coverage matrix. They extend existing domains; no new formula-domain façades or package subpaths are introduced.
+
+| Formula ID | Domain | Public API | Formula / convention | Sources | Status |
+|---|---|---|---|---|---|
+| ACC.INVENTORY.LOWER_OF_COST_AND_NRV | Accounting | `lowerOfCostAndNetRealizableValue` | Carrying amount = min(cost, net realisable value); write-down = cost − carrying amount. | S52 | Implemented |
+| ACC.IMPAIRMENT.IAS36.RECOVERABLE_AMOUNT | Accounting | `impairmentAssessment` | Recoverable amount = max(fair value less costs of disposal, value in use); loss = max(carrying amount − recoverable amount, 0). | S53 | Implemented |
+| ACC.IMPAIRMENT.IAS36.REVERSAL_CAP | Accounting | `impairmentReversal` | Reversal is capped at the carrying amount absent prior impairment; goodwill reversal is prohibited. | S53 | Implemented |
+| ACC.DEFERRED_TAX.IAS12.TEMPORARY_DIFFERENCE | Accounting | `deferredTaxBalances` | Separately measure caller-recognized deductible and taxable temporary differences at an explicit applicable rate; do not offset. | S54 | Implemented |
+| CA.INVENTORY.FIFO.ISSUE | CostAccounting | `fifoInventoryCosting` | Issue cost from chronological oldest-first cost layers; return remaining quantity/value by layer. | S52 | Implemented |
+| CA.INVENTORY.WEIGHTED_AVERAGE.ISSUE | CostAccounting | `weightedAverageInventoryCosting` | Periodic weighted average = (opening inventory value + purchase cost) / (opening quantity + purchase quantity); allocate issue and closing cost. | S52 | Implemented |
+| BF.WORKING_CAPITAL.CASH_CONVERSION_CYCLE | BusinessFinance | `cashConversionCycle` | DSO + DIO − DPO, using matched average balance, credit-flow and caller-selected day-count bases. | S06, S12 | Implemented |
+| BF.WORKING_CAPITAL.FORECAST | BusinessFinance | `workingCapitalForecast` | Derive receivables, inventory and payables from explicit turnover days and forecast period flows. | S06, S12 | Implemented |
+| INV.DUPONT.ROE.THREE_FACTOR | Investment | `duPontAnalysis` | ROE = net profit margin × total asset turnover × equity multiplier. | S15 | Implemented |
+| EQ.MULTIPLE.PRICE_TO_BOOK | EquityMarkets | `priceToBook` | Market capitalization / common book value of equity. | S15 | Implemented |
+| EQ.MULTIPLE.PRICE_TO_SALES | EquityMarkets | `priceToSales` | Market capitalization / revenue for a caller-selected period. | S15 | Implemented |
+| VAL.MULTIPLE.EV_TO_EBITDA | Valuation | `enterpriseValueToEbitda` | Enterprise value / EBITDA. | S15 | Implemented |
+| VAL.MULTIPLE.EV_TO_REVENUE | Valuation | `enterpriseValueToRevenue` | Enterprise value / revenue. | S15 | Implemented |
+| PORT.ATTRIBUTION.BRINSON_FACHLER | PortfolioManagement | `brinsonFachlerAttribution` | Single-period arithmetic allocation, selection and interaction decomposition across aligned sectors. | S55 | Implemented |
+| QUANT.TIME_SERIES.ROLLING_STATISTICS | QuantitativeAnalysis | `rollingStatistics` | Rolling mean, sample/population variance and standard deviation over an explicit observation window. | S44 | Implemented |
+| QUANT.TIME_SERIES.AUTOCORRELATION | QuantitativeAnalysis | `autocorrelation` | Lag-k sample autocorrelation using full-series mean and denominator for equally spaced observations. | S56 | Implemented |
+| RISK.VOLATILITY.EWMA | RiskManagement | `ewmaVolatility` | Zero-mean EWMA variance update with caller-supplied initial variance and decay factor. | S57 | Implemented |
+| RISK.VAR.KUPIEC.UNCONDITIONAL_COVERAGE | RiskManagement | `valueAtRiskBacktest` | Strict VaR exceedances and Kupiec unconditional-coverage LR test; p-value approximation disclosed. | S58 | Implemented |
+
+### Phase 11 convention and scope notes
+
+- **Accounting standards:** the methods implement selected arithmetic from IAS 2, IAS 12 and IAS 36; callers supply policy choices and recognition/measurement inputs. There is no claim of IFRS, PFRS or US GAAP compliance.
+- **Inventory:** FIFO layer order is caller-supplied. Weighted average is periodic, not a perpetual moving-average ledger. Cost inclusion, inventory grouping and method selection are not inferred.
+- **Impairment:** recoverable-amount cash flows, CGU identification, discount rates and detailed impairment policy are caller-owned. Goodwill reversals return zero; other-asset reversals cannot exceed the caller's no-prior-impairment cap.
+- **Deferred tax:** the deductible temporary difference is assumed to have already passed recognition assessment. Applicable rate and offsetting are not inferred.
+- **Working capital:** credit sales/purchases, COGS, average-balance definitions and days-in-period are explicit. Forecast output is not a complete three-statement or cash-budget engine.
+- **Investment and valuation:** statement definitions, average-balance period, market/enterprise-value bridge, share basis, consolidation basis and valuation date are caller-selected.
+- **Attribution:** Brinson-Fachler is single-period and long-only. Multi-period linking, long/short, currency, interaction conventions outside this specified variant and benchmark design are deferred.
+- **Time series and volatility:** observations are ordered and equally spaced; no missing-data treatment, frequency inference, calibration or forecasting model is supplied.
+- **VaR validation:** Kupiec unconditional coverage is not an independence or conditional-coverage test. The chi-square(1) upper-tail probability is approximate because it uses the shared normal-CDF approximation.
+
+The source and test files for these formula families are present. Focused tests, full typecheck, package build and packed-package verification must still be executed before merge; none of these formulas should be represented as validated until independent reference and invariant checks are reviewed.

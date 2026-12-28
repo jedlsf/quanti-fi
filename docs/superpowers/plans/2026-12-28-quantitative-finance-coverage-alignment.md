@@ -1,5 +1,8 @@
 # Quantitative Finance Coverage Alignment Implementation Plan
 
+
+> **Scope disposition (2026-12-29):** This earlier pre-Phase 2 proposal to add empty `StochasticCalculus` and `FundManagement` façades is deferred and is not part of the current Phase 11 implementation. The current `ROADMAP.md` defines Phase 11 as completing selected professional formula families within the existing 18 domains. The existing QuantitativeAnalysis domain already provides geometric Brownian-motion simulation; a dedicated stochastic-process domain needs a concrete, validated process/SDE API rather than an empty namespace. A fund-management domain likewise needs an agreed NAV, unitization, fee timing, hurdle/high-water-mark and investor-class contract. Keep the task checkboxes below open as a separate proposal; do not infer completion from Phase 11.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add the StochasticCalculus and FundManagement domain scaffolds, make the 19 formulas and six additional investment/fund topics discoverable in QuantiFi's documentation, and synchronize package exports and roadmap planning without implementing formula behavior.

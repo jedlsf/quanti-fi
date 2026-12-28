@@ -8,10 +8,11 @@ import { Tax } from "../tax/tax.js";
 import { assertNonNegativeMoney, moneyRatio, subtractMoney, sumMoney } from "../financial/money-calculations.js";
 import type {
   AfterTaxProfitInput, AfterTaxProfitResult, BreakEvenInput, BreakEvenRevenueInput,
+  CashConversionCycleInput, CashConversionCycleResult,
   ContributionMarginInput, ContributionPerUnitInput, DegreeOfOperatingLeverageInput,
   ExpenseToRevenueRatioInput, GrossMarginInput, GrossProfitInput, NetMarginInput,
   NetProfitInput, OperatingMarginInput, OperatingProfitInput, RevenueGrowthInput,
-  TargetProfitUnitsInput,
+  TargetProfitUnitsInput, WorkingCapitalForecastInput, WorkingCapitalForecastResult,
 } from "./types.js";
 
 /** Validates revenue used as a margin denominator while distinguishing zero from negative values. */
@@ -261,6 +262,34 @@ export class BusinessFinance {
     const taxCalculation = Tax.calculate({ taxableBase: input.taxableBase, application: input.application });
     const afterTaxProfit = decimalToMoney(moneyToDecimal(input.preTaxProfit).minus(moneyToDecimal(taxCalculation.taxAmount)), input.preTaxProfit.currency.code);
     return Object.freeze({ preTaxProfit: input.preTaxProfit, taxableBase: input.taxableBase, taxAmount: taxCalculation.taxAmount, afterTaxProfit, taxCalculation });
+  }
+
+
+  /** Calculates DSO + DIO - DPO from matched average balances and period flows. Formula ID: BF.WORKING_CAPITAL.CASH_CONVERSION_CYCLE. Sources: S06, S12. */
+  public static cashConversionCycle(input: CashConversionCycleInput): CashConversionCycleResult {
+    const amounts = [input.averageTradeReceivables, input.creditSalesRevenue, input.averageInventory, input.costOfGoodsSold, input.averageTradePayables, input.creditPurchases];
+    assertSameCurrency(amounts);
+    const days = toDecimal(input.daysInPeriod);
+    if (!days.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "daysInPeriod must be greater than zero.");
+    const receivables = assertNonNegativeMoney(input.averageTradeReceivables, "averageTradeReceivables");
+    const inventory = assertNonNegativeMoney(input.averageInventory, "averageInventory");
+    const payables = assertNonNegativeMoney(input.averageTradePayables, "averageTradePayables");
+    const sales = moneyToDecimal(input.creditSalesRevenue), cogs = moneyToDecimal(input.costOfGoodsSold), purchases = moneyToDecimal(input.creditPurchases);
+    if (!sales.gt(0) || !cogs.gt(0) || !purchases.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "Credit sales, cost of goods sold and credit purchases must be positive.");
+    const dso = receivables.div(sales).mul(days), dio = inventory.div(cogs).mul(days), dpo = payables.div(purchases).mul(days);
+    return Object.freeze({ daysSalesOutstanding: dso, daysInventoryOutstanding: dio, daysPayablesOutstanding: dpo, cashConversionCycle: dso.add(dio).minus(dpo) });
+  }
+
+  /** Forecasts receivables, inventory and payables from explicit turnover-day assumptions. Formula ID: BF.WORKING_CAPITAL.FORECAST. Sources: S06, S12. */
+  public static workingCapitalForecast(input: WorkingCapitalForecastInput): WorkingCapitalForecastResult {
+    assertSameCurrency([input.creditSalesRevenue, input.costOfGoodsSold, input.creditPurchases]);
+    const days = toDecimal(input.daysInPeriod), dso = toDecimal(input.daysSalesOutstanding), dio = toDecimal(input.daysInventoryOutstanding), dpo = toDecimal(input.daysPayablesOutstanding);
+    if (!days.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "daysInPeriod must be greater than zero.");
+    if (dso.lt(0) || dio.lt(0) || dpo.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "Working-capital turnover days must be non-negative.");
+    const sales = assertNonNegativeMoney(input.creditSalesRevenue, "creditSalesRevenue"), cogs = assertNonNegativeMoney(input.costOfGoodsSold, "costOfGoodsSold"), purchases = assertNonNegativeMoney(input.creditPurchases, "creditPurchases");
+    const currency = input.creditSalesRevenue.currency.code;
+    const receivables = sales.mul(dso).div(days), inventory = cogs.mul(dio).div(days), payables = purchases.mul(dpo).div(days);
+    return Object.freeze({ forecastTradeReceivables: decimalToMoney(receivables, currency), forecastInventory: decimalToMoney(inventory, currency), forecastTradePayables: decimalToMoney(payables, currency), netOperatingWorkingCapital: decimalToMoney(receivables.add(inventory).minus(payables), currency) });
   }
 
   private constructor() {}
