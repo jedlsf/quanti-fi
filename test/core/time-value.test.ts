@@ -62,7 +62,7 @@ describe("TimeValueOfMoney annuities and perpetuities", () => {
   it("calculates annuity-due values one period earlier than ordinary annuities", () => {
     const ordinary = TimeValueOfMoney.presentValueOrdinaryAnnuity(money("100"), "0.1", 3);
     const due = TimeValueOfMoney.presentValueAnnuityDue(money("100"), "0.1", 3);
-    expect(due.toMajorDecimal().toFixed(2)).toBe("272.73");
+    expect(due.toMajorDecimal().toFixed(2)).toBe("273.55");
     expect(due.toMajorDecimal().minus(ordinary.toMajorDecimal()).toFixed(2)).toBe("24.87");
     expect(TimeValueOfMoney.futureValueAnnuityDue(money("100"), "0.1", 3).toMajorDecimal().toFixed(2)).toBe("364.10");
   });
@@ -81,7 +81,7 @@ describe("TimeValueOfMoney annuities and perpetuities", () => {
     expect(TimeValueOfMoney.presentValuePerpetuity(money("100"), "0.1").toMajorDecimal().toString()).toBe("1000");
     expect(TimeValueOfMoney.presentValueGrowingPerpetuity(money("100"), "0.02", "0.1").toMajorDecimal().toString()).toBe("1250");
     expect(TimeValueOfMoney.presentValueGrowingAnnuity(money("100"), "0.02", "0.1", 3).toMajorDecimal().toFixed(2)).toBe("253.37");
-    expect(TimeValueOfMoney.presentValueGrowingAnnuity(money("100"), "0.1", "0.1", 3).toMajorDecimal().toFixed(2)).toBe("273.55");
+    expect(TimeValueOfMoney.presentValueGrowingAnnuity(money("100"), "0.1", "0.1", 3).toMajorDecimal().toFixed(2)).toBe("272.73");
   });
 
   it("requires a discount rate greater than growth for growing perpetuities", () => {

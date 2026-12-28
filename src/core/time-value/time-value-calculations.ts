@@ -173,7 +173,7 @@ function findRateRoots(
     previousValue = currentValue;
   }
 
-  candidates.sort((left, right) => left.rate.comparedTo(right.rate));
+  candidates.sort((left, right) => left.rate.comparedTo(right.rate) ?? 0);
   const roots = Object.freeze(candidates);
   const hasNonConverged = roots.some((candidate) => !candidate.converged);
   const status = hasNonConverged

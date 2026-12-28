@@ -142,7 +142,7 @@ export class BasicFinance {
   public static compoundGrowth(principal: MajikMoney, periodicRate: DecimalInput, periods: DecimalInput): MajikMoney {
     assertMoney(principal);
     const n = toDecimal(periods);
-    if (n.isNegative()) throw new Error("periods must be zero or greater.");
+    if (n.isNegative()) throw new QuantiFiError("INVALID_ARGUMENT", "periods must be zero or greater.");
     const factor = positiveAccumulationBase(periodicRate, "periodicRate").pow(n);
     return decimalToMoney(moneyToDecimal(principal).mul(factor), principal.currency.code);
   }
@@ -171,7 +171,7 @@ export class BasicFinance {
    */
   public static discountFactor(ratePerPeriod: DecimalInput, periods: DecimalInput): QuantiFiDecimalInstance {
     const n = toDecimal(periods);
-    if (n.isNegative()) throw new Error("periods must be zero or greater.");
+    if (n.isNegative()) throw new QuantiFiError("INVALID_ARGUMENT", "periods must be zero or greater.");
     return positiveAccumulationBase(ratePerPeriod, "ratePerPeriod").pow(n.neg());
   }
 
