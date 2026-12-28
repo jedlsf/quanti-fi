@@ -73,7 +73,7 @@ export function naturalLogarithm(value: DecimalInput): QuantiFiDecimalInstance {
 /** Calculates the base-10 logarithm; the input must be strictly positive. */
 export function commonLogarithm(value: DecimalInput): QuantiFiDecimalInstance {
   const x = toDecimal(value);
-  if (!x.isPositive()) {
+  if (!x.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "Common logarithm requires a positive value.");
   }
   return finiteResult(x.log(10), "commonLogarithm");
@@ -83,7 +83,7 @@ export function commonLogarithm(value: DecimalInput): QuantiFiDecimalInstance {
 export function logarithm(value: DecimalInput, base: DecimalInput): QuantiFiDecimalInstance {
   const x = toDecimal(value);
   const b = toDecimal(base);
-  if (!x.isPositive()) {
+  if (!x.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "Logarithm value must be positive.");
   }
   if (!b.gt(0) || b.eq(1)) {
