@@ -214,7 +214,7 @@ export class EquityMarkets {
     });
   }
 
-  private constructor() {}
+
 
   /** Calculates market capitalization divided by common book equity. Formula ID: EQ.MULTIPLE.PRICE_TO_BOOK. Source: S15. */
   public static priceToBook(input: PriceToBookInput): QuantiFiDecimalInstance { return positiveMetricMultiple(input.marketCapitalization, input.bookValueOfEquity, "bookValueOfEquity"); }
