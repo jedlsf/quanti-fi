@@ -45,7 +45,7 @@ export function solveBisection(
   if (!Number.isSafeInteger(maxIterations) || maxIterations < 1) {
     throw new QuantiFiError("INVALID_ARGUMENT", "maxIterations must be a positive safe integer.");
   }
-  const fLo = toDecimal(fn(lo));
+  let fLo = toDecimal(fn(lo));
   const fHi = toDecimal(fn(hi));
   if (fLo.isZero()) return Object.freeze({ root: lo, converged: true, iterations: 0, residual: fLo, lower: lo, upper: hi });
   if (fHi.isZero()) return Object.freeze({ root: hi, converged: true, iterations: 0, residual: fHi, lower: lo, upper: hi });
@@ -64,6 +64,7 @@ export function solveBisection(
       hi = midpoint;
     } else {
       lo = midpoint;
+      fLo = residual;
     }
   }
   return Object.freeze({ root: midpoint, converged: false, iterations: maxIterations, residual, lower: lo, upper: hi });
