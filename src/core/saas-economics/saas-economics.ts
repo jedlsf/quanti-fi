@@ -25,9 +25,16 @@ function boundedRate(value: DecimalInput, field: string): QuantiFiDecimalInstanc
 }
 
 /** Validates a positive Decimal denominator. */
-function positive(value: DecimalInput, field: string): QuantiFiDecimalInstance {
+function positive(
+  value: DecimalInput,
+  field: string,
+  zeroCode: "DIVISION_BY_ZERO" | "INVALID_ARGUMENT" = "DIVISION_BY_ZERO",
+): QuantiFiDecimalInstance {
   const result = toDecimal(value);
-  if (!result.gt(0)) throw new QuantiFiError(result.isZero() ? "DIVISION_BY_ZERO" : "INVALID_ARGUMENT", field + " must be greater than zero.", { field });
+  if (!result.gt(0)) {
+    const code = result.isZero() ? zeroCode : "INVALID_ARGUMENT";
+    throw new QuantiFiError(code, field + " must be greater than zero.", { field });
+  }
   return result;
 }
 
@@ -70,7 +77,7 @@ export class SaaSEconomics {
     let mrr = new QuantiFiDecimal(0);
     for (const [index, item] of input.items.entries()) {
       const amount = assertNonNegativeMoney(item.recurringAmount, "items[" + index + "].recurringAmount");
-      const interval = positive(item.billingIntervalMonths, "items[" + index + "].billingIntervalMonths");
+      const interval = positive(item.billingIntervalMonths, "items[" + index + "].billingIntervalMonths", "INVALID_ARGUMENT");
       mrr = mrr.add(amount.div(interval));
     }
     return Object.freeze({ mrr: decimalToMoney(mrr, currency), basis: input.basis, itemCount: input.items.length });

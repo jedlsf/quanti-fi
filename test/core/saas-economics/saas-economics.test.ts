@@ -31,6 +31,10 @@ describe("SaaSEconomics recurring revenue", () => {
       basis: "net-of-recurring-discounts",
       items: [{ recurringAmount: money("100"), billingIntervalMonths: "0" }],
     }), "INVALID_ARGUMENT");
+    expectError(() => SaaSEconomics.monthlyRecurringRevenue({
+      basis: "net-of-recurring-discounts",
+      items: [{ recurringAmount: money("100"), billingIntervalMonths: "-1" }],
+    }), "INVALID_ARGUMENT");
   });
 
   it("reconciles MRR movement bridges and sequential revenue forecasts", () => {
