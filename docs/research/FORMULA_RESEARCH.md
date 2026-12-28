@@ -260,10 +260,6 @@ NetProceeds=\sum_{i=1}^{n}\frac{Payment_i}{(1+EIR)^{\tau_i}}
 
 where \(\tau_i\) is the applicable year fraction and the EIR is solved from the actual contractual cash flows and included finance charges. Exact calculation and disclosure must follow the applicable BSP rule and loan features [S29–S31].
 
-**United States:** CFPB Regulation Z Appendix J defines actuarial and US Rule methods for computing APR for covered closed-end credit transactions [S03]. It uses defined unit periods, advances, and payments; it is not a universal global APR definition.
-
-**Philippines:** Republic Act No. 3765, the Truth in Lending Act, requires disclosure of finance charges and their relationship to the amount financed [S29]. BSP Circular No. 730 and the current Manual of Regulations for Banks provide bank-specific interest/EIR requirements. The BSP EIR concept discounts estimated future cash flows through the loan life to net loan proceeds; for installment principal, interest is calculated on the outstanding balance at the beginning of each installment period [S30]. BSP provides an official EIR calculator for illustration under its bank rules [S31].
-
 ### Simplified expected credit loss
 
 \[
@@ -896,9 +892,9 @@ DividendYield=\frac{AnnualDividendPerShare}{MarketPricePerShare}
 
 Name trailing/forward, basic/diluted, adjusted/unadjusted earnings. Dividend yield requires explicit annualization and dividend-policy assumption.
 
-### Beta and historical volatility
+### Beta
 
-Beta uses covariance/variance as above. Historical volatility is the standard deviation of a defined return series. A common annualization is \(\sigma_{annual}=\sigma_{period}\sqrt{m}\), where \(m\) is periods per year; square-root-of-time scaling assumes a suitable uncorrelated/stationary return process. Serial correlation and volatility clustering can make the simple scaling inaccurate [S39].
+Beta uses covariance/variance as above. The historical volatility and annualization formula are defined above.
 
 **QuantiFi requirements:** basic and diluted shares differ; price and share class are explicit; adjusted vs unadjusted inputs are not mixed silently; corporate actions belong to a clear adjustment layer.
 
@@ -1245,7 +1241,7 @@ ES_\alpha(L)=\frac{1}{1-\alpha}\int_\alpha^1 VaR_u(L)\,du
 
 For a continuous loss distribution this corresponds to the average loss conditional on exceeding VaR. For discrete distributions with probability mass at the quantile, the quantile-integral definition avoids applying a naive conditional-tail average that mishandles atoms.
 
-The quantile-integral definition is appropriate for discrete probability mass at the VaR threshold; expected-shortfall estimators and alternative definitions are discussed by Acerbi and Tasche [S38]. Basel MAR33.3 prescribes a 97.5th percentile, one-tailed confidence level for its bank internal-model market-risk capital methodology [S26]. This is not a universal default for all risk analytics.
+Acerbi and Tasche discuss robust expected-shortfall definitions for discontinuous loss distributions [S38]. Basel MAR33.3 prescribes a 97.5th percentile, one-tailed confidence level for its bank internal-model market-risk capital methodology [S26]. This is not a universal default for all risk analytics.
 
 ### Sensitivity and stress
 
