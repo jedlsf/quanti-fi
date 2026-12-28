@@ -320,9 +320,9 @@ Source tiers indicate authority for the stated subject, not blanket authority fo
 | Investment mathematics | S17, S33–S36 | S01, S16 |
 | Equity markets | S11, S15, S16 | S23, S33 |
 | Bonds and fixed income | S20, S21 | S22 |
-| Derivatives | S19, S20 | S21 |
+| Derivatives | S19, S20, S37 | S21 |
 | Portfolio management | S17, S18, S32–S36 | S16, S23 |
-| Quantitative analysis | S23, S24, S32 | S18 |
+| Quantitative analysis | S23, S24, S32, S38, S39 | S18 |
 | Risk management | S26, S35 | S23, S24, S36 |
 
 ## Source maintenance
@@ -332,3 +332,28 @@ Source tiers indicate authority for the stated subject, not blanket authority fo
 - Legally regulated functions must carry jurisdiction and source-version identifiers.
 - Recheck official sources before releases that change standard-driven calculations.
 - Retain historic convention support where existing contracts require it; never reinterpret past instruments under a newer convention without an explicit valuation-date or migration policy.
+
+
+### S37 — Robert C. Merton (1973), Theory of Rational Option Pricing
+
+- **Tier:** 2 — original academic research.
+- **Link:** [JSTOR stable record](https://www.jstor.org/stable/3003143).
+- **Domains:** Derivatives.
+- **Use:** Extends and develops the Black–Scholes option-pricing framework, including dividend-paying securities and further contingent-claim results.
+- **Limit:** Foundational continuous-time model; assumptions do not describe every traded option or market microstructure.
+
+### S38 — Carlo Acerbi and Dirk Tasche (2002), Expected Shortfall: A Natural Coherent Alternative to Value at Risk
+
+- **Tier:** 2 — original academic research.
+- **Links:** [Economic Notes DOI](https://onlinelibrary.wiley.com/doi/10.1111/1468-0300.00091), [arXiv preprint](https://arxiv.org/abs/cond-mat/0105191).
+- **Domains:** RiskManagement, QuantitativeAnalysis.
+- **Use:** Expected Shortfall definitions, coherence properties, and robust representations for discontinuous loss distributions.
+- **Limit:** Mathematical risk-measure definitions; regulatory methods may add horizon, liquidity, scenario, and capital rules.
+
+### S39 — CFA Institute Research Foundation, Investment Model Validation
+
+- **Tier:** 3 — professional research foundation.
+- **Link:** [Investment Model Validation](https://rpc.cfainstitute.org/-/media/documents/article/rf-brief/investment-model-validation.pdf).
+- **Domains:** Investment, EquityMarkets, PortfolioManagement, QuantitativeAnalysis, RiskManagement.
+- **Use:** Statistical return dispersion and annualized standard-deviation conventions.
+- **Limit:** Square-root-of-time annualization assumes a suitable return aggregation model; serial correlation and changing volatility can invalidate the simple scaling.
