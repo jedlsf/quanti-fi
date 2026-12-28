@@ -230,32 +230,66 @@ export class BasicFinance {
     return realBase.mul(inflationBase).minus(1);
   }
 
-  /** Converts a nominal annual rate to an effective annual rate. Formula ID: BF.EAR.NOMINAL. */
+  /**
+   * Converts a nominal annual rate to an effective annual rate.
+   * Formula ID: BF.EAR.NOMINAL. Source: S01.
+   * @param rate Nominal annual rate as a decimal fraction.
+   * @param compoundsPerYear Explicit number of compounding periods per year.
+   * @returns Effective annual rate as a decimal fraction.
+   */
   public static nominalToEffectiveAnnual(rate: DecimalInput, compoundsPerYear: number): QuantiFiDecimalInstance {
     return nominalToEffectiveAnnual(rate, compoundsPerYear);
   }
 
-  /** Converts an effective annual rate to an equivalent nominal annual rate. Formula ID: BF.NOMINAL_FROM_EAR. */
+  /**
+   * Converts an effective annual rate to an equivalent nominal annual rate.
+   * Formula ID: BF.NOMINAL_FROM_EAR. Source: S01.
+   * @param rate Effective annual rate as a decimal fraction.
+   * @param compoundsPerYear Explicit number of compounding periods per year.
+   * @returns Equivalent nominal annual rate as a decimal fraction.
+   */
   public static effectiveToNominalAnnual(rate: DecimalInput, compoundsPerYear: number): QuantiFiDecimalInstance {
     return effectiveToNominalAnnual(rate, compoundsPerYear);
   }
 
-  /** Converts an effective annual rate to an effective periodic rate. Formula ID: BF.PERIODIC_FROM_EAR. */
+  /**
+   * Converts an effective annual rate to an effective periodic rate.
+   * Formula ID: BF.PERIODIC_FROM_EAR. Source: S01.
+   * @param rate Effective annual rate as a decimal fraction.
+   * @param periodsPerYear Explicit number of equal periods per year.
+   * @returns Effective rate for one period as a decimal fraction.
+   */
   public static effectiveAnnualToPeriodic(rate: DecimalInput, periodsPerYear: number): QuantiFiDecimalInstance {
     return effectiveAnnualToPeriodic(rate, periodsPerYear);
   }
 
-  /** Converts a periodic effective rate to an effective annual rate. Formula ID: BF.EAR.PERIODIC. */
+  /**
+   * Converts a periodic effective rate to an effective annual rate.
+   * Formula ID: BF.EAR.PERIODIC. Source: S01.
+   * @param rate Effective rate per period as a decimal fraction.
+   * @param periodsPerYear Explicit number of equal periods per year.
+   * @returns Effective annual rate as a decimal fraction.
+   */
   public static periodicToEffectiveAnnual(rate: DecimalInput, periodsPerYear: number): QuantiFiDecimalInstance {
     return periodicToEffectiveAnnual(rate, periodsPerYear);
   }
 
-  /** Converts a continuous annual rate to an effective annual rate. Formula ID: BF.EAR.CONTINUOUS. */
+  /**
+   * Converts a continuously compounded annual rate to an effective annual rate.
+   * Formula ID: BF.EAR.CONTINUOUS. Source: S01.
+   * @param rate Continuous annual rate as a decimal fraction.
+   * @returns Effective annual rate as a decimal fraction.
+   */
   public static continuousToEffectiveAnnual(rate: DecimalInput): QuantiFiDecimalInstance {
     return continuousToEffectiveAnnual(rate);
   }
 
-  /** Converts an effective annual rate to an equivalent continuous annual rate. Formula ID: BF.CONTINUOUS_FROM_EAR. */
+  /**
+   * Converts an effective annual rate to an equivalent continuously compounded annual rate.
+   * Formula ID: BF.CONTINUOUS_FROM_EAR. Source: S01.
+   * @param rate Effective annual rate as a decimal fraction; must exceed -1.
+   * @returns Equivalent continuous annual rate as a decimal fraction.
+   */
   public static effectiveAnnualToContinuous(rate: DecimalInput): QuantiFiDecimalInstance {
     return effectiveAnnualToContinuous(rate);
   }
