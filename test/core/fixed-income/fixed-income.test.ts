@@ -86,7 +86,7 @@ describe("FixedIncome bond prices and yields", () => {
     const ytm = FixedIncome.yieldToMaturity({ ...base, cashFlows: bondCashFlows });
     expect(ytm.converged).toBe(true);
     expect(ytm.yield.toNumber()).toBeCloseTo(0.05, 8);
-    expect(Math.abs(ytm.residual.toNumber())).toBeLessThan(0.01);
+    expect(Math.abs(ytm.residualUnrounded.toNumber())).toBeLessThan(0.01);
     const ytc = FixedIncome.yieldToCall({
       ...base,
       cashFlows: [{ paymentDate: "2024-01-01" as never, amount: money("1025") }],

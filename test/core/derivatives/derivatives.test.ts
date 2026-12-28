@@ -82,8 +82,8 @@ describe("Black-Scholes-Merton and option risk", () => {
     const result = Derivatives.blackScholesMertonGreeks(callInput);
     expect(result.delta.toNumber()).toBeCloseTo(0.6368, 3);
     expect(result.gamma.toNumber()).toBeCloseTo(0.01876, 4);
-    expect(result.vegaPerVolatilityUnit.toNumber()).toBeCloseTo(37.52, 1);
-    expect(result.rhoPerRateUnit.toNumber()).toBeCloseTo(53.23, 1);
+    expect(result.vegaPerVolatilityUnit.toMajorDecimal().toNumber()).toBeCloseTo(37.52, 1);
+    expect(result.rhoPerRateUnit.toMajorDecimal().toNumber()).toBeCloseTo(53.23, 1);
     expect(result.thetaPerYear.toMajorDecimal().toNumber()).toBeCloseTo(-6.41, 1);
   });
 
@@ -101,7 +101,7 @@ describe("Black-Scholes-Merton and option risk", () => {
     });
     expect(iv.converged).toBe(true);
     expect(iv.impliedVolatility.toNumber()).toBeCloseTo(0.2, 3);
-    expect(Math.abs(iv.residual.toNumber())).toBeLessThan(0.01);
+    expect(Math.abs(iv.residualUnrounded.toNumber())).toBeLessThan(0.01);
   });
 
   it("rejects impossible option bounds, invalid time, volatility, and currencies", () => {

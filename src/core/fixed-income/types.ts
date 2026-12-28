@@ -81,8 +81,10 @@ export interface BondYieldResult {
   readonly yield: QuantiFiDecimalInstance;
   readonly modelDirtyPrice: MajikMoney;
   readonly targetDirtyPrice: MajikMoney;
-  /** Unrounded model dirty price minus target dirty price. */
-  readonly residual: QuantiFiDecimalInstance;
+  /** Currency-rounded model dirty price less target dirty price. */
+  readonly residual: MajikMoney;
+  /** Exact, unrounded model dirty price less target dirty price. */
+  readonly residualUnrounded: QuantiFiDecimalInstance;
   readonly converged: boolean;
   readonly iterations: number;
   readonly lowerBound: QuantiFiDecimalInstance;

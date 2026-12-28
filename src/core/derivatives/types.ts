@@ -37,10 +37,10 @@ export interface OptionGreeksResult {
   readonly delta: QuantiFiDecimalInstance;
   /** Second derivative of option value with respect to spot price. */
   readonly gamma: QuantiFiDecimalInstance;
-  /** Option-value change for a 1.0 (100 percentage-point) volatility change. */
-  readonly vegaPerVolatilityUnit: QuantiFiDecimalInstance;
-  /** Option-value change for a 1.0 (100 percentage-point) risk-free-rate change. */
-  readonly rhoPerRateUnit: QuantiFiDecimalInstance;
+  /** Option-currency change for a 1.0 (100 percentage-point) volatility change. */
+  readonly vegaPerVolatilityUnit: MajikMoney;
+  /** Option-currency change for a 1.0 (100 percentage-point) risk-free-rate change. */
+  readonly rhoPerRateUnit: MajikMoney;
   /** Calendar-time-passage theta per year, in the option's currency. */
   readonly thetaPerYear: MajikMoney;
 }
@@ -63,8 +63,10 @@ export interface ImpliedVolatilityInput extends Omit<BlackScholesMertonInput, "v
 export interface ImpliedVolatilityResult {
   readonly impliedVolatility: QuantiFiDecimalInstance;
   readonly modelOptionPrice: MajikMoney;
-  /** Unrounded model option value minus supplied market premium. */
-  readonly residual: QuantiFiDecimalInstance;
+  /** Currency-rounded model option value less supplied market premium. */
+  readonly residual: MajikMoney;
+  /** Exact, unrounded model option value less supplied market premium. */
+  readonly residualUnrounded: QuantiFiDecimalInstance;
   readonly converged: boolean;
   readonly iterations: number;
   readonly lowerBound: QuantiFiDecimalInstance;

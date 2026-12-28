@@ -227,8 +227,8 @@ export class Derivatives {
       delta,
       gamma,
       thetaPerYear: decimalToMoney(theta, input.spotPrice.currency.code),
-      vegaPerVolatilityUnit: vega,
-      rhoPerRateUnit: rho,
+      vegaPerVolatilityUnit: decimalToMoney(vega, input.spotPrice.currency.code),
+      rhoPerRateUnit: decimalToMoney(rho, input.spotPrice.currency.code),
     });
   }
 
@@ -278,7 +278,8 @@ export class Derivatives {
     return Object.freeze({
       impliedVolatility: solved.root,
       modelOptionPrice: decimalToMoney(modelPrice, currency),
-      residual: modelPrice.minus(market),
+      residual: decimalToMoney(modelPrice.minus(market), currency),
+      residualUnrounded: modelPrice.minus(market),
       converged: solved.converged,
       iterations: solved.iterations,
       lowerBound: solved.lower,
