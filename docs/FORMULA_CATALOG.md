@@ -366,3 +366,62 @@ Cost classification, inventory policy, relevant range, allocation bases, cost dr
 - SaaS metrics are operational definitions, not accounting recognition rules. Annualized ARR and annual contract value remain distinct. Attribution, cohort dates, and inclusion rules are caller-owned.
 - CAPM basis and beta estimate are caller-owned. WACC uses market-value weights; tax impact is explicit and never inferred.
 - Focused test files are test/core/startup-finance/startup-finance.test.ts, test/core/saas-economics/saas-economics.test.ts, test/core/corporate-finance/corporate-finance.test.ts, and test/public-api.test.ts. They have not been executed in this implementation session.
+
+
+## Phase 6 implementation record — 2026-12-29
+
+**Domains:** Investment, EquityMarkets, Valuation.  
+**Status:** Implemented — validation pending. Source contracts, method JSDoc, formula IDs, focused test files, and root/domain API assertions are present. Test execution, full typecheck/build, and packed-package verification remain pending.
+
+### Investment
+
+| Formula ID | Implemented coverage | Sources |
+|---|---|---|
+| INV.CAGR | Explicit-period CAGR delegated to BasicFinance.cagr to avoid duplicate arithmetic. | S01 |
+| INV.HPR / INV.ROI.TOTAL_RETURN | Holding-period and total investment return from beginning value, ending value, and distributions. | S01, S17 |
+| INV.ROIC / INV.ROE / INV.ROA | Operating and equity/asset returns using caller-defined period numerators and average capital bases. | S15 |
+| INV.TWR.GEOMETRIC | Geometric linking of caller-calculated sub-period returns. | S17, S33 |
+| INV.MWR.XIRR.DATED | Investor-level dated money-weighted return with ending valuation and all discovered XIRR roots. | S01, S17 |
+| INV.SHARPE.EX_POST / INV.TREYNOR | Mean excess return over sample total-risk or caller-supplied beta. | S33, S34, S36 |
+| INV.INFORMATION_RATIO | Mean active return divided by sample tracking error. | S36 |
+| INV.JENSEN_ALPHA | CAPM expected-return difference using caller-supplied beta and benchmark. | S16, S33 |
+| INV.SORTINO.MAR.POPULATION | Target-based Sortino with explicit MAR and downside-deviation denominator convention. | S33, S35 |
+
+### EquityMarkets
+
+| Formula ID | Implemented coverage | Sources |
+|---|---|---|
+| EQ.MARKET_CAPITALIZATION.SHARE_COUNT_BASIS | Price × explicit basic or diluted shares outstanding. | S11, S15 |
+| EQ.RETURN.PRICE_SIMPLE / EQ.RETURN.LOG | Simple price and continuously compounded log returns; dividends excluded. | S15 |
+| EQ.DIVIDEND.PER_SHARE / EQ.DIVIDEND.YIELD.ANNUAL | Caller-selected dividend/share count and explicit trailing/forward annualization basis. | S15 |
+| EQ.EPS.BASIC / EQ.EPS.DILUTED.CALLER_ADJUSTED | EPS arithmetic over supplied numerator and weighted-average basic/diluted shares. | S11 |
+| EQ.MULTIPLE.PRICE_EARNINGS | P/E with explicit trailing/forward, basic/diluted/adjusted earnings basis. | S11, S15 |
+| EQ.VOLATILITY.HISTORICAL.SAMPLE | Sample standard deviation of sequential log returns. | S15, S39 |
+| EQ.VOLATILITY.HISTORICAL.ANNUALIZED | Caller-periodized square-root-of-time annualization, with serial-correlation caveat. | S39 |
+| EQ.BETA.HISTORICAL.SAMPLE | Sample covariance(security, benchmark) / sample benchmark variance. | S15, S16, S34 |
+
+### Valuation
+
+| Formula ID | Implemented coverage | Sources |
+|---|---|---|
+| VAL.NOPAT.TAX_APPLICATION | EBIT less explicit caller-selected TaxApplication calculation. | S07, S15 |
+| VAL.FCFF.OPERATING | NOPAT + D&A − CapEx − increase in net working capital. | S07, S15 |
+| VAL.FCFE.EQUITY | Net income + D&A − CapEx − increase in NWC + net borrowing. | S07, S15 |
+| VAL.TERMINAL.GORDON_GROWTH / VAL.TERMINAL.EXIT_MULTIPLE | Perpetuity-growth terminal value and separately identified exit-multiple value. | S05, S15 |
+| VAL.DCF.FCFF.WACC | Period-one-through-n FCFF and period-n terminal value discounted at explicitly named WACC. | S15 |
+| VAL.DCF.FCFE.COST_OF_EQUITY | Period-one-through-n FCFE and period-n terminal equity value discounted at cost of equity. | S15 |
+| VAL.DDM.MULTI_PERIOD | Forecast per-share dividends and optional terminal share value discounted at per-period cost of equity. | S15 |
+| VAL.DCF.SENSITIVITY.GORDON | Caller-selected FCFF/FCFE sensitivity grid over discount and perpetual growth rates. | S15 |
+| VAL.COMPARABLES.ENTERPRISE_MULTIPLE | Implied enterprise value from selected metric and caller-selected multiple. | S15 |
+| VAL.ENTERPRISE_TO_EQUITY.BRIDGE | EV + cash + non-operating assets − debt − other senior claims. | S15 |
+| VAL.EQUITY.VALUE_PER_SHARE | Equity value divided by explicitly basic or diluted shares outstanding. | S11 |
+
+### Phase 6 convention and validation notes
+
+- Rates/returns are decimal fractions. Return series must be aligned and use consistent periodicity. Sharpe/information ratios use sample standard deviation; Sortino uses sqrt(sum(min(0, r − MAR)^2) / N). No investment ratio is annualized implicitly.
+- CAGR reuses BasicFinance.cagr. MWR reuses the shared dated XIRR scanner and exposes all bounded search candidates; the caller must resolve ambiguity where multiple roots exist.
+- EPS numerator adjustments, dilution schedules, P/E earnings selection, dividends, share classes, market data, benchmarks, return windows, corporate actions, and volatility annualization assumptions are caller-owned.
+- NOPAT and FCFF require non-negative EBIT plus explicit TaxApplication; no loss tax benefit or legal deductibility is inferred. FCFE uses supplied after-tax net income without second tax application.
+- FCFF/WACC yields enterprise value; FCFE/cost-of-equity yields equity value. Forecast entries are periods 1..n and terminal value is measured/discounted at period n. Gordon growth requires discount rate greater than growth.
+- DCF sensitivity keeps derived terminal-value Decimal precision through discounting and rounds only at currency output boundaries. Peer selection and metric normalization remain caller-owned.
+- Focused test files are test/core/investment/investment.test.ts, test/core/equity-markets/equity-markets.test.ts, test/core/valuation/valuation.test.ts, and test/public-api.test.ts. They have not been executed in this implementation session.

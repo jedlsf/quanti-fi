@@ -379,34 +379,33 @@ npm run check
 
 **Validation status:** Source and test files are present; test execution, full typecheck, build, and packed-package verification have not been performed in this session.
 
-## Task 8: Investment, equity markets, and valuation
+## Task 8: Investment, equity markets, and valuation — Phase 6
 
 **Files:**
-- Create: src/core/investment/investment.ts, types.ts, returns.ts, and index.ts.
-- Create: src/core/equity-markets/equity-markets.ts, types.ts, equity-metrics.ts, and index.ts.
-- Create: src/core/valuation/valuation.ts, types.ts, dcf.ts, multiples.ts, terminal-value.ts, and index.ts.
-- Test: test/core/investment/returns.test.ts
-- Test: test/core/equity-markets/equity-metrics.test.ts
-- Test: test/core/valuation/dcf.test.ts
-- Test: test/core/valuation/comparables.test.ts
-- Modify: root/core barrels and package.json.
+- Implement: src/core/investment/investment.ts and types.ts.
+- Implement: src/core/equity-markets/equity-markets.ts and types.ts.
+- Implement: src/core/valuation/valuation.ts and types.ts.
+- Modify: src/core/investment/index.ts, src/core/equity-markets/index.ts, src/core/valuation/index.ts, and test/public-api.test.ts.
+- Test: test/core/investment/investment.test.ts.
+- Test: test/core/equity-markets/equity-markets.test.ts.
+- Test: test/core/valuation/valuation.test.ts.
+- Design: docs/superpowers/specs/2026-12-29-phase-6-investment-equity-valuation-design.md.
+- Plan: docs/superpowers/plans/2026-12-29-phase-6-investment-equity-valuation-implementation-plan.md.
 
 **Interfaces:**
-- Consumes: cash-flow, corporate-finance, statistics, money primitives, and Task 3A TaxApplication for supported tax-adjusted valuation methods.
+- Consumes: MajikMoney/Decimal primitives, BasicFinance.cagr, statistics, dated cash-flow/XIRR, day-count, and explicit TaxApplication.
 - Produces:
-  - Investment ROI/ROIC/ROE/ROA, CAGR, holding-period, time-weighted, and money-weighted return methods.
-  - EquityMarkets EPS, dividend, yield, valuation multiple, beta, and stock metrics.
-  - Valuation DCF, FCFF, FCFE, DDM, terminal value, comparable-company, and sensitivity methods.
-  - Tax-adjusted NOPAT/FCFF and explicitly supported FCFE variants using a named taxable base and a selected TaxApplication or documented scalar tax assumption.
-  - Public signatures: Investment.returnOnInvestment(input: ROIInput): Decimal; compoundAnnualGrowthRate(input: CAGRInput): Decimal; holdingPeriodReturn(input: HoldingPeriodReturnInput): Decimal; riskAdjustedReturn(input: RiskAdjustedReturnInput): Decimal.
-  - Public signatures: EquityMarkets.earningsPerShare(input: EPSInput): Decimal; dividendYield(input: DividendYieldInput): Decimal; priceEarningsRatio(input: PERatioInput): Decimal; beta(input: BetaInput): Decimal.
-  - Public signatures: Valuation.discountedCashFlow(input: DCFInput): ValuationResult; freeCashFlowToFirm(input: FCFFInput): MajikMoney; freeCashFlowToEquity(input: FCFEInput): MajikMoney; terminalValue(input: TerminalValueInput): MajikMoney; comparableValuation(input: ComparableValuationInput): ValuationResult.
+  - Investment CAGR, HPR/ROI, ROIC/ROE/ROA, geometric TWR, dated XIRR-based MWR, Sharpe, Treynor, information ratio, Jensen alpha, and Sortino.
+  - EquityMarkets capitalization, simple/log price returns, DPS, basic/caller-adjusted diluted EPS, explicit-basis P/E and dividend yield, sample historical volatility, annualized volatility, and historical beta.
+  - Valuation NOPAT, FCFF, FCFE, Gordon-growth and exit-multiple terminal values, FCFF/WACC enterprise DCF, FCFE/cost-of-equity equity DCF, DDM, sensitivity, implied multiple EV, EV-to-equity bridge, and implied per-share value.
+- Preserves named enterprise/equity methods, explicit WACC vs cost-of-equity inputs, explicit TaxApplication, named day-count convention, terminal period, share-count and earnings basis.
 
-- [ ] **Step 1: Write** return reconciliation, negative/zero investment, dividend, multiple, DCF, and terminal-value tests.
-- [ ] **Step 2: Run tests** and confirm the methods fail.
-- [ ] **Step 3: Implement** return and valuation calculations using shared dated/periodic cash-flow and discounting primitives.
-- [ ] **Step 4: Verify** enterprise/equity value separation, terminal assumptions, and currency consistency.
-- [ ] **Step 5: Add** the three export paths and commit.
+- [x] **Step 1: Write** reference, reconciliation, date-boundary, currency, zero-risk, sample-denominator, terminal-growth, DCF timing, and EV/equity bridge tests.
+- [x] **Step 2: Implement** the three cohesive domain façades by reusing shared formulas and primitives.
+- [x] **Step 3: Add** typed input/result contracts, JSDoc, formula IDs, and domain barrel exports.
+- [x] **Step 4: Add** root public API assertions and synchronize formula catalogue, roadmap, checklist, README, and masterplan.
+- [ ] **Step 5: Execute** focused Phase 6 tests and resolve all failures.
+- [ ] **Step 6: Run** full typecheck, Vitest, build, and packed-package verification.
 
 ## Task 9: Fixed income and derivatives
 

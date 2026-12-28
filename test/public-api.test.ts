@@ -9,6 +9,9 @@ import { CostAccounting as CostAccountingDomain } from "../src/core/cost-account
 import { StartupFinance as StartupFinanceDomain } from "../src/core/startup-finance/index.js";
 import { SaaSEconomics as SaaSEconomicsDomain } from "../src/core/saas-economics/index.js";
 import { CorporateFinance as CorporateFinanceDomain } from "../src/core/corporate-finance/index.js";
+import { Investment as InvestmentDomain } from "../src/core/investment/index.js";
+import { EquityMarkets as EquityMarketsDomain } from "../src/core/equity-markets/index.js";
+import { Valuation as ValuationDomain } from "../src/core/valuation/index.js";
 import {
   QuantiFi, BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting,
   BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics,
@@ -63,6 +66,9 @@ describe("QuantiFi package public API", () => {
     expect(StartupFinanceDomain).toBe(StartupFinance);
     expect(SaaSEconomicsDomain).toBe(SaaSEconomics);
     expect(CorporateFinanceDomain).toBe(CorporateFinance);
+    expect(InvestmentDomain).toBe(Investment);
+    expect(EquityMarketsDomain).toBe(EquityMarkets);
+    expect(ValuationDomain).toBe(Valuation);
   });
 
   it("exposes the implemented BasicFinance and TimeValueOfMoney formula methods", () => {
@@ -108,4 +114,29 @@ describe("QuantiFi package public API", () => {
     expect(CorporateFinance.unleverBeta).toBeTypeOf("function");
     expect(CorporateFinance.projectNetPresentValue).toBeTypeOf("function");
   });
+  it("exposes implemented Phase 6 investment, equity-market, and valuation formulas", () => {
+    expect(Investment.compoundAnnualGrowthRate).toBeTypeOf("function");
+    expect(Investment.holdingPeriodReturn).toBeTypeOf("function");
+    expect(Investment.timeWeightedReturn).toBeTypeOf("function");
+    expect(Investment.moneyWeightedReturn).toBeTypeOf("function");
+    expect(Investment.sharpeRatio).toBeTypeOf("function");
+    expect(Investment.treynorRatio).toBeTypeOf("function");
+    expect(Investment.informationRatio).toBeTypeOf("function");
+    expect(Investment.sortinoRatio).toBeTypeOf("function");
+    expect(EquityMarkets.marketCapitalization).toBeTypeOf("function");
+    expect(EquityMarkets.basicEarningsPerShare).toBeTypeOf("function");
+    expect(EquityMarkets.priceToEarnings).toBeTypeOf("function");
+    expect(EquityMarkets.dividendYield).toBeTypeOf("function");
+    expect(EquityMarkets.historicalVolatility).toBeTypeOf("function");
+    expect(EquityMarkets.historicalBeta).toBeTypeOf("function");
+    expect(Valuation.freeCashFlowToFirm).toBeTypeOf("function");
+    expect(Valuation.freeCashFlowToEquity).toBeTypeOf("function");
+    expect(Valuation.discountedCashFlowToFirm).toBeTypeOf("function");
+    expect(Valuation.discountedCashFlowToEquity).toBeTypeOf("function");
+    expect(Valuation.dividendDiscountModel).toBeTypeOf("function");
+    expect(Valuation.gordonGrowthTerminalValue).toBeTypeOf("function");
+    expect(Valuation.impliedEnterpriseValueFromMultiple).toBeTypeOf("function");
+    expect(Valuation.enterpriseToEquityValue).toBeTypeOf("function");
+  });
+
 });

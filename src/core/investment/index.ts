@@ -1,2 +1,3 @@
-/** Public Investment domain entrypoint; currently exports its scaffold placeholder only. */
+/** Public Investment domain entrypoint and typed investment-return contracts. */
 export { Investment } from "./investment.js";
+export * from "./types.js";
