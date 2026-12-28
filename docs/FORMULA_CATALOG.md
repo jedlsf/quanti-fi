@@ -542,3 +542,98 @@ Cost classification, inventory policy, relevant range, allocation bases, cost dr
 - These methods do not retrieve market data, infer return frequencies or missing-data policies, build stochastic volatility models, calibrate distributions, perform nonlinear revaluation, or calculate Basel regulatory capital.
 - Focused tests are test/core/quantitative-analysis/quantitative-analysis.test.ts, test/core/portfolio-management/portfolio-management.test.ts, test/core/risk-management/risk-management.test.ts, and test/public-api.test.ts. They have been added but not executed in this implementation session.
 
+
+
+## Phase 9 universal mathematical foundation formula record
+
+Phase 9 publishes broadly reusable mathematical functions. These are distinct from industry/professional domain classes.
+
+### Units and dimensional analysis
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| UNIT.DEFINITION.SI | \`createUnit\`, \`SI_UNITS\` | Immutable unit definition with SI dimension vector, positive scale-to-base and optional affine offset. | S42 |
+| UNIT.QUANTITY.CREATE | \`createQuantity\` | Creates a Decimal-valued quantity with an explicit unit. | S42 |
+| UNIT.CONVERSION | \`convertQuantity\` | Converts through SI base representation: base = value × scale + offset; dimensions must match. | S42 |
+| UNIT.ADD / UNIT.SUBTRACT | \`addQuantities\` / \`subtractQuantities\` | Converts the right operand into the left operand's unit before addition/subtraction. | S42 |
+| UNIT.MULTIPLY / UNIT.DIVIDE | \`multiplyQuantities\` / \`divideQuantities\` | Combines non-affine quantities and adds/subtracts integer dimension powers. | S42 |
+| UNIT.POWER.INTEGER | \`powerUnit\` | Raises a non-affine unit's scale and integer SI dimension powers to an explicit integer exponent. | S42 |
+
+### Calculus and numerical integration
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| CALCULUS.DERIVATIVE.CENTRAL_5 | \`differentiate\` | Five-point central finite-difference estimate of the first derivative using an explicit positive step. | S43 |
+| CALCULUS.DERIVATIVE_SECOND.CENTRAL_5 | \`differentiateSecond\` | Five-point central finite-difference estimate of the second derivative using an explicit positive step. | S43 |
+| CALCULUS.INTEGRAL.TRAPEZOIDAL | \`integrateTrapezoidalFunction\` | Composite trapezoid rule over explicit bounds and interval count. | S43 |
+| CALCULUS.INTEGRAL.SIMPSON_1_3 | \`integrateSimpson\` | Composite Simpson 1/3 rule; interval count must be even. | S43 |
+| CALCULUS.INTEGRAL.TRAPEZOIDAL_SAMPLES | \`integrateTrapezoidalSamples\` | Composite trapezoid rule over equal-length samples with strictly increasing x coordinates. | S43 |
+
+### Interpolation and curves
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| INTERPOLATION.LINEAR | \`linearInterpolate\` | Linear interpolation between strictly increasing knots; extrapolation is explicit. | S43 |
+| INTERPOLATION.LOG_LINEAR | \`logLinearInterpolate\` | Linear interpolation in logarithmic y-space; all y knots must be positive. | S43 |
+| CURVE.SCALAR.GENERIC | \`Curve.create\`, \`Curve.valueAt\` | Immutable 1-D scalar curve using selected interpolation and explicit extrapolation. | S43 |
+
+### Bounded scalar optimization
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| OPTIMIZATION.GOLDEN_SECTION.MIN | \`minimizeBounded\` | Bounded golden-section minimization of a caller-supplied unimodal scalar objective. | S45 |
+| OPTIMIZATION.GOLDEN_SECTION.MAX | \`maximizeBounded\` | Bounded golden-section maximization using reversed objective ordering. | S45 |
+
+### Descriptive statistics
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| STATS.SUM | \`sum\` | Decimal sum of a non-empty observation set. | S44 |
+| STATS.MIN / STATS.MAX / STATS.RANGE | \`minimum\` / \`maximum\` / \`range\` | Extrema and maximum minus minimum. | S44 |
+| STATS.MEAN.GEOMETRIC | \`geometricMean\` | Exponential of mean natural logarithms; strictly positive observations required. | S44 |
+| STATS.MEAN.HARMONIC | \`harmonicMean\` | Count divided by reciprocal sum; strictly positive observations required. | S44 |
+| STATS.MEAN_ABSOLUTE_DEVIATION | \`meanAbsoluteDeviation\` | Mean absolute distance from arithmetic mean; population denominator. | S44 |
+| STATS.SKEWNESS.POPULATION | \`populationSkewness\` | Third central moment divided by population standard deviation cubed. | S44 |
+| STATS.SKEWNESS.SAMPLE_ADJUSTED | \`sampleSkewness\` | Adjusted Fisher–Pearson sample skewness with finite-sample factor. | S44 |
+| STATS.KURTOSIS.EXCESS_POPULATION | \`populationExcessKurtosis\` | Fourth central moment divided by population variance squared, less three. | S44 |
+| STATS.KURTOSIS.EXCESS_SAMPLE | \`sampleExcessKurtosis\` | Unbiased Fisher excess-kurtosis estimator for at least four observations. | S44 |
+| STATS.Z_SCORE | \`zScore\` | Observation minus explicit center divided by strictly positive standard deviation. | S44 |
+
+### Probability distributions
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| PROB.BERNOULLI.PMF | \`bernoulliProbability\` | Probability mass for outcome zero or one with explicit success probability. | S44 |
+| PROB.LOGNORMAL.PDF | \`lognormalProbabilityDensity\` | Lognormal density for positive observation and explicit log-space parameters. | S44 |
+| PROB.UNIFORM.PDF / PROB.UNIFORM.CDF | \`uniformProbabilityDensity\` / \`uniformCumulativeProbability\` | Continuous uniform density/CDF over explicit finite bounds. | S44 |
+| PROB.EXPONENTIAL.PDF / PROB.EXPONENTIAL.CDF | \`exponentialProbabilityDensity\` / \`exponentialCumulativeProbability\` | Exponential density/CDF for positive rate and non-negative support. | S44 |
+| PROB.BINOMIAL.CDF | \`binomialCumulativeProbability\` | Sum of binomial masses from zero through an integer cutoff. | S44 |
+| PROB.POISSON.CDF | \`poissonCumulativeProbability\` | Sum of Poisson masses from zero through an integer cutoff. | S44 |
+| PROB.NORMAL.QUANTILE | \`normalQuantile\` | Bounded inverse of the existing approximate normal CDF; inherits its error and supported range. | S24, S43 |
+
+### Vector and matrix foundations
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| LA.VECTOR.ADD / LA.VECTOR.SUBTRACT | \`addVectors\` / \`subtractVectors\` | Element-wise arithmetic for equal-length non-empty vectors. | S43 |
+| LA.VECTOR.SCALE | \`scaleVector\` | Multiplies vector elements by an explicit Decimal scalar. | S43 |
+| LA.VECTOR.DOT | \`dotProduct\` | Sum of pairwise products for equal-length vectors. | S43 |
+| LA.VECTOR.NORM | \`vectorNorm\` | L1, L2 or infinity norm of a non-empty vector. | S43 |
+| LA.MATRIX.ADD / LA.MATRIX.SUBTRACT / LA.MATRIX.SCALE | \`addMatrices\` / \`subtractMatrices\` / \`scaleMatrix\` | Element-wise operations for dimension-compatible matrices. | S43 |
+| LA.MATRIX.TRACE | \`trace\` | Sum of diagonal entries of a square matrix. | S43 |
+| LA.MATRIX.RANK | \`matrixRank\` | Partial-pivot elimination with explicit scale-relative tolerance. | S43 |
+| LA.MATRIX.CHOLESKY | \`choleskyDecomposition\` | Lower-triangular Cholesky factorization for symmetric positive-definite matrices. | S43 |
+
+### Phase 9 convention and validation notes
+
+- QuantiFi supports seven SI base dimensions: length, mass, time, electric current, thermodynamic temperature, amount of substance and luminous intensity. The starter catalogue has selected SI/derived units only, not every SI and non-SI unit.
+- Unit scales and affine offsets are explicit. Celsius/Fahrenheit conversions use kelvin as the base; affine temperature points cannot be added or composed multiplicatively, while subtracting compatible affine points returns a non-affine interval unit. Currency is not a physical dimension and remains MajikMoney-only.
+- Equal dimension vectors are necessary for addition/subtraction but do not imply identical physical meaning (for example, energy and torque). Semantic quantity kinds are not inferred.
+- Finite differences and quadrature are numerical approximations. Step size, bounds and interval count are caller-supplied; Simpson 1/3 requires an even interval count. No adaptive error estimator is provided.
+- Linear/log-linear interpolation requires at least two strictly increasing knots. Extrapolation is explicitly selected. Log-linear interpolation requires positive y-values. Generic Curve does not calibrate, smooth, bootstrap or fetch data.
+- Golden-section optimization assumes a unimodal objective over the supplied interval. It returns a final bracket, iterations and convergence flag; global optimality is not certified.
+- Geometric/harmonic means require strictly positive observations. Population/sample skewness and excess kurtosis have explicitly named estimators and reject zero variance. Sample skewness requires at least three observations; sample excess kurtosis at least four. MAD is measured around arithmetic mean with denominator N.
+- Probability methods enforce support and parameter constraints. Binomial/Poisson cumulative loops are bounded. Normal quantile inherits the shared approximate CDF and is bounded away from probabilities 0 and 1.
+- Matrix rank uses a relative tolerance. Cholesky requires symmetric positive-definite input and rejects semidefinite matrices. Vector/matrix operations use Decimal and do not mutate inputs.
+- Phase 9 does not imply symbolic algebra, complex arithmetic, automatic differentiation, tensor calculus, adaptive quadrature, splines, ODE/PDE solvers, parameter estimation, robust inference, sparse solvers, SVD/eigenvalue public APIs, condition numbers, multivariate global optimization or a complete units registry. These remain candidates for later formula-research phases.
+

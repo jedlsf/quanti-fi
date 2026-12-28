@@ -2,8 +2,9 @@ import { QuantiFiDecimal, type QuantiFiDecimalInstance } from "../numeric/decima
 import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { mean, variance } from "../statistics/statistics.js";
-import { normalCumulativeProbability as sharedNormalCumulativeProbability, normalProbabilityDensity } from "../probability/distributions.js";
-import { solveBisection } from "../solvers/root-finding.js";
+import { bernoulliProbability as sharedBernoulliProbability, lognormalProbabilityDensity as sharedLognormalProbabilityDensity, normalCumulativeProbability as sharedNormalCumulativeProbability, normalProbabilityDensity, normalQuantile as sharedNormalQuantile } from "../probability/distributions.js";
+import { integrateTrapezoidalSamples as sharedIntegrateTrapezoidalSamples } from "../calculus/calculus.js";
+import { minimizeBounded } from "../optimization/optimization.js";
 import type {
   GeometricBrownianMotionInput,
   GeometricBrownianMotionResult,
@@ -79,10 +80,7 @@ export class QuantitativeAnalysis {
    * @param probability Success probability in [0, 1].
    */
   public static bernoulliProbability(outcome: 0 | 1, probability: DecimalInput): QuantiFiDecimalInstance {
-    const p = toDecimal(probability);
-    if (p.lt(0) || p.gt(1)) throw new QuantiFiError("INVALID_ARGUMENT", "probability must be in [0, 1].");
-    if (outcome !== 0 && outcome !== 1) throw new QuantiFiError("INVALID_ARGUMENT", "outcome must be zero or one.");
-    return outcome === 1 ? p : new QuantiFiDecimal(1).minus(p);
+    return sharedBernoulliProbability(outcome, probability);
   }
 
   /**
@@ -97,12 +95,7 @@ export class QuantitativeAnalysis {
     logMean: DecimalInput,
     logStandardDeviation: DecimalInput,
   ): QuantiFiDecimalInstance {
-    const x = toDecimal(value);
-    const sigma = toDecimal(logStandardDeviation);
-    if (!x.gt(0) || !sigma.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "value and logStandardDeviation must be positive.");
-    const z = x.ln().minus(toDecimal(logMean)).div(sigma);
-    const denominator = sigma.mul(x).mul("2.5066282746310005024157652848110452530069867406099");
-    return z.pow(2).div(-2).exp().div(denominator);
+    return sharedLognormalProbabilityDensity(value, logMean, logStandardDeviation);
   }
 
   /**
@@ -112,17 +105,7 @@ export class QuantitativeAnalysis {
    * @remarks The result inherits the shared normal CDF's approximately 8e-8 absolute probability error.
    */
   public static normalQuantile(probability: DecimalInput): QuantiFiDecimalInstance {
-    const p = toDecimal(probability);
-    if (!p.gt("1e-8") || !p.lt("0.99999999")) {
-      throw new QuantiFiError("INVALID_ARGUMENT", "probability must be greater than 1e-8 and less than 1 - 1e-8.");
-    }
-    const result = solveBisection(
-      (z) => sharedNormalCumulativeProbability(z).minus(p),
-      -8,
-      8,
-      { tolerance: "1e-16", maxIterations: 200 },
-    );
-    return result.root;
+    return sharedNormalQuantile(probability);
   }
 
   /** Delegates to the shared normal density primitive without changing its documented approximation policy. */
@@ -343,18 +326,7 @@ export class QuantitativeAnalysis {
    * @param input Equal-length x/y arrays with strictly increasing x coordinates.
    */
   public static integrateTrapezoidal(input: TrapezoidalIntegrationInput): QuantiFiDecimalInstance {
-    if (!Array.isArray(input.x) || !Array.isArray(input.y) || input.x.length < 2 || input.x.length !== input.y.length) {
-      throw new QuantiFiError("INVALID_ARGUMENT", "Trapezoidal integration requires equal x/y arrays with at least two points.");
-    }
-    const x = input.x.map(toDecimal);
-    const y = input.y.map(toDecimal);
-    let area = new QuantiFiDecimal(0);
-    for (let index = 1; index < x.length; index += 1) {
-      const width = x[index].minus(x[index - 1]);
-      if (!width.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "x coordinates must be strictly increasing.", { index });
-      area = area.add(y[index - 1].add(y[index]).mul(width).div(2));
-    }
-    return area;
+    return sharedIntegrateTrapezoidalSamples(input.x, input.y);
   }
 
   /**
@@ -364,44 +336,19 @@ export class QuantitativeAnalysis {
    * @remarks The method assumes a unimodal objective over the supplied interval; that condition is not inferred.
    */
   public static minimizeScalar(input: GoldenSectionMinimizationInput): GoldenSectionMinimizationResult {
-    let lower = toDecimal(input.lowerBound);
-    let upper = toDecimal(input.upperBound);
-    if (!lower.lt(upper)) throw new QuantiFiError("INVALID_ARGUMENT", "lowerBound must be less than upperBound.");
-    const tolerance = toDecimal(input.tolerance ?? "1e-12");
-    if (!tolerance.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "tolerance must be positive.");
-    const maxIterations = input.maxIterations ?? 500;
-    assertCount(maxIterations, "maxIterations", 1, 10_000);
-    const ratio = new QuantiFiDecimal("0.61803398874989484820458683436563811772030917980576");
-    let left = upper.minus(ratio.mul(upper.minus(lower)));
-    let right = lower.add(ratio.mul(upper.minus(lower)));
-    let leftValue = toDecimal(input.objective(left));
-    let rightValue = toDecimal(input.objective(right));
-    let iterations = 0;
-    while (iterations < maxIterations && upper.minus(lower).gt(tolerance)) {
-      if (leftValue.lte(rightValue)) {
-        upper = right;
-        right = left;
-        rightValue = leftValue;
-        left = upper.minus(ratio.mul(upper.minus(lower)));
-        leftValue = toDecimal(input.objective(left));
-      } else {
-        lower = left;
-        left = right;
-        leftValue = rightValue;
-        right = lower.add(ratio.mul(upper.minus(lower)));
-        rightValue = toDecimal(input.objective(right));
-      }
-      iterations += 1;
-    }
-    const argmin = leftValue.lte(rightValue) ? left : right;
-    const minimumValue = leftValue.lte(rightValue) ? leftValue : rightValue;
+    const result = minimizeBounded(
+      input.objective,
+      input.lowerBound,
+      input.upperBound,
+      { tolerance: input.tolerance, maxIterations: input.maxIterations },
+    );
     return Object.freeze({
-      argmin,
-      minimumValue,
-      converged: upper.minus(lower).lte(tolerance),
-      iterations,
-      lowerBound: lower,
-      upperBound: upper,
+      argmin: result.argmin,
+      minimumValue: result.minimumValue,
+      converged: result.converged,
+      iterations: result.iterations,
+      lowerBound: result.lowerBound,
+      upperBound: result.upperBound,
     });
   }
 }

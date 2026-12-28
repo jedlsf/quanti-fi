@@ -373,3 +373,37 @@ Source tiers indicate authority for the stated subject, not blanket authority fo
 - Legally regulated functions must carry jurisdiction and source-version identifiers.
 - Recheck official sources before releases that change standard-driven calculations.
 - Retain historic convention support where existing contracts require it; never reinterpret past instruments under a newer convention without an explicit valuation-date or migration policy.
+
+
+### S42 — BIPM, The International System of Units (SI), 9th edition (updated 2026)
+
+- **Tier:** 1 — international measurement system.
+- **Links:** [SI Brochure, 9th edition updated in 2026](https://www.bipm.org/en/publications/si-brochure), [seven SI base units](https://www.bipm.org/en/measurement-units/si-base-units).
+- **Domains:** Universal mathematical foundations, units and dimensional analysis.
+- **Use:** Seven SI base quantities and units, coherent derived-unit relationships, and Celsius temperature definition/relationship to kelvin.
+- **Limit:** Unit dimensions alone do not identify the physical quantity or semantic context. The Phase 9 unit catalogue is intentionally incomplete and does not claim to implement all SI and non-SI units.
+
+### S43 — NIST Digital Library of Mathematical Functions, Chapter 3: Numerical Methods
+
+- **Tier:** 3 — national metrology/science reference.
+- **Links:** [Linear algebra §3.2](https://dlmf.nist.gov/3.2), [interpolation §3.3](https://dlmf.nist.gov/3.3), [differentiation §3.4](https://dlmf.nist.gov/3.4), [quadrature §3.5](https://dlmf.nist.gov/3.5).
+- **Domains:** Universal mathematical foundations: calculus, interpolation, linear algebra and numerical methods.
+- **Use:** Numerical differentiation on equally spaced nodes, linear interpolation, composite trapezoidal and Simpson quadrature, Gaussian elimination and vector norms.
+- **Limit:** QuantiFi implements selected numerical primitives only; this reference covers many methods beyond Phase 9.
+
+### S44 — NIST/SEMATECH e-Handbook of Statistical Methods
+
+- **Tier:** 3 — national metrology/statistics institute.
+- **Links:** [Measures of location](https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm), [measures of skewness and kurtosis](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35b.htm), [binomial distribution](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm), [uniform distribution](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3662.htm).
+- **Domains:** Universal mathematical foundations: Statistics and Probability.
+- **Use:** Statistical location, skewness/kurtosis interpretation, and probability-distribution definitions.
+- **Limit:** Estimator and sample/population conventions must be read in context; QuantiFi names its own formulas and denominator policies.
+
+### S45 — GNU Scientific Library Reference Manual, One-dimensional Minimization
+
+- **Tier:** 3 — numerical software technical reference.
+- **Link:** [Minimization algorithms](https://www.gnu.org/software/gsl/doc/html/min.html).
+- **Domains:** Universal mathematical foundations: Optimization.
+- **Use:** Golden-section minimization, interval reduction and convergence behavior.
+- **Limit:** A reference algorithm does not prove an arbitrary objective is unimodal. QuantiFi returns bounded-search diagnostics and leaves objective assumptions to the caller.
+

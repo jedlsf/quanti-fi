@@ -22,7 +22,10 @@ import {
   BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics,
   CorporateFinance, Valuation, Investment, EquityMarkets, FixedIncome,
   Derivatives, PortfolioManagement, QuantitativeAnalysis, RiskManagement,
-  Tax, TaxProfile, TaxContext,
+  Tax, TaxProfile, TaxContext, SI_UNITS, Curve, createUnit, createQuantity, convertQuantity,
+  differentiate, differentiateSecond, integrateSimpson, linearInterpolate, logLinearInterpolate,
+  minimizeBounded, maximizeBounded, geometricMean, sampleExcessKurtosis, normalQuantile,
+  matrixRank, choleskyDecomposition,
 } from "../src/index.js";
 
 describe("QuantiFi package public API", () => {
@@ -34,6 +37,34 @@ describe("QuantiFi package public API", () => {
       PortfolioManagement, QuantitativeAnalysis, RiskManagement, Tax, TaxProfile, TaxContext,
     ];
     expect(values.every((value) => typeof value === "function")).toBe(true);
+  });
+
+  it("exposes reusable mathematical foundations through the root API and QuantiFi namespace", () => {
+    const namespaces = [
+      QuantiFi.Numeric, QuantiFi.Statistics, QuantiFi.Probability, QuantiFi.LinearAlgebra,
+      QuantiFi.Solvers, QuantiFi.Units, QuantiFi.Calculus, QuantiFi.Interpolation,
+      QuantiFi.Optimization, QuantiFi.Curves, QuantiFi.Dates, QuantiFi.Rates,
+      QuantiFi.CashFlow, QuantiFi.Modeling,
+    ];
+    expect(namespaces.every((value) => typeof value === "object")).toBe(true);
+    expect(QuantiFi.Units.createUnit).toBe(createUnit);
+    expect(QuantiFi.Units.SI_UNITS).toBe(SI_UNITS);
+    expect(QuantiFi.Curves.Curve).toBe(Curve);
+    expect(createUnit).toBeTypeOf("function");
+    expect(createQuantity).toBeTypeOf("function");
+    expect(convertQuantity).toBeTypeOf("function");
+    expect(differentiate).toBeTypeOf("function");
+    expect(differentiateSecond).toBeTypeOf("function");
+    expect(integrateSimpson).toBeTypeOf("function");
+    expect(linearInterpolate).toBeTypeOf("function");
+    expect(logLinearInterpolate).toBeTypeOf("function");
+    expect(minimizeBounded).toBeTypeOf("function");
+    expect(maximizeBounded).toBeTypeOf("function");
+    expect(geometricMean).toBeTypeOf("function");
+    expect(sampleExcessKurtosis).toBeTypeOf("function");
+    expect(normalQuantile).toBeTypeOf("function");
+    expect(matrixRank).toBeTypeOf("function");
+    expect(choleskyDecomposition).toBeTypeOf("function");
   });
 
   it("exposes identical domain class references through QuantiFi", () => {

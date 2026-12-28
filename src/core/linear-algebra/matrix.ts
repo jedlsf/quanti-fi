@@ -157,3 +157,148 @@ export function solveLinearSystem(matrix: MatrixInput, vector: readonly DecimalI
 
   return solution;
 }
+
+
+function vectorValues(input: readonly DecimalInput[]): QuantiFiDecimalInstance[] {
+  if (!Array.isArray(input) || input.length === 0) throw new QuantiFiError("INVALID_ARGUMENT", "Vector must contain at least one value.");
+  return input.map(toDecimal);
+}
+
+/** Adds two vectors of equal, non-zero length. */
+export function addVectors(left: readonly DecimalInput[], right: readonly DecimalInput[]): QuantiFiDecimalInstance[] {
+  const a = vectorValues(left);
+  const b = vectorValues(right);
+  if (a.length !== b.length) throw new QuantiFiError("INVALID_MATRIX", "Vector dimensions must match.");
+  return a.map((value, index) => value.add(b[index]));
+}
+
+/** Subtracts two vectors of equal, non-zero length. */
+export function subtractVectors(left: readonly DecimalInput[], right: readonly DecimalInput[]): QuantiFiDecimalInstance[] {
+  const a = vectorValues(left);
+  const b = vectorValues(right);
+  if (a.length !== b.length) throw new QuantiFiError("INVALID_MATRIX", "Vector dimensions must match.");
+  return a.map((value, index) => value.minus(b[index]));
+}
+
+/** Multiplies every vector element by a Decimal scalar. */
+export function scaleVector(vector: readonly DecimalInput[], scalar: DecimalInput): QuantiFiDecimalInstance[] {
+  const factor = toDecimal(scalar);
+  return vectorValues(vector).map((value) => value.mul(factor));
+}
+
+/** Computes the Euclidean inner product of two equal-length vectors. */
+export function dotProduct(left: readonly DecimalInput[], right: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  const a = vectorValues(left);
+  const b = vectorValues(right);
+  if (a.length !== b.length) throw new QuantiFiError("INVALID_MATRIX", "Vector dimensions must match.");
+  return a.reduce((total, value, index) => total.add(value.mul(b[index])), new QuantiFiDecimal(0));
+}
+
+/** Computes the L1, L2, or infinity norm of a non-empty vector. */
+export function vectorNorm(vector: readonly DecimalInput[], order: 1 | 2 | "infinity" = 2): QuantiFiDecimalInstance {
+  const values = vectorValues(vector);
+  if (order === 1) return values.reduce((total, value) => total.add(value.abs()), new QuantiFiDecimal(0));
+  if (order === "infinity") {
+    return values.reduce((maximum, value) => value.abs().gt(maximum) ? value.abs() : maximum, new QuantiFiDecimal(0));
+  }
+  return values.reduce((total, value) => total.add(value.pow(2)), new QuantiFiDecimal(0)).sqrt();
+}
+
+/** Adds two matrices with identical rectangular dimensions. */
+export function addMatrices(leftInput: MatrixInput, rightInput: MatrixInput): QuantiFiDecimalInstance[][] {
+  const left = matrixFrom(leftInput);
+  const right = matrixFrom(rightInput);
+  if (left.length !== right.length || left[0].length !== right[0].length) throw new QuantiFiError("INVALID_MATRIX", "Matrix dimensions must match for addition.");
+  return left.map((row, index) => row.map((value, column) => value.add(right[index][column])));
+}
+
+/** Subtracts two matrices with identical rectangular dimensions. */
+export function subtractMatrices(leftInput: MatrixInput, rightInput: MatrixInput): QuantiFiDecimalInstance[][] {
+  const left = matrixFrom(leftInput);
+  const right = matrixFrom(rightInput);
+  if (left.length !== right.length || left[0].length !== right[0].length) throw new QuantiFiError("INVALID_MATRIX", "Matrix dimensions must match for subtraction.");
+  return left.map((row, index) => row.map((value, column) => value.minus(right[index][column])));
+}
+
+/** Multiplies every matrix entry by a Decimal scalar. */
+export function scaleMatrix(input: MatrixInput, scalar: DecimalInput): QuantiFiDecimalInstance[][] {
+  const matrix = matrixFrom(input);
+  const factor = toDecimal(scalar);
+  return matrix.map((row) => row.map((value) => value.mul(factor)));
+}
+
+/** Computes the trace of a square matrix. */
+export function trace(input: MatrixInput): QuantiFiDecimalInstance {
+  const matrix = matrixFrom(input);
+  if (matrix.some((row) => row.length !== matrix.length)) throw new QuantiFiError("INVALID_MATRIX", "Trace requires a square matrix.");
+  return matrix.reduce((total, row, index) => total.add(row[index]), new QuantiFiDecimal(0));
+}
+
+/**
+ * Estimates matrix rank with partial pivoting and a scale-relative tolerance.
+ * The tolerance is relative to the largest absolute matrix entry.
+ */
+export function matrixRank(input: MatrixInput, tolerance: DecimalInput = "1e-20"): number {
+  const matrix = matrixFrom(input);
+  const relativeTolerance = toDecimal(tolerance);
+  if (!relativeTolerance.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "Rank tolerance must be positive.");
+  const scale = matrix.reduce((maximum, row) => row.reduce((rowMaximum, value) => value.abs().gt(rowMaximum) ? value.abs() : rowMaximum, maximum), new QuantiFiDecimal(0));
+  if (scale.isZero()) return 0;
+  const threshold = scale.mul(relativeTolerance);
+  const rows = matrix.length;
+  const columns = matrix[0].length;
+  let rank = 0;
+  for (let column = 0; column < columns && rank < rows; column += 1) {
+    let pivot = rank;
+    for (let row = rank + 1; row < rows; row += 1) {
+      if (matrix[row][column].abs().gt(matrix[pivot][column].abs())) pivot = row;
+    }
+    if (matrix[pivot][column].abs().lte(threshold)) continue;
+    [matrix[pivot], matrix[rank]] = [matrix[rank], matrix[pivot]];
+    const pivotValue = matrix[rank][column];
+    for (let row = rank + 1; row < rows; row += 1) {
+      const factor = matrix[row][column].div(pivotValue);
+      for (let next = column; next < columns; next += 1) {
+        matrix[row][next] = matrix[row][next].minus(factor.mul(matrix[rank][next]));
+      }
+    }
+    rank += 1;
+  }
+  return rank;
+}
+
+/**
+ * Computes the lower-triangular Cholesky factor for a symmetric positive-definite matrix.
+ * Tolerance is relative to the largest absolute matrix entry; semidefinite matrices are rejected.
+ */
+export function choleskyDecomposition(input: MatrixInput, tolerance: DecimalInput = "1e-20"): QuantiFiDecimalInstance[][] {
+  const matrix = matrixFrom(input);
+  const size = matrix.length;
+  if (matrix.some((row) => row.length !== size)) throw new QuantiFiError("INVALID_MATRIX", "Cholesky decomposition requires a square matrix.");
+  const relativeTolerance = toDecimal(tolerance);
+  if (!relativeTolerance.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "Cholesky tolerance must be positive.");
+  const scale = matrix.reduce((maximum, row) => row.reduce((rowMaximum, value) => value.abs().gt(rowMaximum) ? value.abs() : rowMaximum, maximum), new QuantiFiDecimal(0));
+  if (scale.isZero()) throw new QuantiFiError("NOT_POSITIVE_DEFINITE", "Zero matrix is not positive definite.");
+  const threshold = scale.mul(relativeTolerance);
+  for (let row = 0; row < size; row += 1) {
+    for (let column = row + 1; column < size; column += 1) {
+      if (matrix[row][column].minus(matrix[column][row]).abs().gt(threshold)) {
+        throw new QuantiFiError("INVALID_MATRIX", "Cholesky decomposition requires a symmetric matrix.", { row, column });
+      }
+    }
+  }
+  const lower = Array.from({ length: size }, () => Array.from({ length: size }, () => new QuantiFiDecimal(0)));
+  for (let row = 0; row < size; row += 1) {
+    for (let column = 0; column <= row; column += 1) {
+      let residual = matrix[row][column];
+      for (let k = 0; k < column; k += 1) residual = residual.minus(lower[row][k].mul(lower[column][k]));
+      if (row === column) {
+        if (residual.lte(threshold)) throw new QuantiFiError("NOT_POSITIVE_DEFINITE", "Matrix must be positive definite.", { pivot: row, residual: residual.toString() });
+        lower[row][column] = residual.sqrt();
+      } else {
+        lower[row][column] = residual.div(lower[column][column]);
+      }
+    }
+  }
+  return lower;
+}

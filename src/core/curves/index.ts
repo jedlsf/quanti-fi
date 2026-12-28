@@ -1,2 +1,3 @@
-/** Term structures, discount factors, and curve primitives. This barrel is intentionally empty in the foundation scaffold. */
-export {};
+/** Public generic curve primitives. */
+export { Curve } from "./curve.js";
+export type { ExtrapolationPolicy, InterpolationMethod, InterpolationPoint } from "../interpolation/types.js";

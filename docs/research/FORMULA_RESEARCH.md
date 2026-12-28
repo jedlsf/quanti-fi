@@ -1339,3 +1339,44 @@ The Phase 8 domains implement a deliberately bounded subset of the quantitative 
 
 The implementation does not imply a general-purpose statistical-distribution catalogue, stochastic volatility/calibration engine, market-data pipeline, portfolio holdings system, nonlinear valuation engine, or regulatory capital calculation. Those boundaries preserve the distinction between a formula library and a market/risk platform.
 
+
+
+## Phase 9 universal mathematical foundation research and implementation notes
+
+Phase 9 publishes general-purpose mathematics that current and future industry-oriented domains can share. It does not turn the financial domains into universal application engines.
+
+### Units and dimensional analysis
+
+The foundation uses the seven SI base dimensions described by BIPM (S42): length, mass, time, electric current, thermodynamic temperature, amount of substance and luminous intensity. A dimension vector stores integer powers of these bases. A UnitDefinition specifies a positive multiplicative scale to SI base representation and an optional affine offset. Conversion is through the base representation. Physical quantities are separate from currency; money is MajikMoney and is not an SI dimension.
+
+Dimension-vector equality is necessary for addition/subtraction but is not sufficient to establish semantic quantity equivalence. For example, energy and torque share dimensions but have different physical meanings. Phase 9 checks dimensional compatibility; it does not infer semantic quantity kinds. Affine temperatures (Celsius/Fahrenheit) can be converted. Absolute affine points cannot be added; subtracting two compatible affine points returns a non-affine interval quantity. Affine units are excluded from multiplication and division.
+
+### Numerical calculus and quadrature
+
+The calculus layer exposes central finite-difference first and second derivatives using explicit positive step sizes. These are approximations that may exhibit truncation and cancellation error; they are not symbolic or automatic differentiation. NIST DLMF §3.4 (S43) documents numerical differentiation from equally spaced nodes, including multipoint formulas.
+
+Tabulated and functional integration expose composite trapezoidal rules; functional integration also exposes composite Simpson 1/3. Simpson's interval count must be even. NIST DLMF §3.5 (S43) gives composite trapezoidal and Simpson formulas and classical error terms. Phase 9 does not estimate an error bound or adapt interval count; bounds and intervals are caller-supplied.
+
+### Interpolation and generic curves
+
+The interpolation layer requires at least two strictly increasing x knots. Linear interpolation uses the affine blend between neighboring values. Log-linear interpolation applies linear interpolation to logarithms of positive y values and exponentiates. NIST DLMF §3.3 (S43) describes Lagrange interpolation and the linear interpolation special case. Extrapolation is explicit: reject, extend the end-segment line or hold the endpoint constant.
+
+Curve is an immutable one-dimensional wrapper over those primitives. It does not imply market-curve calibration, smoothing, bootstrapping, discounting, rate compounding or market data. Existing FixedIncome DiscountCurve remains a domain-specific API.
+
+### Scalar optimization
+
+The generic optimizer performs bounded golden-section minimization/maximization. The caller supplies a closed interval and objective. The algorithm assumes a unimodal objective in that interval; QuantiFi cannot prove the condition and does not claim global optimality. The final bracket, iteration count and convergence status are returned. GSL technical documentation S45 describes golden-section interval reduction and its convergence behavior.
+
+### Statistics and probability
+
+The shared statistics API distinguishes population moments from sample estimators. Population skewness uses the third central moment divided by the population standard deviation cubed. Sample skewness uses the adjusted Fisher–Pearson correction and requires at least three observations. Population excess kurtosis subtracts three from the fourth standardized central moment; sample excess kurtosis uses a finite-sample correction and requires at least four observations. Constant samples are rejected for skewness/kurtosis because standardization is undefined. Geometric and harmonic means require strictly positive data. NIST/SEMATECH S44 gives background definitions and cautions for skewness/kurtosis and descriptive statistics.
+
+Probability coverage adds Bernoulli, lognormal, continuous uniform and exponential density/CDF functions and binomial/Poisson cumulative probabilities. Discrete CDF functions use direct bounded recurrence/summation and enforce safe work limits. Support and parameter domains are explicit. Normal quantile delegates to the shared approximate normal CDF and inherits its approximation and supported probability range.
+
+### Linear algebra
+
+Vector and matrix helpers operate on Decimal values, validate dimensions and do not mutate inputs. Vector norms implement L1, L2 and infinity norms. Matrix rank uses caller-selected relative tolerance and partial pivoting. Cholesky returns a lower-triangular factor only for symmetric positive-definite matrices; semidefinite matrices with zero pivots are rejected. NIST DLMF §3.2 (S43) provides numerical linear algebra context, including partial-pivot Gaussian elimination and vector norms.
+
+### Phase 9 scope limits
+
+Phase 9 does not include symbolic algebra, complex arithmetic, automatic differentiation, tensor calculus, adaptive quadrature, arbitrary spline families, ODE/PDE solvers, distribution parameter fitting, robust statistical inference, sparse/multifrontal solvers, QR/SVD/eigenvalue decompositions as a general public API, condition-number estimation, multivariate global optimization, or a comprehensive physical-units registry. These remain candidates for later mathematical formula research and will be prioritized by broad reuse across industry engines.

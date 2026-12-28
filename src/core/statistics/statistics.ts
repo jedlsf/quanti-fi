@@ -127,3 +127,99 @@ export function correlation(
     );
   return cov.div(sx.mul(sy));
 }
+
+
+/** Sums a non-empty collection without converting values through binary floating point. */
+export function sum(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  return valuesOf(values).reduce((total, value) => total.add(value), new QuantiFiDecimal(0));
+}
+
+/** Returns the minimum observation from a non-empty collection. */
+export function minimum(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  return valuesOf(values).reduce((result, value) => value.lt(result) ? value : result);
+}
+
+/** Returns the maximum observation from a non-empty collection. */
+export function maximum(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  return valuesOf(values).reduce((result, value) => value.gt(result) ? value : result);
+}
+
+/** Returns maximum minus minimum for a non-empty collection. */
+export function range(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  return maximum(values).minus(minimum(values));
+}
+
+/** Computes the geometric mean; all observations must be strictly positive. */
+export function geometricMean(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  const items = valuesOf(values);
+  if (items.some((value) => !value.gt(0))) {
+    throw new QuantiFiError("INVALID_ARGUMENT", "Geometric mean requires strictly positive observations.");
+  }
+  return items.reduce((total, value) => total.add(value.ln()), new QuantiFiDecimal(0)).div(items.length).exp();
+}
+
+/** Computes the harmonic mean; all observations must be strictly positive. */
+export function harmonicMean(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  const items = valuesOf(values);
+  if (items.some((value) => !value.gt(0))) {
+    throw new QuantiFiError("INVALID_ARGUMENT", "Harmonic mean requires strictly positive observations.");
+  }
+  const reciprocalSum = items.reduce((total, value) => total.add(new QuantiFiDecimal(1).div(value)), new QuantiFiDecimal(0));
+  return new QuantiFiDecimal(items.length).div(reciprocalSum);
+}
+
+/** Computes the mean absolute deviation around the arithmetic mean. */
+export function meanAbsoluteDeviation(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  const items = valuesOf(values);
+  const average = mean(items);
+  return items.reduce((total, value) => total.add(value.minus(average).abs()), new QuantiFiDecimal(0)).div(items.length);
+}
+
+/** Computes the population moment coefficient of skewness (third central moment / variance^(3/2)). */
+export function populationSkewness(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  const items = valuesOf(values);
+  const average = mean(items);
+  const second = items.reduce((total, value) => total.add(value.minus(average).pow(2)), new QuantiFiDecimal(0)).div(items.length);
+  if (second.isZero()) throw new QuantiFiError("DIVISION_BY_ZERO", "Skewness is undefined for a zero-variance sample.");
+  const third = items.reduce((total, value) => total.add(value.minus(average).pow(3)), new QuantiFiDecimal(0)).div(items.length);
+  return third.div(second.pow("1.5"));
+}
+
+/** Computes the adjusted Fisher-Pearson sample skewness; at least three observations are required. */
+export function sampleSkewness(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  const items = valuesOf(values);
+  if (items.length < 3) throw new QuantiFiError("INVALID_ARGUMENT", "Sample skewness requires at least three observations.");
+  const average = mean(items);
+  const sampleDeviation = standardDeviation(items, true);
+  if (sampleDeviation.isZero()) throw new QuantiFiError("DIVISION_BY_ZERO", "Skewness is undefined for a zero-variance sample.");
+  const thirdSum = items.reduce((total, value) => total.add(value.minus(average).pow(3)), new QuantiFiDecimal(0));
+  const count = new QuantiFiDecimal(items.length);
+  return count.div(count.minus(1).mul(count.minus(2))).mul(thirdSum).div(sampleDeviation.pow(3));
+}
+
+/** Computes population excess kurtosis (fourth central moment / variance squared − 3). */
+export function populationExcessKurtosis(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  const items = valuesOf(values);
+  const average = mean(items);
+  const second = items.reduce((total, value) => total.add(value.minus(average).pow(2)), new QuantiFiDecimal(0)).div(items.length);
+  if (second.isZero()) throw new QuantiFiError("DIVISION_BY_ZERO", "Kurtosis is undefined for a zero-variance sample.");
+  const fourth = items.reduce((total, value) => total.add(value.minus(average).pow(4)), new QuantiFiDecimal(0)).div(items.length);
+  return fourth.div(second.pow(2)).minus(3);
+}
+
+/** Computes unbiased sample excess kurtosis; at least four observations are required. */
+export function sampleExcessKurtosis(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
+  const items = valuesOf(values);
+  if (items.length < 4) throw new QuantiFiError("INVALID_ARGUMENT", "Sample excess kurtosis requires at least four observations.");
+  const count = new QuantiFiDecimal(items.length);
+  const populationExcess = populationExcessKurtosis(items);
+  return count.minus(1).div(count.minus(2).mul(count.minus(3)))
+    .mul(count.add(1).mul(populationExcess).add(6));
+}
+
+/** Standardizes one observation with an explicitly supplied positive standard deviation. */
+export function zScore(value: DecimalInput, center: DecimalInput, deviation: DecimalInput): QuantiFiDecimalInstance {
+  const standard = toDecimal(deviation);
+  if (!standard.gt(0)) throw new QuantiFiError("DIVISION_BY_ZERO", "z-score standard deviation must be positive.");
+  return toDecimal(value).minus(toDecimal(center)).div(standard);
+}

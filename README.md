@@ -2,8 +2,7 @@
 
 <img width="340" height="227" alt="Thats my quant my math specialist!" src="https://github.com/user-attachments/assets/b52fc385-7a6c-4f06-a00a-96bf11d69fa6" />
 
-
-**QuantiFi** is a modular TypeScript library for financial mathematics, quantitative finance, business finance, and financial modelling.
+**QuantiFi** is the universal mathematical and calculation SDK for the Majikah ecosystem. It provides reusable numerical foundations and formula families for current and future industry-focused SDKs; its 18 financial domains are the first professional formula collection built on the same foundation.
 
 - Package: @thezelijah/quanti-fi
 - Language: TypeScript
@@ -11,7 +10,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2–8 domain implementations are present. Phase 4–8 focused tests, npm run check, and packed-package verification remain pending.
+> Project status: Phase 0–8 foundations and the current 18 financial formula domains are present. Phase 9 expands the universal mathematical layer and public foundation entrypoints. Phase 4–9 focused tests, npm run check, and packed-package verification remain outstanding.
 
 ## Implemented shared kernel
 
@@ -22,11 +21,12 @@
 - Signed cash-flow construction, single-currency series, deterministic ordering, and aggregation.
 - Nominal/effective/periodic/continuous rate conversions.
 - Bisection root finding with convergence diagnostics.
-- Decimal-based descriptive statistics, binomial/Poisson probability mass, normal density/CDF approximation, and matrix operations.
+- Decimal-based descriptive statistics and probability distributions; vector/matrix operations; root finding and convergence diagnostics.
+- SI unit/dimensional quantities; numerical differentiation and integration; linear/log-linear interpolation; generic curves; bounded scalar optimization.
 - Financial-period, assumption, forecast, and scenario composition primitives.
 - Explicit versioned payload builders/parsers, inspection diagnostics, migration/upgrading, and cash-flow/scenario factories.
 
-BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas; BusinessFinance, Pricing, and CostAccounting expose Phase 4 formulas; StartupFinance, SaaSEconomics, and CorporateFinance expose Phase 5 formulas; Investment, EquityMarkets, and Valuation expose Phase 6 formulas; FixedIncome and Derivatives expose Phase 7 formulas; PortfolioManagement, QuantitativeAnalysis, and RiskManagement expose Phase 8 formulas. Phase 8 adds seeded simulation and geometric Brownian motion, Monte Carlo estimates, QR-based OLS, numerical integration and minimization, weighted portfolio statistics, covariance/correlation, constrained mean-variance allocation, VaR/expected shortfall, drawdown, and explicit sensitivity/stress/scenario calculations. All 18 formula domains now have source implementations. Currency values use MajikMoney and scalar calculations use isolated Decimal intermediates; high-throughput stochastic paths use documented binary64 evolution. The SDK does not infer market data, company comparables, portfolio holdings, scenario design, statutory tax treatment, or investment recommendations. Tax remains a separate cross-cutting module with immutable profiles/contexts and caller-owned versioned rules.
+BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas; BusinessFinance, Pricing, and CostAccounting expose Phase 4 formulas; StartupFinance, SaaSEconomics, and CorporateFinance expose Phase 5 formulas; Investment, EquityMarkets, and Valuation expose Phase 6 formulas; FixedIncome and Derivatives expose Phase 7 formulas; PortfolioManagement, QuantitativeAnalysis, and RiskManagement expose Phase 8 formulas. Phase 8 adds seeded simulation and geometric Brownian motion, Monte Carlo estimates, QR-based OLS, numerical integration and minimization, weighted portfolio statistics, covariance/correlation, constrained mean-variance allocation, VaR/expected shortfall, drawdown, and explicit sensitivity/stress/scenario calculations. All 18 current financial formula domains have source implementations. QuantiFi also publishes general mathematical foundations so consuming SDKs can share units, calculus, statistics, probability, linear algebra, solvers, interpolation, curves and optimization. Currency values use MajikMoney; physical quantities use explicit SI dimensions; scalar calculations use the isolated Decimal context. High-throughput stochastic paths in the existing quantitative-finance models use documented binary64 evolution. QuantiFi does not infer market data, company comparables, portfolio holdings, scenario design, statutory tax treatment, or investment recommendations. Tax remains a separate cross-cutting module with immutable profiles/contexts and caller-owned versioned rules.
 
 ## Dependency caveat
 
@@ -34,9 +34,13 @@ Majik Money 2.2.0 configures its own decimal.js constructor when its module is i
 
 ## Documentation and project controls
 
+- [Universal mathematical SDK architecture](docs/architecture/UNIVERSAL_MATHEMATICAL_SDK.md)
+- [Professional coverage matrix](docs/architecture/PROFESSIONAL_COVERAGE_MATRIX.md)
 - [Masterplan](MASTERPLAN.md)
 - [Roadmap](ROADMAP.md)
 - [Project checklist](CHECKLIST.md)
+- [Phase 9 design](docs/superpowers/specs/2026-12-29-phase-9-universal-mathematical-foundations-design.md)
+- [Phase 9 implementation plan](docs/superpowers/plans/2026-12-29-phase-9-universal-mathematical-foundations-implementation-plan.md)
 - [Architecture design](docs/superpowers/specs/2026-12-28-quanti-fi-design.md)
 - [Phase 6 design](docs/superpowers/specs/2026-12-29-phase-6-investment-equity-valuation-design.md)
 - [Phase 6 implementation plan](docs/superpowers/plans/2026-12-29-phase-6-investment-equity-valuation-implementation-plan.md)
@@ -65,12 +69,35 @@ npm install
 | npm run typecheck | Strict TypeScript validation |
 | npm test | Run Vitest |
 | npm run build | Clean and compile ESM JavaScript and declarations |
-| npm run verify:package | Verify root/domain/tax/utils export targets |
+| npm run verify:package | Verify root, domain, foundation, tax and utils export targets |
 | npm run check | Run the complete validation sequence |
+
+~~~ts
+import {
+  QuantiFi, SI_UNITS, createQuantity, convertQuantity,
+  differentiate, integrateSimpson, normalQuantile, Curve,
+} from "@thezelijah/quanti-fi";
+import { createQuantity as createMeasuredQuantity, SI_UNITS as Units } from "@thezelijah/quanti-fi/units";
+import { linearInterpolate } from "@thezelijah/quanti-fi/interpolation";
+
+const distance = createMeasuredQuantity({ value: "1.5", unit: Units.kilometer });
+const meters = convertQuantity(distance, Units.meter);
+const derivative = differentiate((x) => x.pow(2), 3);
+const area = integrateSimpson((x) => x.pow(2), 0, 1, 100);
+const z975 = normalQuantile("0.975");
+const curve = Curve.create({
+  points: [{ x: 0, y: 1 }, { x: 2, y: 5 }],
+  interpolation: "linear",
+  extrapolation: "error",
+});
+const curveValue = curve.valueAt(1);
+const sharedStatistics = QuantiFi.Statistics.mean([1, 2, 3]);
+const interpolated = linearInterpolate([{ x: 0, y: 0 }, { x: 10, y: 20 }], 4);
+~~~
 
 ## Public entrypoints
 
-The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. BasicFinance rates use decimal fractions and never infer a compounding frequency. TimeValueOfMoney separates periodic and dated cash flows; XNPV/XIRR require an explicit valuation date and day-count basis. For example:
+The package provides the root entrypoint, 18 financial-domain subpaths, explicit mathematical foundation subpaths, /tax, and /utils. All exports are explicit and verified; consumers should not deep-import internal files. Physical units are explicit and never represent currency. BasicFinance rates use decimal fractions and never infer a compounding frequency. TimeValueOfMoney separates periodic and dated cash flows; XNPV/XIRR require an explicit valuation date and day-count basis. For example:
 
 ~~~ts
 import { QuantiFi, BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, CostAccounting, FixedIncome, Derivatives, CashFlowSeries, createCashFlow, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
@@ -173,12 +200,12 @@ const taxResult = Tax.calculate({
 import { buildPayload, upgradePayload } from "@thezelijah/quanti-fi/utils";
 ~~~
 
-All eighteen formula domains now expose formula methods through Phase 8: BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics, CorporateFinance, Investment, EquityMarkets, Valuation, FixedIncome, Derivatives, PortfolioManagement, QuantitativeAnalysis, and RiskManagement. LoansAndCredit provides payment/amortization, balances/payoff, dated accrual, rate conversions, scoped jurisdiction-specific rate calculations, and credit metrics. Accounting provides asset depreciation/amortization, accrual and recognition arithmetic, working capital and liquidity ratios, and typed statement totals/reconciliations. Phase 4–8 tests, the complete validation sequence, and packed-package verification remain pending; do not treat source presence as verified test execution.
+All eighteen current financial formula domains expose formula methods through Phase 8: BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics, CorporateFinance, Investment, EquityMarkets, Valuation, FixedIncome, Derivatives, PortfolioManagement, QuantitativeAnalysis, and RiskManagement. LoansAndCredit provides payment/amortization, balances/payoff, dated accrual, rate conversions, scoped jurisdiction-specific rate calculations, and credit metrics. Accounting provides asset depreciation/amortization, accrual and recognition arithmetic, working capital and liquidity ratios, and typed statement totals/reconciliations. Phase 4–9 focused test files have been authored, but execution, typecheck, build, and packed-package verification remain pending; do not treat source presence or test-file presence as passing validation.
 
 ## Design principles
 
 - One cohesive SDK with independent, tree-shakeable domain entrypoints.
-- A strongly typed static façade for every financial domain.
+- A universal, layered mathematical SDK with reusable foundation subpaths and a strongly typed static façade for current professional formula domains.
 - Shared, reusable, pure implementation primitives under src/core.
 - MajikMoney for every currency-bearing value; no competing Money abstraction.
 - Decimal arithmetic for financial scalar calculations and explicit numerical policies.
@@ -188,7 +215,7 @@ All eighteen formula domains now expose formula methods through Phase 8: BasicFi
 
 ## Formula domains
 
-The package exposes 18 implemented formula domains covering basic finance, time value of money, credit, accounting, business finance, pricing, startup/SaaS finance, corporate finance, valuation, investments, equity markets, fixed income, derivatives, portfolio management, quantitative analysis, and risk management.
+The package currently exposes 18 implemented financial formula domains covering basic finance, time value of money, credit, accounting, business finance, pricing, startup/SaaS finance, corporate finance, valuation, investments, equity markets, fixed income, derivatives, portfolio management, quantitative analysis, and risk management. These are one industry-oriented formula collection, not the limit of QuantiFi. General mathematical formula families and future industry-neutral domains are tracked by the [roadmap](ROADMAP.md) and [professional coverage matrix](docs/architecture/PROFESSIONAL_COVERAGE_MATRIX.md).
 
 Tax is a cross-cutting calculation capability, not a nineteenth formula domain. Its initial percentage/progressive engine does not include statutory rate tables, tax filing, composite/cascading rules, or automatic tax treatment. See the [formula catalogue](docs/FORMULA_CATALOG.md) and [tax design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md).
 
@@ -198,4 +225,4 @@ QuantiFi depends on Majik Money and is intended to be a lower-level calculation 
 
 ## Current limitations
 
-The core package does not fetch live market data, connect to brokerages, process payments, maintain an accounting ledger, file taxes, or make investment recommendations. QuantiFi computes from explicit inputs supplied by the caller; data acquisition and application workflows belong in consuming applications or optional adapters.
+The core package does not fetch live market data, connect to brokerages, process payments, maintain an accounting ledger, file taxes, or make investment recommendations. QuantiFi computes from explicit inputs supplied by the caller; data acquisition, application workflows, persistent industry state, and specialist regulatory processes belong in separate consuming industry engines.
