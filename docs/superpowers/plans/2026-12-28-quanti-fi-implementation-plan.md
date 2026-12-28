@@ -347,34 +347,37 @@ npm run check
 - Focused tests, the full validation sequence, and packed-package export checks pass.
 
 
-## Task 7: Startup finance, SaaS economics, and corporate finance
+## Task 7: Startup finance, SaaS economics, and corporate finance — Phase 5
 
-**Files:**
-- Create: src/core/startup-finance/startup-finance.ts, types.ts, runway.ts, funding.ts, dilution.ts, and index.ts.
-- Create: src/core/saas-economics/saas-economics.ts, types.ts, recurring-revenue.ts, retention.ts, unit-economics.ts, and index.ts.
-- Create: src/core/corporate-finance/corporate-finance.ts, types.ts, capm.ts, wacc.ts, capital-structure.ts, and index.ts.
-- Test: test/core/startup-finance/runway.test.ts
-- Test: test/core/startup-finance/dilution.test.ts
-- Test: test/core/saas-economics/recurring-revenue.test.ts
-- Test: test/core/saas-economics/unit-economics.test.ts
-- Test: test/core/corporate-finance/capital-cost.test.ts
-- Modify: root/core barrels and package.json.
+**Detailed design and implementation plan:** [Phase 5 design](../specs/2026-12-28-phase-5-startup-saas-corporate-finance-design.md) · [Phase 5 implementation plan](2026-12-28-phase-5-startup-saas-corporate-finance-implementation-plan.md).
 
-**Interfaces:**
-- Consumes: shared modeling, cash-flow, business-finance, rates, Decimal primitives, and Task 3A TaxApplication for tax-aware corporate finance methods.
-- Produces:
-  - StartupFinance burn, runway, funding requirement, cash forecast, and dilution/cap-table scenario methods.
-  - SaaSEconomics MRR/ARR, churn/retention, CAC/LTV variants, payback, cohort, and expansion methods.
-  - CorporateFinance CAPM, cost of equity/debt, WACC, capital structure, leverage, and capital budgeting methods.
-  - Public signatures: StartupFinance.netBurn(input: BurnRateInput): MajikMoney; runway(input: RunwayInput): RunwayResult; fundingRequirement(input: FundingRequirementInput): MajikMoney; dilution(input: DilutionInput): readonly OwnershipResult[].
-  - Public signatures: SaaSEconomics.mrr(input: MrrInput): MajikMoney; arr(input: ArrInput): MajikMoney; netRevenueRetention(input: RetentionInput): Decimal; customerAcquisitionCost(input: CACInput): MajikMoney; lifetimeValue(input: LtvInput): MajikMoney; cacPaybackPeriod(input: PaybackInput): Decimal.
-  - Public signatures: CorporateFinance.capm(input: CAPMInput): Decimal; wacc(input: WACCInput): Decimal. WACC's after-tax debt component must accept either an explicit scalar tax assumption or a selected TaxApplication according to its finalized typed input; both sources cannot be silently combined.
+**Files implemented:**
+- Implement: src/core/startup-finance/startup-finance.ts, types.ts, and index.ts.
+- Implement: src/core/saas-economics/saas-economics.ts, types.ts, and index.ts.
+- Implement: src/core/corporate-finance/corporate-finance.ts, types.ts, and index.ts.
+- Test: test/core/startup-finance/startup-finance.test.ts.
+- Test: test/core/saas-economics/saas-economics.test.ts.
+- Test: test/core/corporate-finance/corporate-finance.test.ts.
+- Modify: test/public-api.test.ts, root project controls, README, formula catalogue, and Phase 5 design/plan documentation.
 
-- [ ] **Step 1: Write tests** for time-varying runway, zero burn, cash shortfall, dilution conservation, churn/retention definitions, and weighted WACC.
-- [ ] **Step 2: Run tests** to confirm the domain methods fail.
-- [ ] **Step 3: Implement** forecasts as pure transformations over explicit assumptions and periods; keep metric definitions explicit in input types and JSDoc.
-- [ ] **Step 4: Verify** empty periods, changing revenue/expenses, zero customer churn, negative cash flow, and capital structure weights.
-- [ ] **Step 5: Add** the three domain export paths and commit.
+**Interfaces and formula scope:**
+- StartupFinance: gross/net/average burn, constant and time-varying runway, reserve-aware cash forecasts, funding requirement, simple priced-round dilution, and fully diluted pro forma cap table.
+- SaaSEconomics: normalized MRR, run-rate ARR, annual contract value, MRR bridge/forecast, ARPA/ARPU, logo/MRR churn, GRR/NRR, cohort retention, CAC, simple and discounted-cohort LTV, and CAC payback.
+- CorporateFinance: CAPM, explicit after-tax cost of debt, market-value capital weights/WACC, leverage ratios, Hamada-style beta transformations, project periodic NPV, and debt/equity component-cost comparison.
+- Currency values use MajikMoney. Decimal rates, ratios, shares, quantities, and intermediates use QuantiFi's isolated Decimal context.
+- Tax on debt cost is explicit as no tax, a scalar rate, or a TaxApplication over supplied taxable income before the interest deduction. No statutory treatment is inferred.
+- Package subpath exports and QuantiFi static façade references already existed; preserve them and export new types through domain barrels without duplicate package mappings.
+- SAFE/convertible conversions, option-pool top-ups, statutory tax decisions, automatic SaaS cohort attribution, and market data are out of scope.
+
+**Implementation status:**
+- [x] Add the three domain façades, typed contracts, JSDoc, and formula IDs.
+- [x] Add focused tests and root/domain-barrel public API assertions.
+- [x] Update formula catalogue, roadmap, checklist, masterplan, README, and Phase 5 design/plan.
+- [ ] Execute focused Phase 5 tests and public API tests.
+- [ ] Run full npm run check.
+- [ ] Verify root and all Phase 5 subpaths from the packed package.
+
+**Validation status:** Source and test files are present; test execution, full typecheck, build, and packed-package verification have not been performed in this session.
 
 ## Task 8: Investment, equity markets, and valuation
 

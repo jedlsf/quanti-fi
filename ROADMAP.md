@@ -144,9 +144,47 @@ Domains: BusinessFinance, Pricing, and CostAccounting.
 
 Domains: StartupFinance, SaaSEconomics, and CorporateFinance.
 
-Deliver burn/runway, forecasted funding needs, dilution, MRR/ARR, churn, retention, CAC/LTV, payback, CAPM, WACC, and capital structure.
+### StartupFinance
+- [x] Calculate gross, net, and average cash burn from caller-selected cash inflows/outflows.
+- [x] Provide constant-burn runway with explicit reserve and no-burn/cash-generative statuses.
+- [x] Build period cash forecasts with opening/closing balances, reserve shortfall, minimum projected cash, and maximum cumulative funding need.
+- [x] Calculate time-varying runway from a supplied forecast horizon.
+- [x] Calculate pre-/post-money funding-round ownership and a simple pro forma cap table from fully diluted shares.
+- [ ] Extend dilution for SAFE/convertible/option-pool instruments only in a separately specified scope.
 
-**Exit criteria:** forecast assumptions and scenario outputs are traceable; SaaS metric definitions and dilution mechanics are explicit; capital-cost inputs are typed and tested.
+### SaaSEconomics
+- [x] Normalize explicitly classified recurring items to MRR from billing intervals in months.
+- [x] Separate annualized run-rate ARR from annual recurring contract value.
+- [x] Reconcile new, expansion, reactivation, contraction, and churned MRR; forecast MRR by period.
+- [x] Calculate ARPA/ARPU, customer churn, gross MRR churn, GRR, NRR, and fixed-cohort retention.
+- [x] Calculate CAC, simplified churn-ratio LTV, discounted cohort LTV, and CAC payback from contribution margin.
+- [ ] Add additional named SaaS metric profiles and usage-based/contracted revenue variants only when separately defined.
+
+### CorporateFinance
+- [x] Calculate CAPM cost of equity and explicitly supplied after-tax debt cost.
+- [x] Calculate debt/equity/preferred-equity weights from market values and WACC.
+- [x] Calculate debt-to-equity and debt-to-capital ratios plus Hamada-style beta transformations.
+- [x] Calculate periodic project NPV with explicit period-zero cash flow and rate per period.
+- [x] Compare debt and equity component costs without choosing a financing structure.
+- [ ] Add jurisdiction-specific statutory and instrument-level tax deductibility only with separately researched formula variants.
+
+### API, tests, and documentation
+- [x] Add typed input/result contracts, JSDoc, stable formula IDs, and existing root/domain exports.
+- [x] Add focused tests for all three domains and public root/barrel API coverage.
+- [x] Update the formula catalogue, project checklist, masterplan, README, and Phase 5 design/plan documents.
+- [ ] Execute focused Phase 5 tests and resolve failures.
+- [ ] Run npm run check.
+- [ ] Verify root and all three Phase 5 subpaths from the packed package.
+
+**Implementation status:** Phase 5 source contracts, static formula façades, and focused test files are present. No Phase 5 test, typecheck, build, or packed-package command was executed in this implementation session; all verification gates remain open.
+
+**Definition boundaries:** Startup periods and burn composition are caller-defined. Constant-burn runway is an approximation and reports no finite runway when burn is zero or negative. Forecast runway and funding requirement use supplied period-end cash balances and a caller-selected reserve. Initial dilution assumes a simple priced common-equity round; it does not convert SAFEs, notes, warrants, options, or preferences.
+
+**SaaS boundary:** MRR inputs are pre-classified recurring contract amounts normalized by billing interval in months. Tax, one-time fees, credits, delinquency, usage and contract value are not inferred. ARR run rate means 12 × MRR, not annual contract value. GRR excludes expansion; NRR includes only explicit expansion/reactivation and can exceed 100%. CAC attribution, cohort dates and cost pools are caller-owned. Simple LTV is a steady-state churn-ratio approximation; discounted cohort LTV is separate.
+
+**Corporate-finance boundary:** CAPM basis and beta estimation are caller-owned. WACC weights use market values. After-tax debt cost requires explicit no-tax, scalar tax-rate, or TaxApplication inputs; taxability, deductibility and statutory rates are not inferred. Hamada beta is a simplifying assumption-driven method. Project NPV uses caller-supplied periodic cash flows and rates.
+
+**Exit criteria:** Burn and reserve forecasts reconcile period-by-period; round ownership conserves total ownership; SaaS revenue movement/retention metrics reconcile under explicit definitions; WACC weights sum to one with consistent tax assumptions; focused tests, full validation and packed-package exports pass.
 
 ## Phase 6 — Investment, equity markets, and valuation
 

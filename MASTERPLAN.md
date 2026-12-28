@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney, Phase 3 LoansAndCredit/Accounting, and Phase 4 BusinessFinance/Pricing/CostAccounting implementations are present. Phase 4 test execution, full validation, and packed-package verification remain pending.
+**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney, Phase 3 LoansAndCredit/Accounting, Phase 4 BusinessFinance/Pricing/CostAccounting, and Phase 5 StartupFinance/SaaSEconomics/CorporateFinance implementations are present. Phase 4 and Phase 5 test execution, full validation, and packed-package verification remain pending.
 
 ## Mission
 
@@ -55,6 +55,25 @@ The package exposes root, 18 explicit formula-domain subpaths, /tax, and /utils.
 - Domain dependencies are one-way; shared math does not hide behind circular imports.
 - Higher-level Majikah SDKs may depend on QuantiFi; QuantiFi does not depend on them.
 - Majik Invoice integration is a future adapter, not a core dependency.
+
+## Phase 5 domain boundaries
+
+### Startup finance
+- Burn is based on caller-selected cash inflows/outflows; the SDK does not infer whether capex, taxes, financing or one-time flows belong in a burn definition.
+- Constant-burn runway and forecast-based runway are separate. Forecast periods are caller-defined; a reserve threshold is explicit; funding need is the maximum cumulative reserve shortfall within the horizon.
+- Simple priced-round dilution uses caller-supplied pre-money valuation, investment and fully diluted existing shares. It does not model SAFEs, convertible notes, option/warrant conversion, preferences, or pool top-ups.
+
+### SaaS economics
+- MRR is normalized from recurring contract amounts and month-based billing intervals, with a declared recurring-discount basis. One-time, tax, usage and delinquency handling are caller-owned.
+- Annualized run-rate ARR (12 × MRR) is distinct from annual recurring contract value.
+- GRR uses opening-cohort MRR less contraction/churn and excludes expansion; NRR includes only explicit expansion/reactivation/contraction/churn movements. New customers do not enter the opening cohort.
+- Simple churn-ratio LTV is an explicitly approximate steady-state metric; discounted cohort LTV uses per-period contribution, survival, and discount assumptions.
+
+### Corporate finance
+- CAPM basis and beta estimation are caller-owned and must be consistent.
+- WACC weights use market-value debt, equity, and optional preferred equity and must sum to one. After-tax debt cost requires an explicit no-tax, scalar rate, or TaxApplication over taxable income before the interest deduction.
+- Hamada beta transformations are assumption-driven approximations. Project NPV has an explicit period-zero cash flow and periodic discount rate.
+- No statutory tax rate, interest deductibility, financing recommendation, or market data is inferred.
 
 ## Formula domains
 

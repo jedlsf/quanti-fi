@@ -1,2 +1,3 @@
-/** Public StartupFinance domain entrypoint; currently exports its scaffold placeholder only. */
+/** Public StartupFinance domain entrypoint and typed startup-finance contracts. */
 export { StartupFinance } from "./startup-finance.js";
+export * from "./types.js";
