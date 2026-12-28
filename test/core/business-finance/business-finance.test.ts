@@ -36,6 +36,7 @@ describe("BusinessFinance totals, profitability, and margins", () => {
     expect(BusinessFinance.operatingMargin(operatingInput).toString()).toBe("0.4");
     expect(BusinessFinance.netMargin({ revenue: money("1000"), netIncome: money("300") }).toString()).toBe("0.3");
     expectError(() => BusinessFinance.grossMargin({ revenue: money("0"), costOfGoodsSold: money("0") }), "DIVISION_BY_ZERO");
+    expectError(() => BusinessFinance.grossMargin({ revenue: money("-1"), costOfGoodsSold: money("0") }), "INVALID_ARGUMENT");
   });
 });
 

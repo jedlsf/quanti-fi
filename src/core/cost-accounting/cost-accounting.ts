@@ -8,7 +8,8 @@ import { assertPositive } from "../validation/numeric.js";
 import { assertNonNegativeMoney, sumMoney } from "../financial/money-calculations.js";
 import type {
   AbsorptionCostingInput, AbsorptionCostingResult, ActivityBasedCostingInput,
-  ActivityBasedCostingResult, ActivityCostObjectAllocation, ActivityPoolAllocation,
+  ActivityBasedCostingResult, ActivityConsumptionInput, ActivityCostObjectAllocation,
+  ActivityCostObjectInput, ActivityObjectPoolAllocation, ActivityPoolAllocation,
   AllocatedCostPerUnitInput, BatchCostInput, CostClassificationInput,
   CostClassificationResult, CostOfGoodsSoldInput, CostVarianceInput, CostVarianceResult,
   CostVolumeProfitInput, CostVolumeProfitResult, MixedCostAtActivityInput,
@@ -189,20 +190,23 @@ export class CostAccounting {
       const drivers = assertPositive(pool.totalDriverQuantity, "pools[" + index + "].totalDriverQuantity");
       return { id: pool.id, cost, drivers };
     });
-    const objects = input.costObjects.map((object, index) => {
+    type NormalizedActivity = { readonly poolId: string; readonly quantity: QuantiFiDecimalInstance };
+    type NormalizedCostObject = { readonly id: string; readonly activities: readonly NormalizedActivity[] };
+    const objects: NormalizedCostObject[] = input.costObjects.map((object: ActivityCostObjectInput, index: number): NormalizedCostObject => {
       if (typeof object.id !== "string" || object.id.trim().length === 0 || objectIds.has(object.id)) throw new QuantiFiError("INVALID_ARGUMENT", "Cost object ids must be non-empty and unique.", { index });
       objectIds.add(object.id);
-      return { id: object.id, activities: object.activities.map((activity, activityIndex) => {
+      const activities: NormalizedActivity[] = object.activities.map((activity: ActivityConsumptionInput, activityIndex: number): NormalizedActivity => {
         if (!poolIds.has(activity.poolId)) throw new QuantiFiError("INVALID_ARGUMENT", "Activity references an unknown pool.", { poolId: activity.poolId });
         return { poolId: activity.poolId, quantity: nonNegativeQuantity(activity.driverQuantity, "costObjects[" + index + "].activities[" + activityIndex + "].driverQuantity") };
-      }) };
+      });
+      return { id: object.id, activities };
     });
-    const costObjectAllocations: { id: string; allocations: ActivityObjectPoolAllocation[]; total: QuantiFiDecimalInstance }[] = objects.map(object => ({ id: object.id, allocations: [], total: new QuantiFiDecimal(0) }));
+    const costObjectAllocations: { id: string; allocations: ActivityObjectPoolAllocation[]; total: QuantiFiDecimalInstance }[] = objects.map((object: NormalizedCostObject) => ({ id: object.id, allocations: [], total: new QuantiFiDecimal(0) }));
     const poolResults: ActivityPoolAllocation[] = [];
     for (const pool of pools) {
       const consumed = objects.map(object => ({
         objectId: object.id,
-        quantity: object.activities.filter(activity => activity.poolId === pool.id).reduce((total, activity) => total.add(activity.quantity), new QuantiFiDecimal(0)),
+        quantity: object.activities.filter((activity: NormalizedActivity) => activity.poolId === pool.id).reduce((total: QuantiFiDecimalInstance, activity: NormalizedActivity) => total.add(activity.quantity), new QuantiFiDecimal(0)),
       })).filter(item => item.quantity.gt(0));
       const totalConsumed = consumed.reduce((total, item) => total.add(item.quantity), new QuantiFiDecimal(0));
       if (totalConsumed.gt(pool.drivers)) throw new QuantiFiError("INVALID_ARGUMENT", "Total consumed driver quantity exceeds the pool's stated totalDriverQuantity.", { poolId: pool.id });

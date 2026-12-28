@@ -14,6 +14,14 @@ import type {
   TargetProfitUnitsInput,
 } from "./types.js";
 
+/** Validates revenue used as a margin denominator while distinguishing zero from negative values. */
+function positiveRevenue(value: MajikMoney): QuantiFiDecimalInstance {
+  const revenue = moneyToDecimal(value);
+  if (revenue.isZero()) throw new QuantiFiError("DIVISION_BY_ZERO", "revenue must not be zero.");
+  if (revenue.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "revenue must be greater than zero.");
+  return revenue;
+}
+
 /** Requires a positive sales price and non-negative variable cost with positive contribution. */
 function unitContribution(input: ContributionPerUnitInput): QuantiFiDecimalInstance {
   const price = moneyToDecimal(input.sellingPricePerUnit);
@@ -104,8 +112,7 @@ export class BusinessFinance {
    */
   public static grossMargin(input: GrossMarginInput): QuantiFiDecimalInstance {
     assertSameCurrency([input.revenue, input.costOfGoodsSold]);
-    const revenue = moneyToDecimal(input.revenue);
-    if (!revenue.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "revenue must be greater than zero.");
+    const revenue = positiveRevenue(input.revenue);
     return revenue.minus(moneyToDecimal(input.costOfGoodsSold)).div(revenue);
   }
 
@@ -117,8 +124,7 @@ export class BusinessFinance {
    */
   public static operatingMargin(input: OperatingMarginInput): QuantiFiDecimalInstance {
     assertSameCurrency([input.revenue, input.costOfGoodsSold, input.operatingExpenses]);
-    const revenue = moneyToDecimal(input.revenue);
-    if (!revenue.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "revenue must be greater than zero.");
+    const revenue = positiveRevenue(input.revenue);
     return revenue.minus(moneyToDecimal(input.costOfGoodsSold)).minus(moneyToDecimal(input.operatingExpenses)).div(revenue);
   }
 
@@ -151,8 +157,7 @@ export class BusinessFinance {
   public static contributionMargin(input: ContributionMarginInput): QuantiFiDecimalInstance {
     assertSameCurrency([input.revenue, input.variableCosts]);
     assertNonNegativeMoney(input.variableCosts, "variableCosts");
-    const revenue = moneyToDecimal(input.revenue);
-    if (!revenue.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "revenue must be greater than zero.");
+    const revenue = positiveRevenue(input.revenue);
     return revenue.minus(moneyToDecimal(input.variableCosts)).div(revenue);
   }
 
