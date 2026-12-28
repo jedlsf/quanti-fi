@@ -302,38 +302,6 @@ Source tiers indicate authority for the stated subject, not blanket authority fo
 - **Use:** Sharpe ratio, active return, tracking error, and information ratio.
 - **Limit:** Benchmark, period, serial correlation, and return-frequency choices materially affect results.
 
-## Domain source map
-
-| QuantiFi domain | Primary source IDs | Supporting source IDs |
-|---|---|---|
-| Basic financial mathematics | S01 | S15 |
-| Time value of money | S01, S02 | — |
-| Loans and credit | S03, S29, S30 | S01, S08, S21, S31 |
-| Accounting mathematics | S04–S11 | S06, S08 |
-| Business finance | S12 | S06, S07, S09 |
-| Pricing | S12, S13 | S14 |
-| Cost accounting | S06, S14 | S12 |
-| Startup finance | S27 | S09, S28 |
-| SaaS economics | S25 | S07 |
-| Corporate finance | S15, S16, S33 | S01 |
-| Valuation | S15 | S16 |
-| Investment mathematics | S17, S33–S36 | S01, S16 |
-| Equity markets | S11, S15, S16 | S23, S33 |
-| Bonds and fixed income | S20, S21 | S22 |
-| Derivatives | S19, S20, S37, S40, S41 | S21 |
-| Portfolio management | S17, S18, S32–S36 | S16, S23 |
-| Quantitative analysis | S23, S24, S32, S38–S41 | S18 |
-| Risk management | S26, S35 | S23, S24, S36 |
-
-## Source maintenance
-
-- Prefer current official versions and record effective dates.
-- Do not cite a secondary explainer as authority when the issuing standard or original paper is available.
-- Legally regulated functions must carry jurisdiction and source-version identifiers.
-- Recheck official sources before releases that change standard-driven calculations.
-- Retain historic convention support where existing contracts require it; never reinterpret past instruments under a newer convention without an explicit valuation-date or migration policy.
-
-
 ### S37 — Robert C. Merton (1973), Theory of Rational Option Pricing
 
 - **Tier:** 2 — original academic research.
@@ -374,3 +342,34 @@ Source tiers indicate authority for the stated subject, not blanket authority fo
 - **Domains:** QuantitativeAnalysis, Derivatives, FixedIncome.
 - **Use:** Foundational Brownian-motion model for price changes and the normal/Bachelier option-pricing family.
 - **Limit:** Arithmetic Brownian price processes can produce negative modeled prices; this is not a lognormal stock-price model.
+
+## Domain source map
+
+| QuantiFi domain | Primary source IDs | Supporting source IDs |
+|---|---|---|
+| Basic financial mathematics | S01 | S15 |
+| Time value of money | S01, S02 | — |
+| Loans and credit | S03, S29, S30 | S01, S08, S21, S31 |
+| Accounting mathematics | S04–S11 | S06, S08 |
+| Business finance | S12 | S06, S07, S09 |
+| Pricing | S12, S13 | S14 |
+| Cost accounting | S06, S14 | S12 |
+| Startup finance | S27 | S09, S28 |
+| SaaS economics | S25 | S07 |
+| Corporate finance | S15, S16, S33 | S01 |
+| Valuation | S15 | S16 |
+| Investment mathematics | S17, S33–S36 | S01, S16, S39 |
+| Equity markets | S11, S15, S16 | S23, S33, S39 |
+| Bonds and fixed income | S20, S21 | S22, S41 |
+| Derivatives | S19, S20, S37, S40, S41 | S21 |
+| Portfolio management | S17, S18, S32–S36 | S16, S23, S39 |
+| Quantitative analysis | S23, S24, S32, S38–S41 | S18 |
+| Risk management | S26, S38 | S23, S24, S35, S36, S39 |
+
+## Source maintenance
+
+- Prefer current official versions and record effective dates.
+- Do not cite a secondary explainer as authority when the issuing standard or original paper is available.
+- Legally regulated functions must carry jurisdiction and source-version identifiers.
+- Recheck official sources before releases that change standard-driven calculations.
+- Retain historic convention support where existing contracts require it; never reinterpret past instruments under a newer convention without an explicit valuation-date or migration policy.
