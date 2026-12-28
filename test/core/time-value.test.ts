@@ -117,7 +117,7 @@ describe("TimeValueOfMoney XNPV", () => {
       { amount: "-100", date: "2024-01-01" },
       { amount: "110", date: "2025-01-01" },
     ]);
-    expect(TimeValueOfMoney.xnpv(flows, "0.1", "2024-01-01", "ACT/365F").toMajorDecimal().toFixed(2)).toBe("0.00");
+    expect(TimeValueOfMoney.xnpv(flows, "0.1", "2024-01-01", "ACT/ACT-ISDA").toMajorDecimal().toFixed(2)).toBe("0.00");
   });
 
   it("accepts cash flows before the valuation date and rejects periodic timelines", () => {
@@ -125,8 +125,8 @@ describe("TimeValueOfMoney XNPV", () => {
       { amount: "-110", date: "2023-01-01" },
       { amount: "100", date: "2024-01-01" },
     ]);
-    expect(TimeValueOfMoney.xnpv(flows, "0.1", "2024-01-01", "ACT/365F")).toBeInstanceOf(MajikMoney);
-    expectError(() => TimeValueOfMoney.xnpv(periodSeries(["-100", "110"]), "0.1", "2024-01-01", "ACT/365F"), "INVALID_ARGUMENT");
+    expect(TimeValueOfMoney.xnpv(flows, "0.1", "2024-01-01", "ACT/ACT-ISDA")).toBeInstanceOf(MajikMoney);
+    expectError(() => TimeValueOfMoney.xnpv(periodSeries(["-100", "110"]), "0.1", "2024-01-01", "ACT/ACT-ISDA"), "INVALID_ARGUMENT");
   });
 });
 
@@ -151,6 +151,12 @@ describe("TimeValueOfMoney IRR and XIRR", () => {
     expect(result.roots).toHaveLength(0);
   });
 
+  it("rejects invalid search intervals and tolerances", () => {
+    expectError(() => TimeValueOfMoney.irr(periodSeries(["-100", "110"]), { minRate: "-1" }), "INVALID_ARGUMENT");
+    expectError(() => TimeValueOfMoney.irr(periodSeries(["-100", "110"]), { scanIntervals: 1 }), "INVALID_ARGUMENT");
+    expectError(() => TimeValueOfMoney.irr(periodSeries(["-100", "110"]), { tolerance: "0" }), "INVALID_ARGUMENT");
+  });
+
   it("rejects a cash-flow series without both inflows and outflows", () => {
     expectError(() => TimeValueOfMoney.irr(periodSeries(["-100", "-50"])), "INVALID_ARGUMENT");
   });
@@ -160,7 +166,7 @@ describe("TimeValueOfMoney IRR and XIRR", () => {
       { amount: "-100", date: "2024-01-01" },
       { amount: "110", date: "2025-01-01" },
     ]);
-    const result = TimeValueOfMoney.xirr(flows, "2024-01-01", "ACT/365F");
+    const result = TimeValueOfMoney.xirr(flows, "2024-01-01", "ACT/ACT-ISDA");
     expect(result.status).toBe("unique-root");
     expect(result.roots[0].rate.toFixed(4)).toBe("0.1000");
   });
