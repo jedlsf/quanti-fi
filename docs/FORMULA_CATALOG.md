@@ -27,6 +27,64 @@ Tax profiles and tax calculation contexts are a shared capability under `src/cor
 | Quantitative analysis | QuantitativeAnalysis | Descriptive statistics; probability distributions; random variables; sampling; seeded random-number generation; stochastic processes; Monte Carlo simulation; regression; covariance and matrix operations; numerical integration; root finding; optimization and calibration. |
 | Risk management | RiskManagement | Historical, parametric, and simulation-based VaR; expected shortfall/CVaR; drawdown; volatility and downside risk; duration/convexity sensitivities; one-factor and multi-factor sensitivity; scenario analysis; stress testing; risk contribution and exposure summaries. |
 
+## Phase 2 formula implementation record
+
+The first two formula domains have implementation code and focused Vitest coverage. Their current status is **Implemented — validation pending**: test execution, full `npm run check`, and packed-package verification have not yet been completed.
+
+### BasicFinance
+
+| Formula ID | Public API | Definition / convention |
+|---|---|---|
+| BF.PERCENTAGE_OF | `BasicFinance.percentageOf` | Percentage amount using a decimal-fraction rate. |
+| BF.PERCENTAGE_CHANGE | `BasicFinance.percentageChange` | Relative change; zero starting value is a typed division-by-zero error. |
+| BF.RATIO | `BasicFinance.ratio` | Scalar numerator / non-zero denominator. |
+| BF.MARGIN.PROFIT | `BasicFinance.margin` | Profit / revenue; matching MajikMoney currency required. |
+| BF.GROWTH.ABSOLUTE | `BasicFinance.absoluteGrowth` | Signed final minus initial amount. |
+| BF.GROWTH.RELATIVE | `BasicFinance.relativeGrowth` | Relative change from initial to final; initial cannot be zero. |
+| BF.GROWTH.SIMPLE | `BasicFinance.simpleGrowth` | Simple growth over explicit per-period rate and elapsed periods. |
+| BF.GROWTH.COMPOUND | `BasicFinance.compoundGrowth` | Compound growth with explicit effective periodic rate. |
+| BF.CAGR | `BasicFinance.cagr` | Compound growth from positive endpoints and explicit positive elapsed period. |
+| BF.DISCOUNT_FACTOR | `BasicFinance.discountFactor` | ((1+r)^{-n}), where (r>-1) and (n\geq0). |
+| BF.INFLATION_ADJUSTMENT.RATE | `BasicFinance.inflationAdjustedValue` | Deflates nominal value using an explicit constant inflation rate. |
+| BF.INFLATION_ADJUSTMENT.INDEX | `BasicFinance.inflationAdjustedByIndex` | Deflates nominal value using explicit positive base/current price indexes. |
+| BF.REAL_RATE.FISHER | `BasicFinance.realRate` | Exact Fisher real return, not the nominal-minus-inflation approximation. |
+| BF.NOMINAL_RATE.FISHER | `BasicFinance.nominalRate` | Exact inverse Fisher nominal return. |
+| BF.EAR.NOMINAL | `BasicFinance.nominalToEffectiveAnnual` | Converts nominal annual rate using explicit compounds per year. |
+| BF.NOMINAL_FROM_EAR | `BasicFinance.effectiveToNominalAnnual` | Converts effective annual rate to nominal annual rate. |
+| BF.PERIODIC_FROM_EAR | `BasicFinance.effectiveAnnualToPeriodic` | Converts EAR to an effective periodic rate. |
+| BF.EAR.PERIODIC | `BasicFinance.periodicToEffectiveAnnual` | Converts effective periodic rate to EAR. |
+| BF.EAR.CONTINUOUS | `BasicFinance.continuousToEffectiveAnnual` | Converts continuous annual rate to EAR. |
+| BF.CONTINUOUS_FROM_EAR | `BasicFinance.effectiveAnnualToContinuous` | Converts EAR to the equivalent continuous annual rate. |
+
+Rates are decimal fractions, never percent-point values. The methods do not infer a compounding frequency or time unit. Currency-bearing inputs and outputs use MajikMoney; scalar results use QuantiFi's isolated Decimal context.
+
+### TimeValueOfMoney
+
+| Formula ID | Public API | Definition / convention |
+|---|---|---|
+| TVM.PV.SINGLE | `TimeValueOfMoney.presentValue` | Single future amount discounted by an effective rate per period. |
+| TVM.FV.SINGLE | `TimeValueOfMoney.futureValue` | Single present amount compounded by an effective rate per period. |
+| TVM.PV.ANNUITY.ORDINARY | `TimeValueOfMoney.presentValueOrdinaryAnnuity` | Equal payments at period end. |
+| TVM.FV.ANNUITY.ORDINARY | `TimeValueOfMoney.futureValueOrdinaryAnnuity` | Ordinary annuity accumulated to its final payment period. |
+| TVM.PV.ANNUITY.DUE | `TimeValueOfMoney.presentValueAnnuityDue` | Equal payments at period start. |
+| TVM.FV.ANNUITY.DUE | `TimeValueOfMoney.futureValueAnnuityDue` | Annuity-due accumulation to its final payment period. |
+| TVM.PV.ANNUITY.DEFERRED | `TimeValueOfMoney.presentValueDeferredAnnuity` | Explicitly deferred ordinary or due annuity. |
+| TVM.PV.PERPETUITY | `TimeValueOfMoney.presentValuePerpetuity` | Level perpetuity with first payment one period forward. |
+| TVM.PV.PERPETUITY.GROWING | `TimeValueOfMoney.presentValueGrowingPerpetuity` | Growing perpetuity where discount rate exceeds growth rate. |
+| TVM.PV.ANNUITY.GROWING | `TimeValueOfMoney.presentValueGrowingAnnuity` | Finite growing annuity; handles equal discount/growth rates by its limit. |
+| TVM.FV.ANNUITY.GROWING | `TimeValueOfMoney.futureValueGrowingAnnuity` | Growing annuity accumulated to the final payment period. |
+| TVM.PV.CONTINUOUS | `TimeValueOfMoney.presentValueContinuous` | Continuous discounting with explicit rate and time unit. |
+| TVM.FV.CONTINUOUS | `TimeValueOfMoney.futureValueContinuous` | Continuous compounding with explicit rate and time unit. |
+| TVM.NPV.PERIODIC | `TimeValueOfMoney.netPresentValue` | Period-indexed signed cash flows, including period zero. |
+| TVM.XNPV.DATED | `TimeValueOfMoney.xnpv` | Date-indexed cash flows with explicit valuation date and day-count convention. |
+| TVM.IRR.PERIODIC | `TimeValueOfMoney.irr` | Bounded scan plus bisection; returns all candidates discovered. |
+| TVM.XIRR.DATED | `TimeValueOfMoney.xirr` | Dated IRR with explicit valuation date and year-fraction convention. |
+| TVM.MIRR.PERIODIC | `TimeValueOfMoney.mirr` | Explicit finance and reinvestment rates with a defined terminal period. |
+
+NPV/XNPV preserve the signed cash-flow convention: positive receipts and negative outflows. Periodic and dated cash flows are distinct series types at runtime. Date-based calculations require a caller-selected valuation date and day-count basis. Intermediate currency calculations use Decimal and round only at the final MajikMoney boundary.
+
+IRR/XIRR search defaults are a bounded interval from -0.999999 to 10, 1,024 scan intervals, 1e-18 tolerance, and 500 bisection iterations. A result may report `no-root`, `unique-root`, `multiple-roots`, or `non-converged`. A `no-root` result means no candidate was detected in the configured interval; the sampled scan can miss even-multiplicity roots and does not establish that no root exists outside that interval.
+
 ## Shared modelling capabilities
 
 The following are cross-cutting primitives under src/core/modeling, not duplicate versions of each domain's formulas:

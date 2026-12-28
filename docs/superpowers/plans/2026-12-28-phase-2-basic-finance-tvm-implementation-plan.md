@@ -42,12 +42,12 @@
 - Consumes: `toDecimal`, `QuantiFiDecimal`, `moneyToDecimal`, `decimalToMoney`, `assertMoney`, `assertSameCurrency`, existing rate conversions.
 - Produces: public static BasicFinance methods listed in the design contract.
 
-- [ ] Write tests for percentage, ratio/margin, growth, CAGR, discount factor, inflation adjustment, and rate conversions.
+- [x] Write tests for percentage, ratio/margin, growth, CAGR, discount factor, inflation adjustment, and rate conversions.
 - [ ] Verify the new tests fail against the empty BasicFinance façade.
-- [ ] Implement the static methods with explicit validation and final-boundary MajikMoney conversion.
+- [x] Implement the static methods with explicit validation and final-boundary MajikMoney conversion.
 - [ ] Run `npm test -- test/core/basic-finance.test.ts`.
 - [ ] Run the full `npm test` suite.
-- [ ] Commit the BasicFinance implementation and tests.
+- [x] Commit the BasicFinance implementation and tests.
 
 ### Task 2: Periodic value and annuity formulas
 
@@ -61,12 +61,12 @@
 - Consumes: Task 1 is independent; shared Decimal and MajikMoney adapters, `assertPeriod`.
 - Produces: `presentValue`, `futureValue`, ordinary/due annuity PV/FV, deferred annuity PV, perpetuity PV, growing annuity/perpetuity PV, and continuous PV/FV methods.
 
-- [ ] Write tests for PV/FV inverse behavior, zero-rate behavior, annuity timing, deferral, growing annuity/perpetuity, and continuous compounding.
+- [x] Write tests for PV/FV inverse behavior, zero-rate behavior, annuity timing, deferral, growing annuity/perpetuity, and continuous compounding.
 - [ ] Verify the tests fail against the current empty TimeValueOfMoney façade.
-- [ ] Implement the periodic value and payment-timing methods.
+- [x] Implement the periodic value and payment-timing methods.
 - [ ] Run `npm test -- test/core/time-value.test.ts`.
 - [ ] Run the full `npm test` suite.
-- [ ] Commit the periodic TVM methods and tests.
+- [x] Commit the periodic TVM methods and tests.
 
 ### Task 3: NPV, XNPV, and MIRR
 
@@ -79,11 +79,11 @@
 - Consumes: `CashFlowSeries`, `moneyToDecimal`, `decimalToMoney`, `yearFraction`, `parseDateOnly`.
 - Produces: shared internal periodic/date discounting; public `netPresentValue`, `xnpv`, and `mirr`.
 
-- [ ] Write tests for period-zero inclusion, irregular dated flows, explicit valuation date/day-count, currency preservation, and MIRR with explicit finance/reinvestment rates.
+- [x] Write tests for period-zero inclusion, irregular dated flows, explicit valuation date/day-count, currency preservation, and MIRR with explicit finance/reinvestment rates.
 - [ ] Verify the new valuation tests fail before implementation.
-- [ ] Implement NPV/XNPV/MIRR without calling `CashFlowSeries.aggregate()` for precision-sensitive intermediate aggregation.
+- [x] Implement NPV/XNPV/MIRR without calling `CashFlowSeries.aggregate()` for precision-sensitive intermediate aggregation.
 - [ ] Run focused and full Vitest suites.
-- [ ] Commit the uneven-cash-flow valuation methods.
+- [x] Commit the uneven-cash-flow valuation methods.
 
 ### Task 4: IRR and XIRR diagnostics
 
@@ -97,11 +97,11 @@
 - Consumes: Task 3 NPV evaluators and `solveBisection`.
 - Produces: immutable `IrrOptions`, candidate/root diagnostics, and `irr`/`xirr` methods.
 
-- [ ] Write tests for one root, multiple roots, no root, explicit bounds, non-convergence, and invalid cash-flow signs.
+- [x] Write tests for one root, multiple roots, no root, explicit bounds, non-convergence, and invalid cash-flow signs.
 - [ ] Verify the solver tests fail before implementation.
-- [ ] Implement bounded grid scanning and bisection refinement; report candidate roots/status instead of choosing arbitrarily.
+- [x] Implement bounded grid scanning and bisection refinement; report candidate roots/status instead of choosing arbitrarily.
 - [ ] Run focused and full Vitest suites.
-- [ ] Commit the IRR/XIRR behavior and tests.
+- [x] Commit the IRR/XIRR behavior and tests.
 
 ### Task 5: Public API, formula documentation, and phase tracking
 
@@ -117,10 +117,10 @@
 - Consumes: completed public static domain APIs and test contracts.
 - Produces: formula-level traceability, updated phase status, and public examples.
 
-- [ ] Verify root named exports, QuantiFi façade references, and the existing /basic-finance and /time-value package subpaths.
-- [ ] Add formula IDs and convention notes for every implemented public formula.
-- [ ] Mark only implemented Phase 2 work complete; leave clean-environment `npm run check`/packed-package verification open until actually run.
-- [ ] Update README and Masterplan status without claiming the full formula catalogue is finished.
+- [x] Add root named-export, QuantiFi façade, and existing /basic-finance and /time-value public API coverage.
+- [x] Add formula IDs and convention notes for every implemented public formula.
+- [x] Mark implemented Phase 2 work complete while leaving clean-environment test execution and packed-package verification open.
+- [x] Update README and Masterplan status without claiming the full formula catalogue is finished.
 - [ ] Run `npm run check` and review the packed package when a clean repository environment is available.
 - [ ] Self-review the complete branch diff and create one consolidated Phase 2 pull request.
 

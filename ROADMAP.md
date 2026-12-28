@@ -57,9 +57,21 @@ This is the canonical root roadmap. It sequences the 18 formula domains and cros
 
 Domains: BasicFinance and TimeValueOfMoney.
 
-Deliver percentages, ratios, growth, compounding, discounting, inflation adjustment, PV/FV, NPV/XNPV, IRR/XIRR, MIRR, annuities, and perpetuities.
+- [x] Implement percentage amounts/change, ratios, profit margin, and absolute/relative growth.
+- [x] Implement simple/compound growth, CAGR, discount factors, inflation adjustment, and exact Fisher real/nominal rates.
+- [x] Expose nominal/effective/periodic/continuous rate conversions through the BasicFinance façade.
+- [x] Implement single-cash-flow PV/FV, ordinary and due annuities, deferred annuity PV, perpetuities, growing annuities/perpetuities, and continuous compounding.
+- [x] Implement periodic NPV and dated XNPV with explicit date/day-count conventions.
+- [x] Implement bounded IRR/XIRR candidate scanning with root diagnostics and explicit multiple/no-root/non-convergence statuses.
+- [x] Implement MIRR with explicit finance and reinvestment rates.
+- [x] Preserve MajikMoney currency outputs and isolated Decimal intermediates; include period zero and explicit signed cash-flow conventions.
+- [x] Add focused reference/boundary tests, public API coverage, formula IDs, and JSDoc.
+- [ ] Execute focused Phase 2 tests and the full npm run check.
+- [ ] Verify /basic-finance, /time-value, root, and declaration exports from the packed package.
 
-**Exit criteria:** periodic and date-based cash-flow timing is explicit; currency outputs preserve intermediate precision; solver failures and multiple-root behavior are documented and tested.
+**Implementation status:** Phase 2 formula source, tests, JSDoc, and formula-catalogue records are present. This does not mean the test suite or package build has been validated.
+
+**Exit criteria:** Periodic and date-based cash-flow timing is explicit; currency outputs preserve intermediate precision; solver failures and multiple-root behavior are tested successfully; and the full clean-environment validation and packed-package verification pass.
 
 ## Phase 3 — Loans, credit, and accounting mathematics
 

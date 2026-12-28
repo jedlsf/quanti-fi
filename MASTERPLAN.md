@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, and Phase 1.5 tax profile/context engine implementation are present; execution of the full validation suite remains pending.
+**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, and Phase 2 BasicFinance/TimeValueOfMoney formula implementations are present. Test execution, full validation, and packed-package verification remain pending.
 
 ## Mission
 
@@ -20,6 +20,7 @@ It is a calculation library, not an application, ledger, data provider, tax fili
 - Each implemented formula is traceable to catalogue IDs, source references, conventions, and tests.
 - Tax is a reusable cross-cutting capability, not a global tax mode or nineteenth formula domain.
 - Phase 1.5 provides immutable TaxProfile and TaxContext objects, versioned percentage/progressive rules, deterministic effective-date resolution, and explicit per-call TaxApplication calculations.
+- Phase 2 implements the BasicFinance and TimeValueOfMoney formula families through static façades, reusing the shared MajikMoney/Decimal, cash-flow, day-count, rate, and root-solving primitives.
 
 ## Architectural decisions
 
@@ -102,7 +103,7 @@ src/
     <18 formula domains>/
 ~~~
 
-The shared mathematical kernel is implemented as pure primitives. Formula-domain directories remain independent static façade scaffolds until their assigned domain phases. Shared and utility folders expose public barrels.
+The shared mathematical kernel is implemented as pure primitives. BasicFinance and TimeValueOfMoney now contain their Phase 2 formula methods; the other 16 formula-domain directories remain static façade scaffolds until their assigned domain phases. Shared and utility folders expose public barrels.
 
 ## Phase 1 implementation boundaries
 
@@ -120,7 +121,7 @@ The shared mathematical kernel is implemented as pure primitives. Formula-domain
 1. Package foundation and directory scaffold.
 2. Shared mathematical kernel and utilities.
 3. Tax profile/context engine (Phase 1.5 implementation complete; full validation pending).
-4. Basic finance and time value of money.
+4. Basic finance and time value of money (Phase 2 implementation present; validation pending).
 5. Loans, credit, and accounting.
 6. Business finance, pricing, and cost accounting.
 7. Startup finance, SaaS economics, and corporate finance.

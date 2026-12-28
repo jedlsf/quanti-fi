@@ -57,12 +57,29 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 - [ ] Add explicit taxable-base and TaxApplication handling to supported Valuation NOPAT/FCFF/FCFE methods.
 - [ ] Add other after-tax/withholding calculations only where the formula defines their taxable base, timing, and treatment.
 
+## Basic finance and time value of money — Phase 2
+
+- [x] Implement BasicFinance percentages, percentage change, ratios, profit margin, and absolute/relative growth.
+- [x] Implement simple/compound growth, CAGR, discount factors, and inflation adjustment by rate or price index.
+- [x] Implement exact Fisher real/nominal rate conversion and named nominal/effective/periodic/continuous rate conversions.
+- [x] Implement single-value PV/FV and ordinary-annuity PV/FV.
+- [x] Implement annuity-due PV/FV, deferred annuity PV, level/growing perpetuities, and growing-annuity PV/FV.
+- [x] Implement continuous-compounding PV/FV.
+- [x] Implement periodic NPV and dated XNPV with explicit valuation date and day-count convention.
+- [x] Implement bounded IRR/XIRR root discovery with multiple-root, no-root, and non-convergence diagnostics.
+- [x] Implement MIRR with explicit finance and reinvestment rates.
+- [x] Preserve MajikMoney as the currency abstraction and Decimal precision until final currency output.
+- [x] Add BasicFinance and TimeValueOfMoney formula tests and public-root API coverage.
+- [x] Add stable formula IDs, source traceability, and public JSDoc for Phase 2 methods.
+- [ ] Execute focused BasicFinance and TimeValueOfMoney tests; resolve all failures.
+- [ ] Run npm run check and verify all package exports from the packed artifact.
+
 ## Formula domains
 
 | Domain | Placeholder | Formula implementation | Reference tests | Public API / docs |
 |---|---:|---:|---:|---:|
-| BasicFinance | [x] | [ ] | [ ] | [ ] |
-| TimeValueOfMoney | [x] | [ ] | [ ] | [ ] |
+| BasicFinance | [x] | [x] | [x] | [x] |
+| TimeValueOfMoney | [x] | [x] | [x] | [x] |
 | LoansAndCredit | [x] | [ ] | [ ] | [ ] |
 | Accounting | [x] | [ ] | [ ] | [ ] |
 | BusinessFinance | [x] | [ ] | [ ] | [ ] |
@@ -92,4 +109,4 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 
 ## Validation note
 
-Implementation and focused test files are present in the consolidated Phase 0/Phase 1 branch. Test execution and packed-package verification remain outstanding and must be completed before the phase exit gates are treated as verified.
+Phase 0, Phase 1, Phase 1.5, and Phase 2 source implementations and focused test files are present on the current development line. Test execution, npm run check, and packed-package verification remain outstanding; implementation checkboxes do not mean the validation gates have passed.
