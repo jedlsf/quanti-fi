@@ -1,0 +1,136 @@
+# QuantiFi Masterplan
+
+**Package:** @thezelijah/quanti-fi  
+**Status:** Package foundation scaffold initialized; formula implementation pending
+
+## Mission
+
+QuantiFi is the reusable financial mathematics and modelling foundation for the Majikah ecosystem. It centralizes reliable, documented calculations so higher-level SDKs do not maintain subtly different implementations of pricing, costing, cash-flow, lending, valuation, investment, and quantitative-finance formulas.
+
+It is a calculation library, not an application, ledger, data provider, tax filing service, brokerage integration, or investment adviser.
+
+## Product goals
+
+- One cohesive, tree-shakeable TypeScript ESM package with explicit subpath exports.
+- Eighteen formula domains, each represented by a static class façade and independent public import path.
+- Shared pure primitives under src/core; domains delegate rather than duplicate algorithms.
+- MajikMoney is the only currency-bearing public abstraction.
+- decimal.js provides scalar precision using an isolated context.
+- Strict types, deterministic errors, and comprehensive public JSDoc.
+- Each implemented formula is traceable to catalogue IDs, source references, conventions, and tests.
+- Tax is a reusable cross-cutting capability, not a global tax mode or nineteenth formula domain.
+
+## Architectural decisions
+
+### Package shape
+
+The package exposes root, 18 explicit formula-domain subpaths, /tax, and /utils. Wildcard exports are not used. Package verification checks runtime JavaScript and declaration files.
+
+### Money and precision
+
+- Currency values use MajikMoney; no competing Money class.
+- Rates, ratios, yields, probabilities, and scalar results use Decimal unless a numerical algorithm explicitly documents binary64.
+- High-precision calculations use major-unit decimal strings and retain Decimal intermediates until documented currency output boundaries.
+- No implicit currency conversion or mixed-currency aggregation.
+- No global Decimal configuration changes.
+
+### Tax configuration
+
+- Immutable TaxProfile + reusable TaxContext + explicit per-call TaxApplication.
+- Caller-owned, versioned rules with deterministic explicit effective-date resolution.
+- No inferred current date, location, jurisdiction, or statutory rates.
+- Tax-aware formulas explicitly choose a rule and taxable base; unrelated formulas remain tax-free.
+- Initial rule models: percentage and progressive marginal rules.
+- No global initialization, embedded law database, tax filing, or compliance claim.
+
+### Dependency boundaries
+
+- Shared algorithms live in the lowest sensible src/core module.
+- Domain dependencies are one-way; shared math does not hide behind circular imports.
+- Higher-level Majikah SDKs may depend on QuantiFi; QuantiFi does not depend on them.
+- Majik Invoice integration is a future adapter, not a core dependency.
+
+## Formula domains
+
+- BasicFinance — @thezelijah/quanti-fi/basic-finance
+- TimeValueOfMoney — @thezelijah/quanti-fi/time-value
+- LoansAndCredit — @thezelijah/quanti-fi/loans-credit
+- Accounting — @thezelijah/quanti-fi/accounting
+- BusinessFinance — @thezelijah/quanti-fi/business-finance
+- Pricing — @thezelijah/quanti-fi/pricing
+- CostAccounting — @thezelijah/quanti-fi/cost-accounting
+- StartupFinance — @thezelijah/quanti-fi/startup-finance
+- SaaSEconomics — @thezelijah/quanti-fi/saas-economics
+- CorporateFinance — @thezelijah/quanti-fi/corporate-finance
+- Valuation — @thezelijah/quanti-fi/valuation
+- Investment — @thezelijah/quanti-fi/investment
+- EquityMarkets — @thezelijah/quanti-fi/equity-markets
+- FixedIncome — @thezelijah/quanti-fi/fixed-income
+- Derivatives — @thezelijah/quanti-fi/derivatives
+- PortfolioManagement — @thezelijah/quanti-fi/portfolio-management
+- QuantitativeAnalysis — @thezelijah/quanti-fi/quantitative-analysis
+- RiskManagement — @thezelijah/quanti-fi/risk-management
+
+Tax is exposed separately through Tax, TaxProfile, and TaxContext.
+
+## Source structure
+
+~~~text
+src/
+  index.ts
+  quanti-fi.ts
+  core/
+    numeric/ validation/ errors/ types/ dates/ cash-flow/ rates/ curves/
+    statistics/ probability/ linear-algebra/ solvers/ modeling/ tax/ utils/
+    basic-finance/
+    time-value/
+    loans-credit/
+    accounting/
+    business-finance/
+    pricing/
+    cost-accounting/
+    startup-finance/
+    saas-economics/
+    corporate-finance/
+    valuation/
+    investment/
+    equity-markets/
+    fixed-income/
+    derivatives/
+    portfolio-management/
+    quantitative-analysis/
+    risk-management/
+~~~
+
+Each formula-domain directory begins with an empty named class placeholder and index.ts barrel. Shared and utility folders begin with barrels. These files establish boundaries only and do not count as formula implementations.
+
+## Delivery order
+
+1. Package foundation and directory scaffold.
+2. Shared mathematical kernel and utilities.
+3. Tax profile/context engine.
+4. Basic finance and time value of money.
+5. Loans, credit, and accounting.
+6. Business finance, pricing, and cost accounting.
+7. Startup finance, SaaS economics, and corporate finance.
+8. Investment, equity markets, and valuation.
+9. Fixed income and derivatives.
+10. Quantitative analysis, portfolio management, and risk.
+11. Cross-domain integration and release readiness.
+
+See ROADMAP.md for phases and exit criteria, CHECKLIST.md for actionable completion status, and docs/FORMULA_CATALOG.md for formula-level scope.
+
+## Quality gates
+
+A formula is not complete because a class exists or the code compiles. Each formula needs a catalogue ID, source references, equation and variable definitions, units/conventions/rounding, strict types, typed validation, reference/boundary/invariant tests, public JSDoc, and packed-package verification. Publication is blocked until npm run check and packed-package verification pass.
+
+## Non-goals and anti-goals
+
+- No live market-data acquisition or broker connectivity in the core.
+- No payment processing, money movement, or ledger persistence.
+- No tax filing or universal statutory compliance claim.
+- No built-in jurisdiction rate defaults or implicit geolocation.
+- No custom Money class or second currency library.
+- No global Decimal settings or global tax initialization.
+- No unverified formulas or silent convention choices.
+- No placeholder class counted as implemented functionality.
