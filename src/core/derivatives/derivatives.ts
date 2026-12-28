@@ -321,7 +321,8 @@ export class Derivatives {
         const continuation = discount.mul(probability.mul(values[downMoves]).add(new QuantiFiDecimal(1).minus(probability).mul(values[downMoves + 1])));
         if (input.exerciseStyle === "american") {
           const nodeSpot = spot.mul(up.pow(step - downMoves)).mul(down.pow(downMoves));
-          next.push(continuation.max(intrinsic(input.optionType, nodeSpot, strike)));
+          const exerciseValue = intrinsic(input.optionType, nodeSpot, strike);
+          next.push(continuation.gt(exerciseValue) ? continuation : exerciseValue);
         } else {
           next.push(continuation);
         }
