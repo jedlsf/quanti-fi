@@ -126,10 +126,6 @@ export class Derivatives {
   }
 
   /**
-   * Calculates long or short forward/futures settlement payoff.
-   * Formula: long = (spot at maturity − delivery price) × quantity. Formula ID: DER.FORWARD.PAYOFF. Sources: S19, S37.
-   */
-  /**
    * Calculates a futures fair price under deterministic continuous rates and carry.
    * Formula ID: DER.FUTURES.CONTINUOUS_CARRY. Sources: S19, S37.
    * @remarks Under the deterministic-rate assumption used by this formula, futures and forward prices coincide.
@@ -138,6 +134,10 @@ export class Derivatives {
     return this.forwardPrice(input);
   }
 
+  /**
+   * Calculates long or short forward/futures settlement payoff.
+   * Formula: long = (spot at maturity − delivery price) × quantity. Formula ID: DER.FORWARD.PAYOFF. Sources: S19, S37.
+   */
   public static linearContractPayoff(input: LinearContractPayoffInput): MajikMoney {
     const currency = assertSameCurrency([input.spotAtMaturity, input.deliveryPrice]);
     const spot = moneyToDecimal(input.spotAtMaturity);
