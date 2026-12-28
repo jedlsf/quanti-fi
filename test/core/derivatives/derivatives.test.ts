@@ -52,8 +52,17 @@ describe("Derivative linear contracts and option components", () => {
     });
     expect(result.intrinsicValue.toMajorDecimal().toNumber()).toBe(10);
     expect(result.timeValue.toMajorDecimal().toNumber()).toBe(5);
-    expectError(() => Derivatives.optionValueComponents({
+
+    // An out-of-the-money put has zero intrinsic value; a premium above zero is valid.
+    const outOfTheMoneyPut = Derivatives.optionValueComponents({
       optionType: "put", spotPrice: money("110"), strikePrice: money("100"), marketOptionPrice: money("2"),
+    });
+    expect(outOfTheMoneyPut.intrinsicValue.toMajorDecimal().toNumber()).toBe(0);
+    expect(outOfTheMoneyPut.timeValue.toMajorDecimal().toNumber()).toBe(2);
+
+    // An in-the-money put with intrinsic value 10 cannot trade below that value.
+    expectError(() => Derivatives.optionValueComponents({
+      optionType: "put", spotPrice: money("90"), strikePrice: money("100"), marketOptionPrice: money("2"),
     }), "INVALID_ARGUMENT");
   });
 
