@@ -146,8 +146,8 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 | Valuation | [x] | [x] | [x] | [x] |
 | Investment | [x] | [x] | [x] | [x] |
 | EquityMarkets | [x] | [x] | [x] | [x] |
-| FixedIncome | [x] | [ ] | [ ] | [ ] |
-| Derivatives | [x] | [ ] | [ ] | [ ] |
+| FixedIncome | [x] | [x] | [x] | [x] |
+| Derivatives | [x] | [x] | [x] | [x] |
 | PortfolioManagement | [x] | [ ] | [ ] | [ ] |
 | QuantitativeAnalysis | [x] | [ ] | [ ] | [ ] |
 | RiskManagement | [x] | [ ] | [ ] | [ ] |
@@ -164,7 +164,7 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 
 ## Validation note
 
-Phase 0, Phase 1, Phase 1.5, and Phase 2–6 source implementations and focused test files are present on the current development line. Phase 4–6 focused tests, the full npm run check, and packed-package verification have not been executed in this implementation session. Validation gates for earlier phases also remain outstanding; implementation and test-file checkboxes do not mean tests have passed.
+Phase 0, Phase 1, Phase 1.5, and Phase 2–6 source implementations and focused test files are present on the current development line. Phase 4–7 focused tests, the full npm run check, and packed-package verification have not been executed in this implementation session. Validation gates for earlier phases also remain outstanding; implementation and test-file checkboxes do not mean tests have passed.
 
 
 ## Startup finance, SaaS economics, and corporate finance — Phase 5
@@ -231,3 +231,30 @@ Phase 0, Phase 1, Phase 1.5, and Phase 2–6 source implementations and focused 
 - [ ] Verify root plus /investment, /equity-markets, and /valuation from the packed artifact.
 
 **Implementation status:** Phase 6 source, typed contracts, JSDoc, and test files have been added. Test execution, build, and packed-package verification have not been performed in this implementation session and remain merge gates.
+
+ 
+## Fixed income and derivatives — Phase 7
+
+### FixedIncome
+- [x] Implement coupon/accrual and generated bond coupon/principal cash flows using explicit day count and supplied periods.
+- [x] Implement dirty/clean price, current yield, discount/premium, YTM, YTC, and yield-to-worst with explicit quote handling and solver diagnostics.
+- [x] Implement Macaulay/modified duration, analytical convexity, and DV01.
+- [x] Implement explicit discount curves, named interpolation, dated discount factors, continuous zero rates, and forward rates.
+- [x] Reuse shared date/day-count, currency, Decimal, and root-finding primitives.
+
+### Derivatives
+- [x] Implement forward/futures carry, discrete distributions, linear contract payoffs, and option intrinsic/time value.
+- [x] Implement European Black-Scholes-Merton, Greeks with explicit scaling, and bounded implied volatility.
+- [x] Implement European/American CRR binomial pricing and put-call-parity residuals.
+- [x] Implement fixed/floating swap legs and par swap rate from explicit schedules, fixings, accrual fractions, and discount factors.
+
+### API, tests, and documentation
+- [x] Add typed contracts, domain barrels, formula IDs, complete method JSDoc, and test scaffolds/reference cases.
+- [x] Verify existing root exports, subpath mappings, and QuantiFi façade references by source inspection.
+- [x] Add FixedIncome, Derivatives, and root public API test coverage.
+- [x] Update Phase 7 roadmap, masterplan, README, formula catalogue, research notes, design, and implementation plan.
+- [ ] Execute focused Phase 7 tests and public API test; resolve failures.
+- [ ] Run npm run check (typecheck, complete Vitest suite, build, and package verification).
+- [ ] Verify root, /fixed-income, and /derivatives from the packed artifact.
+
+**Implementation status:** Phase 7 formulas, contracts, JSDoc, and tests are present on the feature branch. Test execution, full typecheck/build, and packed-package verification have not been performed in this implementation session and remain merge gates.

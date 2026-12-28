@@ -1295,3 +1295,35 @@ Before coding a domain:
 6. Link each public method and test to a formula ID and source ID.
 
 See the [approved architecture](../superpowers/specs/2026-12-28-quanti-fi-design.md), [formula catalogue](../FORMULA_CATALOG.md), and [source register](./SOURCE_REGISTER.md).
+
+ 
+## Phase 7 implementation notes — FixedIncome and Derivatives
+
+The implementation follows the boundaries in Sections 14–15. It reuses the shared DateOnly/yearFraction, QuantiFi Decimal, MajikMoney, normal distribution, and bisection modules; it does not add another date, money, root-solver, or normal-distribution implementation.
+
+### Bond cash flows and yield
+
+Coupon and principal cash flows require caller-supplied ordered coupon periods, accrual start/end dates, payment dates, and optional principal repayments. Accrual uses the shared day-count kernel. No frequency, calendar, holiday schedule, business-day roll, stub, coupon reset, payment lag, or amortization is inferred.
+
+Dirty price discounts positive holder receipts after settlement using the nominal annual yield, selected compounding frequency, and selected year fraction. Clean price is dirty less caller-supplied accrued interest. A clean market quote must add accrued interest before the yield residual is evaluated; a dirty quote must not add it again. Current yield is annual coupon cash divided by market price. Discount/premium is signed relative to par.
+
+YTM and YTC solve the dated cash-flow pricing equation using a bounded bisection bracket and explicit tolerance/iteration limit. The result includes yield, model dirty price, target dirty price, currency-rounded residual, convergence, iterations, and final bracket. YTC is a supplied cash-flow schedule ending with caller-specified call redemption. YTW evaluates multiple supplied call/maturity schedules and picks the lowest converged yield; no call schedule or redemption term is synthesized.
+
+### Duration, convexity and curves
+
+Macaulay duration uses PV-weighted year fractions. Modified duration uses the nominal compounding factor for the selected frequency. Convexity is the second derivative for the dated periodic-compounding price expression; DV01 is first-order price × modified duration × 0.0001. It is a parallel-yield local approximation, not a curve-bucket risk measure.
+
+Discount curves contain positive discount factors at strictly increasing positive maturities. Linear zero-rate, linear discount-factor, and log-linear discount-factor interpolation are named options. Queries at the reference date return one; queries beyond the final node fail rather than extrapolate. The curve is not bootstrapped from market instruments. Date-based queries require a day-count convention; zero and forward rates are continuously compounded.
+
+### Derivatives models
+
+Forward/futures price uses continuous carry, with caller-supplied continuous yield or the present value of explicit known discrete distributions. Forward and futures are treated as equal only under the deterministic-rate assumption. The linear contract payoff is signed by position and quantity.
+
+European Black-Scholes-Merton uses constant volatility, continuous risk-free rate and yield, positive spot and strike, and positive time to expiry. It returns model value and d1/d2. Greeks return delta/gamma, vega per full 1.0 volatility change, rho per full 1.0 rate change, and theta for calendar-time passage per year. The implementation reuses the shared normal CDF approximation (approximately 8e-8 absolute error under its documented approximation domain).
+
+Implied volatility is solved by bisection inside caller-configured positive volatility bounds and returns the model repricing residual and convergence diagnostics. CRR provides a finite-step recombining tree with European or American exercise and rejects inputs for which risk-neutral probability leaves [0, 1]. This is not a calibrated volatility surface or market price.
+
+Swap fixed/floating legs require period notionals, accrual fractions, discount factors, and floating fixings. The par fixed rate uses floating-leg present value divided by the fixed-leg discounted annuity. Principal exchanges, payment calendars, lag, reset conventions, curve framework, and collateral terms remain explicit caller responsibilities.
+
+Monte Carlo derivative pricing, local/stochastic volatility, exotic payoffs, and broader calibration are deferred to later quantitative-analysis/portfolio/risk phases; they are not implied by the existence of a foundational pricing method.
+

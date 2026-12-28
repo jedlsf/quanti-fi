@@ -12,6 +12,8 @@ import { CorporateFinance as CorporateFinanceDomain } from "../src/core/corporat
 import { Investment as InvestmentDomain } from "../src/core/investment/index.js";
 import { EquityMarkets as EquityMarketsDomain } from "../src/core/equity-markets/index.js";
 import { Valuation as ValuationDomain } from "../src/core/valuation/index.js";
+import { FixedIncome as FixedIncomeDomain } from "../src/core/fixed-income/index.js";
+import { Derivatives as DerivativesDomain } from "../src/core/derivatives/index.js";
 import {
   QuantiFi, BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting,
   BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics,
@@ -69,6 +71,8 @@ describe("QuantiFi package public API", () => {
     expect(InvestmentDomain).toBe(Investment);
     expect(EquityMarketsDomain).toBe(EquityMarkets);
     expect(ValuationDomain).toBe(Valuation);
+    expect(FixedIncomeDomain).toBe(FixedIncome);
+    expect(DerivativesDomain).toBe(Derivatives);
   });
 
   it("exposes the implemented BasicFinance and TimeValueOfMoney formula methods", () => {
@@ -138,5 +142,27 @@ describe("QuantiFi package public API", () => {
     expect(Valuation.impliedEnterpriseValueFromMultiple).toBeTypeOf("function");
     expect(Valuation.enterpriseToEquityValue).toBeTypeOf("function");
   });
-
+  it("exposes the implemented Phase 7 fixed-income and derivatives methods", () => {
+    expect(FixedIncome.couponInterest).toBeTypeOf("function");
+    expect(FixedIncome.generateBondCashFlows).toBeTypeOf("function");
+    expect(FixedIncome.dirtyPrice).toBeTypeOf("function");
+    expect(FixedIncome.cleanPrice).toBeTypeOf("function");
+    expect(FixedIncome.yieldToMaturity).toBeTypeOf("function");
+    expect(FixedIncome.yieldToCall).toBeTypeOf("function");
+    expect(FixedIncome.yieldToWorst).toBeTypeOf("function");
+    expect(FixedIncome.riskMeasures).toBeTypeOf("function");
+    expect(FixedIncome.createDiscountCurve).toBeTypeOf("function");
+    expect(FixedIncome.forwardRate).toBeTypeOf("function");
+    expect(Derivatives.forwardPrice).toBeTypeOf("function");
+    expect(Derivatives.futuresPrice).toBeTypeOf("function");
+    expect(Derivatives.blackScholesMerton).toBeTypeOf("function");
+    expect(Derivatives.blackScholesMertonGreeks).toBeTypeOf("function");
+    expect(Derivatives.impliedVolatility).toBeTypeOf("function");
+    expect(Derivatives.binomialOptionPrice).toBeTypeOf("function");
+    expect(Derivatives.putCallParityResidual).toBeTypeOf("function");
+    expect(Derivatives.fixedSwapLeg).toBeTypeOf("function");
+    expect(Derivatives.floatingSwapLeg).toBeTypeOf("function");
+    expect(Derivatives.parSwapRate).toBeTypeOf("function");
+  });
 });
+

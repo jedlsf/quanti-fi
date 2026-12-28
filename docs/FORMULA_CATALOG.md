@@ -425,3 +425,56 @@ Cost classification, inventory policy, relevant range, allocation bases, cost dr
 - FCFF/WACC yields enterprise value; FCFE/cost-of-equity yields equity value. Forecast entries are periods 1..n and terminal value is measured/discounted at period n. Gordon growth requires discount rate greater than growth.
 - DCF sensitivity keeps derived terminal-value Decimal precision through discounting and rounds only at currency output boundaries. Peer selection and metric normalization remain caller-owned.
 - Focused test files are test/core/investment/investment.test.ts, test/core/equity-markets/equity-markets.test.ts, test/core/valuation/valuation.test.ts, and test/public-api.test.ts. They have not been executed in this implementation session.
+
+ 
+## Phase 7 implementation record — 2026-12-29
+
+**Domains:** FixedIncome and Derivatives.  
+**Status:** Implemented — validation pending. Domain contracts, method JSDoc, formula IDs, focused test files, and root/façade API assertions are present. Focused/full test execution, build, and packed-package verification remain pending.
+
+### FixedIncome
+
+| Formula ID | Implemented coverage | Sources |
+|---|---|---|
+| FI.BOND.CASH_FLOWS | Coupon and optional principal cash flows from explicitly ordered, contiguous coupon periods and supplied dates. | S20, S21 |
+| FI.COUPON.ACCRUAL / FI.BOND.ACCRUED_INTEREST | Notional × annual coupon rate × year fraction under a selected shared day-count convention. | S20, S21, S22 |
+| FI.BOND.PRICE.DIRTY | Dated post-settlement cash flows discounted using explicit nominal yield, compounding frequency, and year fraction. | S20, S21, S22 |
+| FI.BOND.PRICE.CLEAN | Dirty price less explicitly supplied accrued interest. | S20, S21, S22 |
+| FI.BOND.YIELD.CURRENT | Annual coupon payment divided by market price. | S22 |
+| FI.BOND.DISCOUNT_PREMIUM | Signed market-price difference and percentage relative to par; premium positive, discount negative. | S20, S22 |
+| FI.BOND.YTM / FI.BOND.YTC | Bounded bisection yield solve against explicit dated bond/call cash flows with price residual and convergence diagnostics. | S20, S21, S22 |
+| FI.BOND.YTW | Lowest converged result across caller-supplied redemption schedules, preserving each scenario diagnostic. | S20, S21, S22 |
+| FI.DURATION.MACAULAY / FI.DURATION.MODIFIED | PV-weighted dated cash-flow time and conversion under nominal compounding frequency. | S20, S21 |
+| FI.CONVEXITY.BOND / FI.DURATION.DV01 | Analytical dated-cash-flow convexity and first-order one-basis-point DV01. | S20, S21 |
+| FI.CURVE.DISCOUNT_FACTOR | Supplied discount nodes with linear-zero, linear-DF, or log-linear-DF interpolation; no implicit extrapolation/bootstrap. | S20, S21 |
+| FI.CURVE.ZERO_RATE / FI.CURVE.FORWARD_RATE | Continuously compounded zero and interval forward rates from discount factors. | S20, S21 |
+
+### Derivatives
+
+| Formula ID | Implemented coverage | Sources |
+|---|---|---|
+| DER.FORWARD.CONTINUOUS_CARRY | Spot × exp((risk-free rate − continuous yield) × maturity), with explicit PV of known discrete distributions as an alternative. | S19, S37 |
+| DER.FUTURES.CONTINUOUS_CARRY | Forward carry price under the documented deterministic-rate equivalence assumption. | S19, S37 |
+| DER.FORWARD.PAYOFF | Signed long/short terminal spot less delivery price times non-negative quantity. | S19, S37 |
+| DER.OPTION.INTRINSIC / DER.OPTION.TIME_VALUE | Call/put intrinsic value and market premium less intrinsic value. | S19, S37 |
+| DER.BSM.EUROPEAN | European Black-Scholes-Merton call/put model using continuous rates/yield and constant volatility. | S19, S37 |
+| DER.BSM.GREEKS | Analytic delta, gamma, theta, vega, and rho with documented scaling/time direction. | S19, S37 |
+| DER.OPTION.IMPLIED_VOLATILITY.BSM | Bounded implied-volatility bisection with model repricing residual and convergence diagnostics. | S19, S37 |
+| DER.OPTION.CRR_TREE | Cox-Ross-Rubinstein binomial valuation for European/American exercise. | S40 |
+| DER.OPTION.PUT_CALL_PARITY | European put-call-parity residual under continuous carry. | S19, S37 |
+| DER.SWAP.FIXED_LEG / DER.SWAP.FLOATING_LEG | Periodic coupon amounts and discounted PV using explicit notional, accrual, fixings, spread, and discount factor. | S20, S21 |
+| DER.SWAP.PAR_RATE | Floating-leg PV divided by the explicit discounted fixed-leg annuity. | S20, S21 |
+
+### Phase 7 convention and validation notes
+
+- Currency amounts use MajikMoney. Rates, yields, time fractions, volatility, curve values, Greeks, and ratios use the isolated QuantiFi Decimal context. Currency rounding occurs at MajikMoney output boundaries.
+- DateOnly and shared yearFraction provide ACT/360, ACT/365F, ACT/ACT-ISDA, 30/360-US, and 30E/360. ACT/ACT-ICMA, holiday calendars, stubs, business-day roll, and schedule generation are not inferred.
+- Bond cash flows are positive holder receipts and are supplied/generated from explicit coupon periods. Bond pricing discounts flows strictly after settlement. Clean market quotes require accrued interest to derive dirty target price; dirty quotes reject extra accrued interest.
+- YTM/YTC solvers require a sign-changing configured bracket and expose residual/convergence diagnostics. A search result is not silently accepted as converged. Yield-to-worst only selects among supplied scenarios whose solve converged.
+- Duration is Macaulay in years; modified duration uses the stated nominal yield-compounding convention; convexity uses the dated cash-flow derivative; DV01 is a first-order one-basis-point yield sensitivity rather than key-rate duration.
+- Curves are constructed from explicit positive discount factors and increasing year maturities. The interpolation method is named; extrapolation, curve bootstrapping, curve calibration, and collateral/CSA selection are not inferred.
+- Forward/futures pricing assumes deterministic continuous risk-free carry. Known discrete cash distributions are discounted with the supplied continuous rate and explicit payment times. Stochastic-rate futures convexity adjustments are outside this method.
+- BSM is a European constant-volatility model. Normal CDF calls reuse the shared Abramowitz-Stegun approximation, so model values inherit its documented approximation error. Greeks use vega/rho per 1.0 change and theta per year of calendar-time passage.
+- Implied volatility returns the bounded root and repricing diagnostics. A volatility surface, smile interpolation, quote normalization, and market data retrieval are not included. CRR supports finite-step European/American exercise only.
+- Swap legs use caller-provided periods, notional, accrual fractions, fixings, spreads, and discount factors. Principal exchanges and contractual calendars/lags must be represented separately.
+- Focused tests are test/core/fixed-income/fixed-income.test.ts, test/core/derivatives/derivatives.test.ts, and test/public-api.test.ts. They have not been executed in this implementation session.
