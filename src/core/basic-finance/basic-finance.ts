@@ -1,4 +1,5 @@
 import type { MajikMoney } from "@thezelijah/majik-money";
+import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { QuantiFiDecimal, type QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
 import { decimalToMoney, moneyToDecimal } from "../numeric/money-adapter.js";
 import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
@@ -16,7 +17,7 @@ import {
 function positiveAccumulationBase(rate: DecimalInput, field: string): QuantiFiDecimalInstance {
   const base = new QuantiFiDecimal(1).add(toDecimal(rate));
   if (!base.isPositive()) {
-    throw new Error(field + " must be greater than -1.");
+    throw new QuantiFiError("INVALID_ARGUMENT", field + " must be greater than -1.", { field });
   }
   return base;
 }
@@ -50,7 +51,7 @@ export class BasicFinance {
   public static percentageChange(previous: DecimalInput, current: DecimalInput): QuantiFiDecimalInstance {
     const start = toDecimal(previous);
     if (start.isZero()) {
-      throw new Error("previous must not be zero.");
+      throw new QuantiFiError("DIVISION_BY_ZERO", "previous must not be zero.");
     }
     return toDecimal(current).minus(start).div(start);
   }
@@ -65,7 +66,7 @@ export class BasicFinance {
   public static ratio(numerator: DecimalInput, denominator: DecimalInput): QuantiFiDecimalInstance {
     const divisor = toDecimal(denominator);
     if (divisor.isZero()) {
-      throw new Error("denominator must not be zero.");
+      throw new QuantiFiError("DIVISION_BY_ZERO", "denominator must not be zero.");
     }
     return toDecimal(numerator).div(divisor);
   }
@@ -81,7 +82,7 @@ export class BasicFinance {
     assertSameCurrency([profit, revenue]);
     const denominator = moneyToDecimal(revenue);
     if (denominator.isZero()) {
-      throw new Error("revenue must not be zero.");
+      throw new QuantiFiError("DIVISION_BY_ZERO", "revenue must not be zero.");
     }
     return moneyToDecimal(profit).div(denominator);
   }
@@ -109,7 +110,7 @@ export class BasicFinance {
     assertSameCurrency([initial, final]);
     const start = moneyToDecimal(initial);
     if (start.isZero()) {
-      throw new Error("initial must not be zero.");
+      throw new QuantiFiError("DIVISION_BY_ZERO", "initial must not be zero.");
     }
     return moneyToDecimal(final).minus(start).div(start);
   }
@@ -125,7 +126,7 @@ export class BasicFinance {
   public static simpleGrowth(principal: MajikMoney, periodicRate: DecimalInput, periods: DecimalInput): MajikMoney {
     assertMoney(principal);
     const n = toDecimal(periods);
-    if (n.isNegative()) throw new Error("periods must be zero or greater.");
+    if (n.isNegative()) throw new QuantiFiError("INVALID_ARGUMENT", "periods must be zero or greater.");
     const factor = new QuantiFiDecimal(1).add(toDecimal(periodicRate).mul(n));
     return decimalToMoney(moneyToDecimal(principal).mul(factor), principal.currency.code);
   }
