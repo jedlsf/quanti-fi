@@ -1,6 +1,12 @@
 /** Public core barrel for domain façades, the shared kernel, and utilities. */
 /* Load the isolated Decimal constructor before MajikMoney adapters. */
 export * from "./numeric/index.js";
+export * from "./arithmetic/index.js";
+export * from "./algebra/index.js";
+export { factorial, permutations, permutationsWithRepetition, combinationsWithRepetition } from "./combinatorics/index.js";
+export * from "./number-theory/index.js";
+export * from "./geometry/index.js";
+export * from "./trigonometry/index.js";
 export * from "./errors/index.js";
 export * from "./validation/index.js";
 export * from "./units/index.js";

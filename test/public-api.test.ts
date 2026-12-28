@@ -25,7 +25,9 @@ import {
   Tax, TaxProfile, TaxContext, SI_UNITS, Curve, createUnit, createQuantity, convertQuantity,
   differentiate, differentiateSecond, integrateSimpson, linearInterpolate, logLinearInterpolate,
   minimizeBounded, maximizeBounded, geometricMean, sampleExcessKurtosis, normalQuantile,
-  matrixRank, choleskyDecomposition,
+  matrixRank, choleskyDecomposition, absoluteValue, power, naturalLogarithm,
+  solveQuadraticEquation, factorial, permutations, euclideanModulo, greatestCommonDivisor,
+  circleArea, distance2D, degreesToRadians, sine, nominalToEffectiveAnnual, unitRate, averageRateOfChange,
 } from "../src/index.js";
 
 describe("QuantiFi package public API", () => {
@@ -65,6 +67,30 @@ describe("QuantiFi package public API", () => {
     expect(normalQuantile).toBeTypeOf("function");
     expect(matrixRank).toBeTypeOf("function");
     expect(choleskyDecomposition).toBeTypeOf("function");
+  });
+
+  it("exposes Phase 10 formula families through root exports and QuantiFi namespaces", () => {
+    const namespaces = [
+      QuantiFi.Arithmetic, QuantiFi.Algebra, QuantiFi.Combinatorics,
+      QuantiFi.NumberTheory, QuantiFi.Geometry, QuantiFi.Trigonometry,
+    ];
+    expect(namespaces.every((value) => typeof value === "object")).toBe(true);
+    expect(QuantiFi.Arithmetic.absoluteValue).toBe(absoluteValue);
+    expect(QuantiFi.Algebra.solveQuadraticEquation).toBe(solveQuadraticEquation);
+    expect(QuantiFi.Combinatorics.factorial).toBe(factorial);
+    expect(QuantiFi.Combinatorics.combinations).toBe(QuantiFi.Probability.combinations);
+    expect(QuantiFi.NumberTheory.euclideanModulo).toBe(euclideanModulo);
+    expect(QuantiFi.Geometry.circleArea).toBe(circleArea);
+    expect(QuantiFi.Trigonometry.sine).toBe(sine);
+    expect(power).toBeTypeOf("function");
+    expect(naturalLogarithm).toBeTypeOf("function");
+    expect(permutations).toBeTypeOf("function");
+    expect(greatestCommonDivisor).toBeTypeOf("function");
+    expect(distance2D).toBeTypeOf("function");
+    expect(degreesToRadians).toBeTypeOf("function");
+    expect(nominalToEffectiveAnnual).toBeTypeOf("function");
+    expect(QuantiFi.Rates.unitRate).toBe(unitRate);
+    expect(QuantiFi.Rates.averageRateOfChange).toBe(averageRateOfChange);
   });
 
   it("exposes identical domain class references through QuantiFi", () => {

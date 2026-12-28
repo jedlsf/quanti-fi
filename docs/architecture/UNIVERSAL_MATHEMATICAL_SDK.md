@@ -1,6 +1,6 @@
 # QuantiFi — Universal Mathematical SDK Architecture
 
-**Status:** Phase 9 architecture baseline  
+**Status:** Phase 10 implementation baseline (validation pending)  
 **Package:** `@thezelijah/quanti-fi`
 
 ## Purpose
@@ -62,6 +62,19 @@ Foundation APIs are available from the package root and from explicit public sub
 
 All paths are explicit; wildcard exports and deep imports into internal implementation files are not supported. The `QuantiFi` static namespace provides readonly namespace references to the same foundation modules.
 
+The Phase 10 general formula families have explicit public subpaths:
+
+| Subpath | Purpose |
+|---|---|
+| `/arithmetic` | Real scalar arithmetic, powers, roots, exponentials and logarithms |
+| `/algebra` | Linear/quadratic equations and polynomial operations |
+| `/combinatorics` | Exact integer factorials, permutations and combinations |
+| `/number-theory` | Signed remainder, Euclidean modulo, bigint number theory and sequences |
+| `/geometry` | Planar and solid Euclidean measurements and coordinate geometry |
+| `/trigonometry` | Real trigonometric functions, angle conversion and triangle relations |
+
+The established `/rates` entrypoint owns generic unit-rate and average-rate-of-change formulas alongside the existing financial rate-conversion/compounding family; the existing conversions are preserved.
+
 ## Currency and physical measurement are separate
 
 MajikMoney remains the only currency-bearing abstraction. Physical units are represented by dimension vectors and explicit unit definitions. A physical quantity cannot be implicitly interpreted as money, and the unit module must not implement foreign-exchange conversion.
@@ -103,6 +116,21 @@ Phase 9 publishes the existing reusable shared modules and expands universal fou
 
 Phase 9 does not attempt to implement all algebra, trigonometry, geometry, tensor methods, symbolic mathematics, differential equations, time-series models, machine learning or every probability distribution. Those are later formula-catalogue and domain-completion work, prioritized by real reuse across industry engines.
 
+## Phase 10 general mathematical formula families
+
+Phase 10 fills a reusable real-mathematics layer between the Phase 9 numerical foundations and professional/industry formula domains.
+
+- Arithmetic owns real absolute value, powers, roots, exponentials, logarithms and explicit rounding. Negative bases require integer exponents; zero power and logarithm domains are explicit.
+- Algebra owns real linear/quadratic solving and Decimal polynomial operations. It does not add complex numbers or symbolic expression trees.
+- Combinatorics owns bounded exact bigint factorial/permutation/combination counts. Probability preserves its existing combinations symbol as a compatibility re-export.
+- Number theory owns the semantic distinction between signed remainder and Euclidean modulo, exact bigint GCD/LCM/divisibility/congruence/modular powers, and bounded Decimal sequence generation.
+- Geometry owns selected common planar and solid formulas and coordinate operations. Callers supply consistent length units; typed dimension-aware physical quantities remain in Units.
+- Trigonometry owns radian-based real circular functions, explicit degree conversion and selected triangle identities. No complex trigonometry or tangent-pole tolerance policy is implied.
+- The existing Rates namespace gains generic unit-rate and average-rate-of-change formulas while retaining its established financial conversions and compounding methods.
+- Graph/network algorithms, tensor/vector calculus, symbolic mathematics, complex arithmetic and differential equations are deferred until a consuming SDK demonstrates a reusable contract.
+
+The Phase 10 implementation uses the existing isolated Decimal context and exact bigint where integer semantics require it. It introduces no new runtime dependency and no application/industry workflow state.
+
 ## Industry and professional coverage
 
 The current financial formula domains provide the first professional formula set:
@@ -118,7 +146,7 @@ The professional coverage matrix is a gap-planning document. QuantiFi provides f
 
 ## Future implementation sequence
 
-- Phase 10: general mathematical formula catalogue expansion (arithmetic/algebra, geometry, trigonometry, discrete mathematics and additional reusable formula families).
+- Phase 10: general mathematical formula families (arithmetic/algebra, combinatorics, number theory, geometry and trigonometry); implementation authored, validation pending.
 - Phase 11: professional/industry formula-domain completion, prioritized against the six professional profiles and maturity levels.
 - Phase 12: cross-domain models and examples for separate industry-focused engines.
 - Phase 13: validation, documentation, compatibility and release readiness.

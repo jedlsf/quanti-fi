@@ -1,7 +1,7 @@
 {
   "name": "@thezelijah/quanti-fi",
   "version": "0.1.0",
-  "description": "A modular TypeScript library for financial mathematics, quantitative finance, and financial modelling.",
+  "description": "A universal mathematical SDK with reusable formula families and financial modelling.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
@@ -183,6 +183,36 @@
       "types": "./dist/core/modeling/index.d.ts",
       "import": "./dist/core/modeling/index.js",
       "default": "./dist/core/modeling/index.js"
+    },
+    "./arithmetic": {
+      "types": "./dist/core/arithmetic/index.d.ts",
+      "import": "./dist/core/arithmetic/index.js",
+      "default": "./dist/core/arithmetic/index.js"
+    },
+    "./algebra": {
+      "types": "./dist/core/algebra/index.d.ts",
+      "import": "./dist/core/algebra/index.js",
+      "default": "./dist/core/algebra/index.js"
+    },
+    "./combinatorics": {
+      "types": "./dist/core/combinatorics/index.d.ts",
+      "import": "./dist/core/combinatorics/index.js",
+      "default": "./dist/core/combinatorics/index.js"
+    },
+    "./number-theory": {
+      "types": "./dist/core/number-theory/index.d.ts",
+      "import": "./dist/core/number-theory/index.js",
+      "default": "./dist/core/number-theory/index.js"
+    },
+    "./geometry": {
+      "types": "./dist/core/geometry/index.d.ts",
+      "import": "./dist/core/geometry/index.js",
+      "default": "./dist/core/geometry/index.js"
+    },
+    "./trigonometry": {
+      "types": "./dist/core/trigonometry/index.d.ts",
+      "import": "./dist/core/trigonometry/index.js",
+      "default": "./dist/core/trigonometry/index.js"
     }
   },
   "files": [

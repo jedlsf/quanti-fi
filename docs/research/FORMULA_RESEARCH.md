@@ -1,4 +1,4 @@
-# QuantiFi Financial Formula Research
+# QuantiFi Mathematical and Financial Formula Research
 
 **Research date:** 2026-12-28  
 **Package:** @thezelijah/quanti-fi  
@@ -1380,3 +1380,34 @@ Vector and matrix helpers operate on Decimal values, validate dimensions and do 
 ### Phase 9 scope limits
 
 Phase 9 does not include symbolic algebra, complex arithmetic, automatic differentiation, tensor calculus, adaptive quadrature, arbitrary spline families, ODE/PDE solvers, distribution parameter fitting, robust statistical inference, sparse/multifrontal solvers, QR/SVD/eigenvalue decompositions as a general public API, condition-number estimation, multivariate global optimization, or a comprehensive physical-units registry. These remain candidates for later mathematical formula research and will be prioritized by broad reuse across industry engines.
+
+
+## Phase 10 — General mathematical formula conventions
+
+Source IDs resolve in the [source register](./SOURCE_REGISTER.md). The catalogue records stable public formula IDs and exact API names.
+
+### Arithmetic and algebra
+Real powers use x^y. Negative x is accepted only for integer y; 0^0 and 0^y for negative y are rejected. Square roots return the principal non-negative real root. Integer-degree nth roots permit negative radicands only for odd degrees. Logarithm arguments must be positive and bases must be positive and unequal to one. Exponential and transcendental results are finite-precision Decimal values, not symbolic expressions.
+
+Linear equations ax+b=0 classify unique, absent or all-real solutions. Quadratic equations ax²+bx+c=0 return only real roots; the implementation uses a cancellation-resistant q-form for two distinct roots and sorts them ascending. Polynomial coefficients are ordered from highest degree to constant and are evaluated with Horner's method. Leading zero coefficients are normalized for polynomial operations.
+
+### Combinatorics
+Factorial, permutation and combination calculations use bigint exact integer arithmetic. nPr=n!/(n-r)!, nCr=n!/[r!(n-r)!], ordered selections with repetition use n^r, and unordered selections with repetition use C(n+r-1,r). The API defines r>n for no-replacement variants as zero and uses 0^0=1 for the empty ordered selection. Work limits prevent unbounded synchronous loops and memory growth.
+
+The probability module's legacy `combinations` symbol is a re-export of the shared Combinatorics function, so probability calculations and general counting use one canonical implementation.
+
+### Remainder, modular arithmetic and sequences
+Signed remainder is calculated using a quotient truncated toward zero. Euclidean modulo instead returns a residue in [0,m) and requires m>0. This distinction is observable for negative values. GCD/LCM, divisibility, congruence and modular exponentiation accept bigint to avoid floating-point integer loss. Modular exponentiation uses repeated squaring, requires a non-negative exponent and a positive modulus. Arithmetic and geometric sequences return a caller-selected bounded number of Decimal terms.
+
+### Geometry and trigonometry
+Geometry formulas accept scalar lengths under a caller-owned consistent unit convention; area and volume outputs inherit squared/cubed dimensions by mathematical definition but do not embed a typed unit. Typed quantities should use the Phase 9 Units module. Side-based triangles enforce strict triangle inequalities; zero dimensions are allowed for rectangle/cuboid/circle/solid limiting cases. Coordinate slope returns null when the x coordinates are equal, including vertical or coincident point pairs.
+
+Trigonometric functions accept radians. Degree conversion is explicit. Inverse sine and cosine require arguments within [-1,1]. The quadrant-aware atan2 rejects the zero vector. The law of cosines uses radians, and side-to-angle calculation validates the three side lengths as a non-degenerate triangle. Tangent values near odd multiples of π/2 are ill-conditioned; the implementation does not invent a tolerance threshold to classify an irrational pole.
+
+### General rates and rate-family reuse
+The existing `/rates` entrypoint combines general rate formulas with financial conversions. `unitRate(numerator, denominator)` computes a value per strictly positive denominator unit. `averageRateOfChange(initial, final, elapsed)` computes the signed secant rate `(final − initial) / elapsed` over a strictly positive interval. Inputs are scalar values under a caller-consistent unit convention; elapsed is the caller-selected interval unit. These methods do not infer time bases or physical dimensions.
+
+The same namespace retains nominal/effective annual, periodic, and continuous compounding conversions (including periodic-to-nominal). Phase 10 does not duplicate those financial conversion methods. Finance-domain percentage-change and CAGR methods remain separately named where their inputs/outputs or conventions are finance-specific.
+
+### Explicit deferrals
+Complex arithmetic, symbolic simplification, graph/network algorithms, tensor calculus, vector calculus beyond existing linear algebra, differential equation solvers, and exhaustive formula encyclopedias are not part of Phase 10. They require clearly scoped consumers, numeric contracts and formula-specific validation before becoming shared dependencies.
