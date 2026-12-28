@@ -90,7 +90,7 @@
 - [x] Verify all formula variants have appropriate caveats and units.
 - [x] Verify no source is labeled universal beyond its jurisdiction or authority.
 - [x] Verify this PR adds no runtime source code or dependency changes.
-- [ ] Commit the documentation and open a review PR.
+- [x] Commit the documentation and open PR #2 for review.
 
 ---
 
