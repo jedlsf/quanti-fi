@@ -1,2 +1,2 @@
-/** Non-mutating payload inspection and diagnostics. Placeholder for the utility implementation phase. */
-export {};
+/** Public exports for payload and object inspection diagnostics. */
+export * from "./inspect-payload.js";

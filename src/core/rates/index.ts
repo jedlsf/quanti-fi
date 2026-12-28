@@ -1,2 +1,2 @@
-/** Rate conversion and compounding conventions. This barrel is intentionally empty in the foundation scaffold. */
-export {};
+/** Public exports for rate conversion and compounding conventions. */
+export * from "./rate-conversion.js";

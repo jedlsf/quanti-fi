@@ -1,2 +1,4 @@
-/** Versioned payload building, parsing, and validation. Placeholder for the utility implementation phase. */
-export {};
+/** Public exports for typed, versioned payload envelopes. */
+export * from "./payload-types.js";
+export * from "./build-payload.js";
+export * from "./parse-payload.js";

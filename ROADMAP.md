@@ -7,31 +7,32 @@ This is the canonical root roadmap. It sequences the 18 formula domains and cros
 - [x] Establish the TypeScript ESM package @thezelijah/quanti-fi.
 - [x] Establish strict compiler settings, Vitest, build scripts, and package verification.
 - [x] Establish QuantiFi root façade and root/domain barrel conventions.
-- [ ] Establish shared error, input, result, validation, and numeric contracts.
+- [x] Establish shared error, input, result, validation, and numeric contracts.
 - [x] Declare direct runtime dependencies on Majik Money and Decimal.js.
-- [ ] Confirm money conversion and precision boundaries with Majik Money 2.2.x.
+- [x] Confirm money conversion and precision boundaries with Majik Money 2.2.x.
 - [x] Add the initial formula coverage and documentation process.
 - [x] Create placeholder classes and public barrels for all 18 formula domains.
 - [x] Add cross-cutting tax and utils public subpath scaffolds.
 - [x] Add root CHECKLIST.md, ROADMAP.md, MASTERPLAN.md, and the pull-request template.
-- [ ] Generate and commit package-lock.json after dependency installation.
+- [x] Generate and track package-lock.json.
 
-**Exit criteria:** package build emits all declared ESM and declaration entrypoints; strict typecheck and package export verification pass. Formula behavior remains unimplemented until its domain phase.
+**Exit criteria:** Package metadata, source entrypoints, shared contracts, and test/package-verification configuration are implemented. Run npm run check and packed-package verification before treating the phase as fully validated.
 
 ## Phase 1 — Shared mathematical kernel and utilities
 
-- [ ] Decimal input normalization and isolated Decimal context.
-- [ ] MajikMoney-to-Decimal and Decimal-to-MajikMoney adapters.
-- [ ] Shared validation and typed errors.
-- [ ] Rate/period primitives and compounding conventions.
-- [ ] Date-only handling and foundational day-count utilities.
-- [ ] Cash-flow series, aggregation, and timeline primitives.
-- [ ] Root solvers and convergence diagnostics.
-- [ ] Statistical, probability, and linear-algebra foundations.
-- [ ] Shared modelling primitives for periods, assumptions, forecasts, and scenarios.
-- [ ] Typed src/core/utils/index.ts builders, parsers, inspectors, migrations, and upgrades.
+- [x] Decimal input normalization and isolated Decimal context.
+- [x] MajikMoney-to-Decimal and Decimal-to-MajikMoney adapters.
+- [x] Shared validation and typed errors.
+- [x] Rate/period primitives and compounding conventions.
+- [x] Date-only handling and foundational day-count utilities.
+- [x] Cash-flow series, aggregation, and timeline primitives.
+- [x] Root solvers and convergence diagnostics.
+- [x] Statistical, probability, and linear-algebra foundations.
+- [x] Shared modelling primitives for periods, assumptions, forecasts, and scenarios.
+- [x] Typed src/core/utils/index.ts builders, parsers, inspectors, migrations, and upgrades.
+- [x] Add focused unit and boundary tests for every implemented shared primitive.
 
-**Exit criteria:** shared primitives have focused unit, boundary, and property tests; no domain duplicates their logic.
+**Exit criteria:** The shared source modules and focused tests are in place. The full npm validation sequence and packed-package check still need to run; no domain should duplicate these shared algorithms.
 
 ## Phase 1.5 — Tax profiles, contexts, and shared tax engine
 

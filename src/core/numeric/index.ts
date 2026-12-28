@@ -1,2 +1,4 @@
-/** Decimal normalization, isolated arithmetic context, and precision policy. This barrel is intentionally empty in the foundation scaffold. */
-export {};
+/** Public exports for QuantiFi's isolated Decimal context and MajikMoney adapters. */
+export * from "./decimal-context.js";
+export * from "./decimal-input.js";
+export * from "./money-adapter.js";

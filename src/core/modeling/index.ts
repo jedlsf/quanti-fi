@@ -1,2 +1,2 @@
-/** Periods, assumptions, forecasts, and scenario composition. This barrel is intentionally empty in the foundation scaffold. */
-export {};
+/** Public exports for forecast and scenario modelling primitives. */
+export * from "./modeling.js";

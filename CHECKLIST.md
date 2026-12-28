@@ -2,7 +2,7 @@
 
 The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery order; docs/FORMULA_CATALOG.md is the formula-level coverage register.
 
-## Repository and package foundation
+## Repository and package foundation — Phase 0
 
 - [x] Establish public package identity @thezelijah/quanti-fi.
 - [x] Initialize ESM package.json and explicit export map.
@@ -12,24 +12,29 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 - [x] Create cross-cutting tax and utility entrypoint scaffolds.
 - [x] Add QuantiFi static façade and root named exports.
 - [x] Add root project controls and pull-request template.
-- [ ] Generate and commit package-lock.json after dependency installation.
+- [x] Generate and commit package-lock.json.
+- [x] Implement shared error, input, result, numeric, currency, and validation contracts.
 - [ ] Run npm run check in a clean environment with dependencies installed.
-- [ ] Verify every export from the packed package before first publication.
+- [ ] Verify every export from the packed package before publication.
 
-## Shared mathematical kernel
+## Shared mathematical kernel — Phase 1
 
-- [ ] Decimal normalization and isolated Decimal context.
-- [ ] MajikMoney conversion adapters.
-- [ ] Typed errors and common validation.
-- [ ] Financial dates and day-count primitives.
-- [ ] Rate conversion and compounding conventions.
-- [ ] Signed cash-flow series and timeline utilities.
-- [ ] Root solvers and convergence diagnostics.
-- [ ] Statistics, probability, and linear-algebra primitives.
-- [ ] Forecast, assumption, and scenario modelling.
-- [ ] Typed versioned payload, factory, inspection, and migration utilities.
+- [x] Decimal normalization and isolated 100-significant-digit Decimal context.
+- [x] MajikMoney-to-Decimal and Decimal-to-MajikMoney adapters using major-unit strings.
+- [x] Typed errors and common numeric, period, and currency validation.
+- [x] Date-only handling and ACT/360, ACT/365F, ACT/ACT-ISDA, 30/360 US, and 30E/360 day-count primitives.
+- [x] Signed cash-flow construction, aggregation, and timeline utilities, including explicit period zero.
+- [x] Nominal/effective/periodic/continuous rate conversion helpers.
+- [x] Bisection root solver and convergence diagnostics.
+- [x] Statistical primitives: mean, median, quantile, variance, standard deviation, covariance, and correlation.
+- [x] Probability primitives: binomial and Poisson mass, normal density, and approximate normal CDF.
+- [x] Decimal-based linear-algebra primitives: matrix validation, identity, transpose, multiplication, determinant, inverse, and linear-system solving.
+- [x] Financial periods, caller-owned assumptions, forecasts, and scenario composition.
+- [x] Typed versioned payload builder/parser, diagnostics, deterministic migrations/upgrades, and utility factories.
+- [x] Add focused unit and boundary tests for the shared kernel.
+- [ ] Execute the focused tests and full npm run check; resolve all failures.
 
-## Cross-cutting tax capability
+## Cross-cutting tax capability — Phase 1.5
 
 - [ ] Immutable TaxProfile creation, defensive copying, and immutable updates.
 - [ ] Immutable TaxContext without global state or implicit current date.
@@ -72,3 +77,7 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 - [ ] README, API reference, migration, and release documentation are current.
 - [ ] Dependencies, license metadata, and Node.js support range are reviewed.
 - [ ] No unsupported statutory tax, accounting, or regulatory compliance claim is made.
+
+## Validation note
+
+Implementation and focused test files are present in the consolidated Phase 0/Phase 1 branch. Test execution and packed-package verification remain outstanding and must be completed before the phase exit gates are treated as verified.

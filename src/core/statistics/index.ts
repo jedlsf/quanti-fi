@@ -1,2 +1,2 @@
-/** Reusable statistical methods. This barrel is intentionally empty in the foundation scaffold. */
-export {};
+/** Public exports for reusable statistical primitives. */
+export * from "./statistics.js";

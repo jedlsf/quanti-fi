@@ -1,2 +1,3 @@
-/** Shared public and internal calculation contracts. This barrel is intentionally empty in the foundation scaffold. */
-export {};
+/** Public exports for shared numeric and financial data contracts. */
+export * from "./numeric.js";
+export * from "./financial.js";

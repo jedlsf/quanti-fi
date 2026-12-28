@@ -6,9 +6,28 @@
 - Language: TypeScript
 - Runtime: ESM / NodeNext
 - Money abstraction: @thezelijah/majik-money
-- Numerical arithmetic: decimal.js
+- Numerical arithmetic: isolated decimal.js context
 
-> Project status: Package foundation scaffold initialized. Public package, domain placeholders, and entrypoints are established; formula implementations are still pending.
+> Project status: Phase 0 package foundation and Phase 1 shared mathematical kernel are implemented in the current development branch. The 18 formula-domain classes remain scaffolds; domain formulas and the separate tax engine are not yet implemented. Run the full validation suite before treating this branch as verified.
+
+## Implemented shared kernel
+
+- Isolated 100-significant-digit Decimal context using half-even rounding.
+- MajikMoney major-unit decimal-string adapters.
+- Typed QuantiFi errors and shared numeric, period, and currency validation.
+- Date-only parsing/arithmetic and ACT/360, ACT/365F, ACT/ACT-ISDA, 30/360 US, and 30E/360 year fractions.
+- Signed cash-flow construction, single-currency series, deterministic ordering, and aggregation.
+- Nominal/effective/periodic/continuous rate conversions.
+- Bisection root finding with convergence diagnostics.
+- Decimal-based descriptive statistics, binomial/Poisson probability mass, normal density/CDF approximation, and matrix operations.
+- Financial-period, assumption, forecast, and scenario composition primitives.
+- Explicit versioned payload builders/parsers, inspection diagnostics, migration/upgrading, and cash-flow/scenario factories.
+
+The 18 formula domains are still implemented as independent static façades whose formula methods will arrive in their domain phases. Tax remains a separate cross-cutting module; its profile/context/engine behavior is tracked independently in the roadmap.
+
+## Dependency caveat
+
+Majik Money 2.2.0 configures its own decimal.js constructor when its module is imported. QuantiFi creates its isolated Decimal constructor before loading the MajikMoney adapters, so QuantiFi calculations retain their own configured context; however, the upstream Majik Money module-load side effect can still change the consumer's shared decimal.js defaults. Resolve this upstream or explicitly accept/document it before the first public release.
 
 ## Documentation and project controls
 
@@ -38,15 +57,17 @@ npm install
 
 ## Public entrypoints
 
-The package will provide the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. For example:
+The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. For example:
 
 ~~~ts
 import { QuantiFi, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
 import { Pricing as PricingDomain } from "@thezelijah/quanti-fi/pricing";
 import { Tax as TaxDomain } from "@thezelijah/quanti-fi/tax";
+import { CashFlowSeries, parseDateOnly, nominalToEffectiveAnnual } from "@thezelijah/quanti-fi";
+import { buildPayload, upgradePayload } from "@thezelijah/quanti-fi/utils";
 ~~~
 
-The classes in the initial scaffold are placeholders with no formula methods. Their purpose is to establish module boundaries and export paths; they must not be treated as implemented calculation APIs.
+The classes in the initial domain scaffold are placeholders with no formula methods. Their purpose is to establish module boundaries and stable export paths; they must not be treated as implemented formula APIs.
 
 ## Design principles
 
@@ -71,4 +92,4 @@ QuantiFi depends on Majik Money and is intended to be a lower-level calculation 
 
 ## Current limitations
 
-The core package will not fetch live market data, connect to brokerages, process payments, maintain an accounting ledger, file taxes, or make investment recommendations. QuantiFi computes from explicit inputs supplied by the caller; data acquisition and application workflows belong in consuming applications or optional adapters.
+The core package does not fetch live market data, connect to brokerages, process payments, maintain an accounting ledger, file taxes, or make investment recommendations. QuantiFi computes from explicit inputs supplied by the caller; data acquisition and application workflows belong in consuming applications or optional adapters.
