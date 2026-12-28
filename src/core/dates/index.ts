@@ -1,2 +1,3 @@
-/** Date-only normalization and financial day-count primitives. This barrel is intentionally empty in the foundation scaffold. */
-export {};
+/** Public exports for date-only handling and financial day-count conventions. */
+export * from "./financial-date.js";
+export * from "./day-count.js";

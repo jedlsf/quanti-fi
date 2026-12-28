@@ -1,2 +1,3 @@
-/** Signed cash-flow series and timeline handling. This barrel is intentionally empty in the foundation scaffold. */
-export {};
+/** Public exports for signed cash-flow construction and aggregation. */
+export * from "./cash-flow.js";
+export * from "./cash-flow-series.js";

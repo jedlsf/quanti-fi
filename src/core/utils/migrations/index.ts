@@ -1,2 +1,3 @@
-/** Deterministic payload migrations and upgrades. Placeholder for the utility implementation phase. */
-export {};
+/** Public exports for explicit payload migration and version upgrades. */
+export * from "./migrate-payload.js";
+export * from "./upgrade-payload.js";

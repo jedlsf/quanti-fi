@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Package foundation scaffold initialized; formula implementation pending
+**Status:** Phase 0 package foundation and Phase 1 shared mathematical kernel implemented; execution of the full validation suite remains pending.
 
 ## Mission
 
@@ -32,7 +32,7 @@ The package exposes root, 18 explicit formula-domain subpaths, /tax, and /utils.
 - Rates, ratios, yields, probabilities, and scalar results use Decimal unless a numerical algorithm explicitly documents binary64.
 - High-precision calculations use major-unit decimal strings and retain Decimal intermediates until documented currency output boundaries.
 - No implicit currency conversion or mixed-currency aggregation.
-- No global Decimal configuration changes.
+- No global Decimal settings changes; QuantiFi creates an independent Decimal constructor.
 
 ### Tax configuration
 
@@ -80,29 +80,34 @@ src/
   index.ts
   quanti-fi.ts
   core/
-    numeric/ validation/ errors/ types/ dates/ cash-flow/ rates/ curves/
-    statistics/ probability/ linear-algebra/ solvers/ modeling/ tax/ utils/
-    basic-finance/
-    time-value/
-    loans-credit/
-    accounting/
-    business-finance/
-    pricing/
-    cost-accounting/
-    startup-finance/
-    saas-economics/
-    corporate-finance/
-    valuation/
-    investment/
-    equity-markets/
-    fixed-income/
-    derivatives/
-    portfolio-management/
-    quantitative-analysis/
-    risk-management/
+    numeric/        isolated Decimal context and MajikMoney adapters
+    validation/     numeric, period, currency and invariant checks
+    errors/         typed QuantiFi errors
+    types/          shared numeric and financial contracts
+    dates/          date-only and day-count calculations
+    cash-flow/      signed cash flows and immutable series
+    rates/          nominal/effective/periodic/continuous conversions
+    solvers/        root finding and convergence diagnostics
+    statistics/     descriptive statistics and paired-sample metrics
+    probability/    discrete distributions and normal approximations
+    linear-algebra/ Decimal matrix primitives
+    modeling/       periods, assumptions, forecasts and scenarios
+    utils/          typed payloads, factories, inspection and migrations
+    tax/            separately phased tax-profile/context engine
+    <18 formula domains>/
 ~~~
 
-Each formula-domain directory begins with an empty named class placeholder and index.ts barrel. Shared and utility folders begin with barrels. These files establish boundaries only and do not count as formula implementations.
+The shared mathematical kernel is implemented as pure primitives. Formula-domain directories remain independent static façade scaffolds until their assigned domain phases. Shared and utility folders expose public barrels.
+
+## Phase 1 implementation boundaries
+
+- Decimal precision is isolated from decimal.js global settings.
+- Currency conversion crosses the boundary through MajikMoney major-unit decimal strings, never a JavaScript number.
+- Date-only values are timezone-neutral; rate basis, compounding frequency, and day-count convention remain explicit.
+- Cash-flow series use one currency and one timeline type; period zero is retained.
+- Solver APIs return convergence diagnostics rather than silently accepting a failed root.
+- The normal CDF is explicitly approximate; callers must not interpret it as an exact tail probability.
+- Payload migrations are caller-supplied pure functions; parsing never revives prototypes or executes payload content.
 
 ## Delivery order
 

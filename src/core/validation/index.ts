@@ -1,2 +1,4 @@
-/** Shared runtime input and invariant validation. This barrel is intentionally empty in the foundation scaffold. */
-export {};
+/** Public exports for reusable runtime input and invariant validation. */
+export * from "./numeric.js";
+export * from "./period.js";
+export * from "./currency.js";
