@@ -1,4 +1,17 @@
 /** Public core barrel for domain façades, the shared kernel, and utilities. */
+/* Load the isolated Decimal constructor before MajikMoney adapters. */
+export * from "./numeric/index.js";
+export * from "./errors/index.js";
+export * from "./validation/index.js";
+export * from "./types/index.js";
+export * from "./dates/index.js";
+export * from "./cash-flow/index.js";
+export * from "./rates/index.js";
+export * from "./solvers/index.js";
+export * from "./statistics/index.js";
+export * from "./probability/index.js";
+export * from "./linear-algebra/index.js";
+export * from "./modeling/index.js";
 export * from "./basic-finance/index.js";
 export * from "./time-value/index.js";
 export * from "./loans-credit/index.js";
@@ -19,15 +32,3 @@ export * from "./quantitative-analysis/index.js";
 export * from "./risk-management/index.js";
 export * from "./tax/index.js";
 export * from "./utils/index.js";
-export * from "./errors/index.js";
-export * from "./numeric/index.js";
-export * from "./validation/index.js";
-export * from "./types/index.js";
-export * from "./dates/index.js";
-export * from "./cash-flow/index.js";
-export * from "./rates/index.js";
-export * from "./solvers/index.js";
-export * from "./statistics/index.js";
-export * from "./probability/index.js";
-export * from "./linear-algebra/index.js";
-export * from "./modeling/index.js";

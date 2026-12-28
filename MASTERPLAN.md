@@ -32,7 +32,7 @@ The package exposes root, 18 explicit formula-domain subpaths, /tax, and /utils.
 - Rates, ratios, yields, probabilities, and scalar results use Decimal unless a numerical algorithm explicitly documents binary64.
 - High-precision calculations use major-unit decimal strings and retain Decimal intermediates until documented currency output boundaries.
 - No implicit currency conversion or mixed-currency aggregation.
-- No global Decimal settings changes; QuantiFi creates an independent Decimal constructor.
+- QuantiFi's own Decimal constructor is cloned and configured independently; QuantiFi does not call Decimal.set.
 
 ### Tax configuration
 
@@ -101,13 +101,14 @@ The shared mathematical kernel is implemented as pure primitives. Formula-domain
 
 ## Phase 1 implementation boundaries
 
-- Decimal precision is isolated from decimal.js global settings.
+- Decimal precision is isolated from decimal.js global settings inside QuantiFi's own constructor.
 - Currency conversion crosses the boundary through MajikMoney major-unit decimal strings, never a JavaScript number.
 - Date-only values are timezone-neutral; rate basis, compounding frequency, and day-count convention remain explicit.
 - Cash-flow series use one currency and one timeline type; period zero is retained.
 - Solver APIs return convergence diagnostics rather than silently accepting a failed root.
 - The normal CDF is explicitly approximate; callers must not interpret it as an exact tail probability.
 - Payload migrations are caller-supplied pure functions; parsing never revives prototypes or executes payload content.
+- Majik Money 2.2.0 currently calls Decimal.set during module initialization. QuantiFi clones its own Decimal constructor before loading that adapter, but the upstream import side effect can still alter the consumer's shared Decimal defaults; this remains a pre-release dependency concern.
 
 ## Delivery order
 

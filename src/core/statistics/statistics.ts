@@ -30,20 +30,16 @@ export function standardDeviation(values: readonly DecimalInput[], sample = fals
 
 /** Computes the median of a non-empty sample. */
 export function median(values: readonly DecimalInput[]): QuantiFiDecimalInstance {
-  const sorted = valuesOf(values).sort((a, b) => a.comparedTo(b));
+  const sorted = valuesOf(values).sort((a, b) => a.lt(b) ? -1 : a.gt(b) ? 1 : 0);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1
     ? sorted[middle]
     : sorted[middle - 1].add(sorted[middle]).div(2);
 }
 
-/**
- * Computes a linearly interpolated quantile for p in [0, 1].
- * @param values Observations.
- * @param probability Quantile position.
- */
+/** Computes a linearly interpolated quantile for p in [0, 1]. */
 export function quantile(values: readonly DecimalInput[], probability: DecimalInput): QuantiFiDecimalInstance {
-  const sorted = valuesOf(values).sort((a, b) => a.comparedTo(b));
+  const sorted = valuesOf(values).sort((a, b) => a.lt(b) ? -1 : a.gt(b) ? 1 : 0);
   const p = toDecimal(probability);
   if (p.isNegative() || p.gt(1)) throw new QuantiFiError("INVALID_ARGUMENT", "Quantile probability must be in [0, 1].");
   const position = p.mul(sorted.length - 1);

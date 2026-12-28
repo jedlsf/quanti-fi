@@ -12,8 +12,8 @@
 
 ## Implemented shared kernel
 
-- Isolated 100-significant-digit Decimal context using half-even rounding without changing decimal.js global configuration.
-- Exact major-unit conversion boundaries through MajikMoney.
+- Isolated 100-significant-digit Decimal context using half-even rounding.
+- MajikMoney major-unit decimal-string adapters.
 - Typed QuantiFi errors and shared numeric, period, and currency validation.
 - Date-only parsing/arithmetic and ACT/360, ACT/365F, ACT/ACT-ISDA, 30/360 US, and 30E/360 year fractions.
 - Signed cash-flow construction, single-currency series, deterministic ordering, and aggregation.
@@ -24,6 +24,10 @@
 - Explicit versioned payload builders/parsers, inspection diagnostics, migration/upgrading, and cash-flow/scenario factories.
 
 The 18 formula domains are still implemented as independent static façades whose formula methods will arrive in their domain phases. Tax remains a separate cross-cutting module; its profile/context/engine behavior is tracked independently in the roadmap.
+
+## Dependency caveat
+
+Majik Money 2.2.0 configures its own decimal.js constructor when its module is imported. QuantiFi creates its isolated Decimal constructor before loading the MajikMoney adapters, so QuantiFi calculations retain their own configured context; however, the upstream Majik Money module-load side effect can still change the consumer's shared decimal.js defaults. Resolve this upstream or explicitly accept/document it before the first public release.
 
 ## Documentation and project controls
 

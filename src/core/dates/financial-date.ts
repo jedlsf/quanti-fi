@@ -58,5 +58,11 @@ export function addDays(date: DateOnly, amount: number): DateOnly {
 
 /** Returns true when the supplied date is the last day of its month. */
 export function isLastDayOfMonth(date: DateOnly): boolean {
-  return parseDateOnly(date).slice(0, 7) !== addDays(date, 1).slice(0, 7);
+  const parsed = parseDateOnly(date);
+  const year = Number(parsed.slice(0, 4));
+  const month = Number(parsed.slice(5, 7));
+  const day = Number(parsed.slice(8, 10));
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthLength = month === 2 ? (leap ? 29 : 28) : ([4, 6, 9, 11].includes(month) ? 30 : 31);
+  return day === monthLength;
 }
