@@ -72,6 +72,27 @@ describe("TaxProfile", () => {
     ]), "INVALID_TAX_RULE");
   });
 
+  it("rejects sparse rule and progressive bracket arrays", () => {
+    expectError(() => TaxProfile.create({
+      id: "profile",
+      name: "Sparse rules",
+      rules: new Array(1) as Parameters<typeof TaxProfile.create>[0]["rules"],
+    }), "INVALID_TAX_RULE");
+    expectError(() => profile([{
+      id: "sparse",
+      version: "v1",
+      calculation: {
+        kind: "progressive",
+        brackets: new Array(1) as never,
+      },
+    }]), "INVALID_TAX_RULE");
+  });
+
+  it("rejects blank version selectors in copy-on-write rule removal", () => {
+    const taxProfile = profile([{ id: "sales", version: "v1", calculation: { kind: "percentage", rate: "0.05" } }]);
+    expectError(() => taxProfile.withoutRule("sales", "  "), "INVALID_TAX_PROFILE");
+  });
+
   it("rejects malformed percentage rates and incomplete progressive brackets", () => {
     expectError(() => profile([
       { id: "invalid", version: "v1", calculation: { kind: "percentage", rate: "-0.01" } },

@@ -21,7 +21,7 @@ export class TaxProfile {
     this.id = input.id.trim();
     this.name = input.name.trim();
     if (input.jurisdiction !== undefined) this.jurisdiction = normalizeTaxJurisdiction(input.jurisdiction);
-    const rules = input.rules.map((rule) => normalizeTaxRule(rule));
+    const rules = Array.from(input.rules, (rule) => normalizeTaxRule(rule));
     assertTaxRuleVersionsDoNotOverlap(rules);
     this.rules = Object.freeze(rules);
     if (input.source !== undefined) this.source = normalizeTaxSource(input.source);
@@ -80,10 +80,14 @@ export class TaxProfile {
     if (typeof ruleId !== "string" || ruleId.trim().length === 0) {
       throw new QuantiFiError("INVALID_TAX_PROFILE", "ruleId must be a non-empty string.");
     }
+    if (version !== undefined && (typeof version !== "string" || version.trim().length === 0)) {
+      throw new QuantiFiError("INVALID_TAX_PROFILE", "version must be a non-empty string when supplied.");
+    }
+    const selectedVersion = version?.trim();
     return TaxProfile.create({
       id: this.id,
       name: this.name,
-      rules: this.rules.filter((rule) => rule.id !== ruleId.trim() || (version !== undefined && rule.version !== version)),
+      rules: this.rules.filter((rule) => rule.id !== ruleId.trim() || (version !== undefined && rule.version !== selectedVersion)),
       ...(this.jurisdiction ? { jurisdiction: this.jurisdiction } : {}),
       ...(this.source ? { source: this.source } : {}),
       ...(this.revision ? { revision: this.revision } : {}),

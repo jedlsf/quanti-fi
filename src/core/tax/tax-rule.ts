@@ -28,7 +28,7 @@ export function normalizeTaxJurisdiction(value: TaxJurisdiction): TaxJurisdictio
   }
   const subdivisions = value.subdivisions === undefined
     ? undefined
-    : value.subdivisions.map((item, index) => {
+    : Array.from(value.subdivisions, (item, index) => {
       if (typeof item !== "string" || item.trim().length === 0) {
         throw new QuantiFiError("INVALID_TAX_RULE", "Jurisdiction subdivision values must be non-empty strings.", { index });
       }
@@ -100,7 +100,7 @@ export function normalizeTaxCalculation(input: TaxCalculationInput): TaxCalculat
   if (!Array.isArray(input.brackets) || input.brackets.length === 0) {
     throw new QuantiFiError("INVALID_TAX_RULE", "A progressive calculation requires at least one bracket.");
   }
-  const brackets: ProgressiveTaxBracket[] = input.brackets.map((bracket, index) => {
+  const brackets: ProgressiveTaxBracket[] = Array.from(input.brackets, (bracket, index) => {
     if (bracket === null || typeof bracket !== "object" || !("upTo" in bracket)) {
       throw new QuantiFiError("INVALID_TAX_RULE", "Each progressive bracket must define upTo and rate.", { index });
     }
