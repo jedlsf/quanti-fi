@@ -1,0 +1,422 @@
+# QuantiFi Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
+
+**Goal:** Establish the complete QuantiFi TypeScript architecture and deliver its shared financial-computation foundation, reusable utility API, and all required formula domains in dependency order.
+
+**Architecture:** Build one ESM TypeScript package with domain classes under src/core/<domain>, shared pure primitives under src/core, an explicit root façade, and stable package subpath exports. Public money values use Majik Money; precision-sensitive intermediates use an isolated Decimal context.
+
+**Tech Stack:** TypeScript, NodeNext ESM, @thezelijah/majik-money, decimal.js, Vitest, Node package/tarball verification.
+
+**Spec:** docs/superpowers/specs/2026-12-28-quanti-fi-design.md
+
+## Global Constraints
+
+- Package name is @thezelijah/quanti-fi; public library façade is QuantiFi.
+- Every financial domain lives under src/core/<domain> and exposes a class with static formula methods.
+- Every domain gets a public barrel and an explicit package.json subpath export.
+- Shared/repeated logic belongs under src/core; pure functions are preferred.
+- src/core/utils/index.ts is the public utility barrel.
+- Every currency-bearing value uses MajikMoney; do not create another money abstraction.
+- Use decimal.js directly for QuantiFi numeric operations, in a cloned context; do not mutate global Decimal configuration.
+- Keep intermediate monetary calculations in Decimal and round only at documented currency-output boundaries.
+- Strong TypeScript typing is mandatory. No explicit or inferred any.
+- Exported classes, types, interfaces, enums, utilities, and static methods receive complete JSDoc.
+- All formulas must specify units, timing, rate basis, assumptions, and rounding behavior.
+- Domain methods are static façades over pure functions; no hidden mutable state or network access.
+- Use Vitest and verify the packed package, not just source imports.
+
+## Review Focus
+
+1. **Minor-unit rounding accumulation:** repeated rounding in a loan schedule, NPV, or forecast must not change the mathematically precise intermediate result; test only the final documented rounding boundary.
+2. **Mixed currencies:** cash-flow aggregation, price totals, or portfolio calculations must reject mismatched currencies unless an explicit FX conversion is supplied.
+3. **Rate and timing ambiguity:** 5% must be represented as 0.05; periodic and annual rates and period-zero versus period-one cash flows must not be confused.
+4. **Invalid numeric inputs:** NaN, infinities, zero denominators, invalid period counts, and solver non-convergence must produce stable typed errors or typed result statuses.
+5. **Date and convention edges:** leap years, irregular intervals, day-count differences, settlement dates, and local-time-zone offsets must not silently shift cash-flow dates.
+
+---
+
+## File Structure
+
+The main source structure will be:
+
+~~~text
+src/
+  index.ts
+  quanti-fi.ts
+  core/
+    index.ts
+    numeric/
+    validation/
+    errors/
+    types/
+    dates/
+    cash-flow/
+    rates/
+    curves/
+    statistics/
+    probability/
+    linear-algebra/
+    solvers/
+    modeling/
+    utils/
+      index.ts
+      payload/
+      factories/
+      inspection/
+      migrations/
+    basic-finance/
+    time-value/
+    loans-credit/
+    accounting/
+    business-finance/
+    pricing/
+    cost-accounting/
+    startup-finance/
+    saas-economics/
+    corporate-finance/
+    valuation/
+    investment/
+    equity-markets/
+    fixed-income/
+    derivatives/
+    portfolio-management/
+    quantitative-analysis/
+    risk-management/
+~~~
+
+Each domain owns its index.ts, public class file, domain types, and co-located tests. Shared algorithms must not be copied into individual domains.
+
+## Task 1: Package, strict TypeScript foundation, and shared numeric contract
+
+**Files:**
+- Create: package.json
+- Create: tsconfig.json
+- Create: tsconfig.build.json
+- Create: vitest.config.ts
+- Create: src/core/numeric/decimal-context.ts
+- Create: src/core/numeric/decimal-input.ts
+- Create: src/core/numeric/money-adapter.ts
+- Create: src/core/validation/numeric.ts
+- Create: src/core/errors/quanti-fi-error.ts
+- Create: src/core/types/numeric.ts
+- Test: test/core/numeric/decimal-context.test.ts
+- Test: test/core/numeric/money-adapter.test.ts
+- Test: test/core/validation/numeric.test.ts
+
+**Interfaces:**
+- Consumes: MajikMoney from @thezelijah/majik-money; Decimal from decimal.js.
+- Produces:
+  - DecimalInput = Decimal.Value.
+  - An isolated Decimal constructor configured with 100 significant digits and ROUND_HALF_EVEN.
+  - toDecimal(value: DecimalInput): Decimal.
+  - moneyToDecimal(value: MajikMoney): Decimal, converting major units without passing through a JavaScript number.
+  - decimalToMoney(value: DecimalInput, currencyCode: string, rounding?: Decimal.Rounding): MajikMoney.
+  - Finite/positive/non-negative/non-zero assertions returning validated Decimal values.
+  - A typed QuantiFiError with stable error code and optional structured context.
+
+- [ ] **Step 1: Write failing tests** for decimal string/number input normalization, non-finite rejection, isolation from global Decimal configuration, and money conversion.
+- [ ] **Step 2: Run the focused tests** and confirm the missing modules or behaviors fail.
+- [ ] **Step 3: Implement the isolated Decimal context and money adapter.** Use MajikMoney.toMajorDecimal().toString() as the bridge into QuantiFi's cloned Decimal constructor. Use MajikMoney.fromMajor(value.toString(), currencyCode, rounding) only at the output boundary.
+- [ ] **Step 4: Run focused tests** and verify that precision is preserved until output conversion and that external Decimal configuration is unchanged.
+- [ ] **Step 5: Commit** the numeric foundation.
+
+## Task 2: Shared types, validation, dates, cash flows, rates, and solvers
+
+**Files:**
+- Create: src/core/types/financial.ts
+- Create: src/core/validation/currency.ts
+- Create: src/core/validation/period.ts
+- Create: src/core/dates/financial-date.ts
+- Create: src/core/dates/day-count.ts
+- Create: src/core/cash-flow/cash-flow.ts
+- Create: src/core/cash-flow/cash-flow-series.ts
+- Create: src/core/rates/rate-conversion.ts
+- Create: src/core/solvers/root-finding.ts
+- Create: src/core/index.ts
+- Test: test/core/dates/financial-date.test.ts
+- Test: test/core/dates/day-count.test.ts
+- Test: test/core/cash-flow/cash-flow-series.test.ts
+- Test: test/core/rates/rate-conversion.test.ts
+- Test: test/core/solvers/root-finding.test.ts
+
+**Interfaces:**
+- Consumes: Task 1 numeric contract and typed errors.
+- Produces:
+  - Shared signed cash-flow types with explicit period or date.
+  - A date-only representation and UTC-safe date arithmetic.
+  - Explicit day-count convention identifiers.
+  - Pure rate conversion helpers for nominal, effective, periodic, and continuous rates.
+  - Root solver results that include convergence status, iteration count, residual, and root value.
+  - A shared core barrel that exposes only intended public shared types/functions.
+
+- [ ] **Step 1: Write tests** for period-zero cash flows, date normalization, leap-year day counts, rate conversion round trips, currency mismatch, and root solver convergence/non-convergence.
+- [ ] **Step 2: Run tests** to confirm the required primitives are absent.
+- [ ] **Step 3: Implement** the smallest pure primitive for each responsibility; keep date, rate, cash-flow, and solver logic separate.
+- [ ] **Step 4: Run focused tests** and confirm boundary and error behavior.
+- [ ] **Step 5: Commit** the shared financial primitives.
+
+## Task 3: Typed utilities and versioned payload API
+
+**Files:**
+- Create: src/core/utils/payload/payload-types.ts
+- Create: src/core/utils/payload/build-payload.ts
+- Create: src/core/utils/payload/parse-payload.ts
+- Create: src/core/utils/inspection/inspect-payload.ts
+- Create: src/core/utils/migrations/migrate-payload.ts
+- Create: src/core/utils/migrations/upgrade-payload.ts
+- Create: src/core/utils/factories/cash-flow-factory.ts
+- Create: src/core/utils/factories/scenario-factory.ts
+- Create: src/core/utils/index.ts
+- Modify: package.json
+- Test: test/core/utils/payload.test.ts
+- Test: test/core/utils/migrations.test.ts
+
+**Interfaces:**
+- Consumes: shared financial types, cash-flow factories, validation, and Majik Money serialization contract.
+- Produces:
+  - A versioned payload envelope with schema identifier, kind, version, and typed data.
+  - Typed payload construction and parsing; all untrusted input enters as unknown.
+  - Inspection diagnostics with stable codes and field paths.
+  - Explicit, deterministic version-to-version migration and upgrade-to-current operations.
+  - src/core/utils/index.ts as the only supported public utilities barrel.
+
+- [ ] **Step 1: Write failing tests** for payload construction, invalid payload parsing, unknown payload kind, inspection diagnostics, deterministic migration, and no-op upgrade of a current payload.
+- [ ] **Step 2: Run focused tests** and confirm they fail before implementation.
+- [ ] **Step 3: Implement** typed payload codecs/validators and migration functions without any, unsafe prototype revival, or executable payload evaluation.
+- [ ] **Step 4: Run focused tests** including malformed nested data and unsupported future versions.
+- [ ] **Step 5: Add** the exact ./utils package export and commit.
+
+## Task 4: Basic financial mathematics and time value of money
+
+**Files:**
+- Create: src/core/basic-finance/basic-finance.ts
+- Create: src/core/basic-finance/types.ts
+- Create: src/core/basic-finance/index.ts
+- Create: src/core/time-value/time-value-of-money.ts
+- Create: src/core/time-value/types.ts
+- Create: src/core/time-value/index.ts
+- Test: test/core/basic-finance/basic-finance.test.ts
+- Test: test/core/time-value/time-value-of-money.test.ts
+- Test: test/core/time-value/cash-flow-valuation.test.ts
+- Modify: src/index.ts, src/quanti-fi.ts, src/core/index.ts, and package.json.
+
+**Interfaces:**
+- Consumes: numeric, rate, cash-flow, solver, and money-adapter primitives.
+- Produces:
+  - BasicFinance static methods for percentage, ratio, growth, compounding, discounting, CAGR, and inflation adjustment.
+  - TimeValueOfMoney.presentValue(input), futureValue(input), netPresentValue(input), internalRateOfReturn(input), modifiedInternalRateOfReturn(input), annuity and perpetuity methods.
+  - Distinct periodic and dated cash-flow methods; no implicit date or period timing.
+  - Public signatures: BasicFinance.percentageOf(input: PercentageInput): Decimal; percentageChange(input: PercentageChangeInput): Decimal; compoundGrowth(input: CompoundGrowthInput): Decimal; inflationAdjustedValue(input: InflationAdjustmentInput): Decimal.
+  - Public signatures: TimeValueOfMoney.presentValue(input: PresentValueInput): MajikMoney; futureValue(input: FutureValueInput): MajikMoney; netPresentValue(input: NetPresentValueInput): MajikMoney; internalRateOfReturn(input: InternalRateOfReturnInput): RootSolveResult; modifiedInternalRateOfReturn(input: ModifiedInternalRateOfReturnInput): Decimal.
+
+- [ ] **Step 1: Write formula tests** with independently computed examples for 0%, positive and negative rates where valid, period-zero flows, annuity timing, and inflation adjustment.
+- [ ] **Step 2: Run tests** to verify the new methods fail.
+- [ ] **Step 3: Implement pure formulas** in focused internal modules; expose them through static class methods with explicit result and option types.
+- [ ] **Step 4: Verify** Decimal precision, currency matching, solver status, and all public JSDoc.
+- [ ] **Step 5: Add** ./basic-finance and ./time-value export paths and commit.
+
+## Task 5: Loans/credit and accounting mathematics
+
+**Files:**
+- Create: src/core/loans-credit/loans-and-credit.ts
+- Create: src/core/loans-credit/types.ts
+- Create: src/core/loans-credit/amortization.ts
+- Create: src/core/loans-credit/credit-metrics.ts
+- Create: src/core/loans-credit/index.ts
+- Create: src/core/accounting/accounting.ts
+- Create: src/core/accounting/types.ts
+- Create: src/core/accounting/depreciation.ts
+- Create: src/core/accounting/statements.ts
+- Create: src/core/accounting/index.ts
+- Test: test/core/loans-credit/loans-and-credit.test.ts
+- Test: test/core/loans-credit/amortization.test.ts
+- Test: test/core/accounting/depreciation.test.ts
+- Test: test/core/accounting/statements.test.ts
+- Modify: root/core barrels and package.json.
+
+**Interfaces:**
+- Consumes: Task 1–4 money, rate, date, day-count, cash-flow, and TVM primitives.
+- Produces:
+  - LoansAndCredit static payment, amortization schedule, APR/EAR, accrued interest, balloon, remaining-balance, and payoff methods.
+  - Accounting static depreciation, amortization, accrual, working-capital, ratio, and statement calculation methods.
+  - Typed schedule rows and statement outputs. Monetary schedule values use Majik Money; unrounded calculation state remains Decimal until the selected schedule/output boundary.
+  - Public signatures: LoansAndCredit.payment(input: LoanPaymentInput): MajikMoney; amortizationSchedule(input: AmortizationInput): readonly AmortizationRow[]; effectiveAnnualRate(input: EffectiveRateInput): Decimal; balloonPayment(input: BalloonPaymentInput): MajikMoney.
+  - Public signatures: Accounting.straightLineDepreciation(input: StraightLineDepreciationInput): MajikMoney; decliningBalanceDepreciation(input: DecliningBalanceInput): MajikMoney; workingCapital(input: WorkingCapitalInput): MajikMoney; incomeStatement(input: IncomeStatementInput): IncomeStatementResult.
+
+- [ ] **Step 1: Write schedule reconciliation tests** for principal, payment, interest, closing balance, balloon, and payoff; write depreciation and statement tests.
+- [ ] **Step 2: Run tests** and confirm the new domain behavior fails.
+- [ ] **Step 3: Implement** shared schedule calculations once and domain-specific accounting calculations in their own modules.
+- [ ] **Step 4: Verify** mixed currency rejection, final rounding, zero-rate loans, fractional periods where permitted, salvage-value bounds, and date conventions.
+- [ ] **Step 5: Add** ./loans-credit and ./accounting export paths and commit.
+
+## Task 6: Business finance, pricing, and cost accounting
+
+**Files:**
+- Create: src/core/business-finance/business-finance.ts, types.ts, margins.ts, break-even.ts, revenue-expenses.ts, and index.ts.
+- Create: src/core/pricing/pricing.ts, types.ts, cost-plus.ts, discounts.ts, elasticity.ts, and index.ts.
+- Create: src/core/cost-accounting/cost-accounting.ts, types.ts, cogs.ts, overhead-allocation.ts, activity-based-costing.ts, and index.ts.
+- Test: test/core/business-finance/business-finance.test.ts
+- Test: test/core/pricing/pricing.test.ts
+- Test: test/core/cost-accounting/cost-accounting.test.ts
+- Modify: root/core barrels and package.json.
+
+**Interfaces:**
+- Consumes: Money adapters, shared validation, and accounting totals.
+- Produces:
+  - BusinessFinance revenue/expense totals, profit, margin, contribution, break-even, target profit, and leverage methods.
+  - Pricing cost-plus, target-margin, markup conversion, discount, elasticity, tier/volume, and assumption-driven value-pricing methods.
+  - CostAccounting COGS, direct/indirect and fixed/variable cost, overhead, absorption, activity-based costing, and cost-variance methods.
+  - Public signatures: BusinessFinance.grossProfit(input: GrossProfitInput): MajikMoney; grossMargin(input: MarginInput): Decimal; contributionMargin(input: ContributionMarginInput): Decimal; breakEvenUnits(input: BreakEvenInput): Decimal.
+  - Public signatures: Pricing.costPlusPrice(input: CostPlusPriceInput): MajikMoney; targetMarginPrice(input: TargetMarginPriceInput): MajikMoney; priceElasticity(input: PriceElasticityInput): Decimal.
+  - Public signatures: CostAccounting.cogs(input: CogsInput): MajikMoney; allocateOverhead(input: OverheadAllocationInput): readonly CostAllocation[]; activityBasedCost(input: ActivityBasedCostInput): ActivityBasedCostResult.
+
+- [ ] **Step 1: Write tests** proving margin differs from markup, contribution and break-even reconcile, and allocated costs sum to the source cost.
+- [ ] **Step 2: Run tests** to verify the business formulas are missing.
+- [ ] **Step 3: Implement** formulas as pure functions and share common percentage, aggregation, and allocation primitives.
+- [ ] **Step 4: Verify** zero revenue, zero units, negative margin, multiple price tiers, and mixed-currency rejection.
+- [ ] **Step 5: Add** ./business-finance, ./pricing, and ./cost-accounting paths and commit.
+
+## Task 7: Startup finance, SaaS economics, and corporate finance
+
+**Files:**
+- Create: src/core/startup-finance/startup-finance.ts, types.ts, runway.ts, funding.ts, dilution.ts, and index.ts.
+- Create: src/core/saas-economics/saas-economics.ts, types.ts, recurring-revenue.ts, retention.ts, unit-economics.ts, and index.ts.
+- Create: src/core/corporate-finance/corporate-finance.ts, types.ts, capm.ts, wacc.ts, capital-structure.ts, and index.ts.
+- Test: test/core/startup-finance/runway.test.ts
+- Test: test/core/startup-finance/dilution.test.ts
+- Test: test/core/saas-economics/recurring-revenue.test.ts
+- Test: test/core/saas-economics/unit-economics.test.ts
+- Test: test/core/corporate-finance/capital-cost.test.ts
+- Modify: root/core barrels and package.json.
+
+**Interfaces:**
+- Consumes: shared modeling, cash-flow, business-finance, rates, and Decimal primitives.
+- Produces:
+  - StartupFinance burn, runway, funding requirement, cash forecast, and dilution/cap-table scenario methods.
+  - SaaSEconomics MRR/ARR, churn/retention, CAC/LTV variants, payback, cohort, and expansion methods.
+  - CorporateFinance CAPM, cost of equity/debt, WACC, capital structure, leverage, and capital budgeting methods.
+  - Public signatures: StartupFinance.netBurn(input: BurnRateInput): MajikMoney; runway(input: RunwayInput): RunwayResult; fundingRequirement(input: FundingRequirementInput): MajikMoney; dilution(input: DilutionInput): readonly OwnershipResult[].
+  - Public signatures: SaaSEconomics.mrr(input: MrrInput): MajikMoney; arr(input: ArrInput): MajikMoney; netRevenueRetention(input: RetentionInput): Decimal; customerAcquisitionCost(input: CACInput): MajikMoney; lifetimeValue(input: LtvInput): MajikMoney; cacPaybackPeriod(input: PaybackInput): Decimal.
+  - Public signatures: CorporateFinance.capm(input: CAPMInput): Decimal; wacc(input: WACCInput): Decimal.
+
+- [ ] **Step 1: Write tests** for time-varying runway, zero burn, cash shortfall, dilution conservation, churn/retention definitions, and weighted WACC.
+- [ ] **Step 2: Run tests** to confirm the domain methods fail.
+- [ ] **Step 3: Implement** forecasts as pure transformations over explicit assumptions and periods; keep metric definitions explicit in input types and JSDoc.
+- [ ] **Step 4: Verify** empty periods, changing revenue/expenses, zero customer churn, negative cash flow, and capital structure weights.
+- [ ] **Step 5: Add** the three domain export paths and commit.
+
+## Task 8: Investment, equity markets, and valuation
+
+**Files:**
+- Create: src/core/investment/investment.ts, types.ts, returns.ts, and index.ts.
+- Create: src/core/equity-markets/equity-markets.ts, types.ts, equity-metrics.ts, and index.ts.
+- Create: src/core/valuation/valuation.ts, types.ts, dcf.ts, multiples.ts, terminal-value.ts, and index.ts.
+- Test: test/core/investment/returns.test.ts
+- Test: test/core/equity-markets/equity-metrics.test.ts
+- Test: test/core/valuation/dcf.test.ts
+- Test: test/core/valuation/comparables.test.ts
+- Modify: root/core barrels and package.json.
+
+**Interfaces:**
+- Consumes: cash-flow, corporate-finance, statistics, and money primitives.
+- Produces:
+  - Investment ROI/ROIC/ROE/ROA, CAGR, holding-period, time-weighted, and money-weighted return methods.
+  - EquityMarkets EPS, dividend, yield, valuation multiple, beta, and stock metrics.
+  - Valuation DCF, FCFF, FCFE, DDM, terminal value, comparable-company, and sensitivity methods.
+  - Public signatures: Investment.returnOnInvestment(input: ROIInput): Decimal; compoundAnnualGrowthRate(input: CAGRInput): Decimal; holdingPeriodReturn(input: HoldingPeriodReturnInput): Decimal; riskAdjustedReturn(input: RiskAdjustedReturnInput): Decimal.
+  - Public signatures: EquityMarkets.earningsPerShare(input: EPSInput): Decimal; dividendYield(input: DividendYieldInput): Decimal; priceEarningsRatio(input: PERatioInput): Decimal; beta(input: BetaInput): Decimal.
+  - Public signatures: Valuation.discountedCashFlow(input: DCFInput): ValuationResult; freeCashFlowToFirm(input: FCFFInput): MajikMoney; freeCashFlowToEquity(input: FCFEInput): MajikMoney; terminalValue(input: TerminalValueInput): MajikMoney; comparableValuation(input: ComparableValuationInput): ValuationResult.
+
+- [ ] **Step 1: Write** return reconciliation, negative/zero investment, dividend, multiple, DCF, and terminal-value tests.
+- [ ] **Step 2: Run tests** and confirm the methods fail.
+- [ ] **Step 3: Implement** return and valuation calculations using shared dated/periodic cash-flow and discounting primitives.
+- [ ] **Step 4: Verify** enterprise/equity value separation, terminal assumptions, and currency consistency.
+- [ ] **Step 5: Add** the three export paths and commit.
+
+## Task 9: Fixed income and derivatives
+
+**Files:**
+- Create: src/core/fixed-income/fixed-income.ts, types.ts, bond-pricing.ts, day-count-accrual.ts, yield-analytics.ts, and index.ts.
+- Create: src/core/derivatives/derivatives.ts, types.ts, forwards.ts, options.ts, swaps.ts, and index.ts.
+- Test: test/core/fixed-income/bond-pricing.test.ts
+- Test: test/core/fixed-income/yield-analytics.test.ts
+- Test: test/core/derivatives/black-scholes.test.ts
+- Test: test/core/derivatives/greeks.test.ts
+- Modify: root/core barrels and package.json.
+
+**Interfaces:**
+- Consumes: date/day-count, rate, curve, solver, probability, and Decimal primitives.
+- Produces:
+  - FixedIncome coupon schedule, clean/dirty price, accrued interest, yields, duration, convexity, and curve methods.
+  - Derivatives forward/futures, swap cash-flow, option payoff, Black-Scholes-Merton, Greeks, and implied volatility methods.
+  - Public signatures: FixedIncome.bondPrice(input: BondPricingInput): MajikMoney; yieldToMaturity(input: YieldToMaturityInput): RootSolveResult; duration(input: BondAnalyticsInput): Decimal; convexity(input: BondAnalyticsInput): Decimal.
+  - Public signatures: Derivatives.forwardPrice(input: ForwardPricingInput): MajikMoney; blackScholesPrice(input: BlackScholesInput): MajikMoney; greeks(input: GreeksInput): OptionGreeks; impliedVolatility(input: ImpliedVolatilityInput): RootSolveResult; swapCashFlows(input: SwapInput): readonly SwapCashFlow[].
+  - Public signatures: QuantitativeAnalysis.linearRegression(input: RegressionInput): RegressionResult; monteCarlo(input: MonteCarloInput): SimulationResult; optimize(input: OptimizationInput): OptimizationResult.
+  - Public signatures: PortfolioManagement.portfolioReturn(input: PortfolioReturnInput): Decimal; covarianceMatrix(input: ReturnSeriesInput): readonly (readonly Decimal[])[]; sharpeRatio(input: SharpeRatioInput): Decimal.
+  - Public signatures: RiskManagement.valueAtRisk(input: VaRInput): MajikMoney; expectedShortfall(input: ExpectedShortfallInput): MajikMoney; stressTest(input: StressScenarioInput): StressTestResult; sensitivity(input: SensitivityInput): SensitivityResult.
+
+- [ ] **Step 1: Write reference tests** for coupon accrual, clean/dirty reconciliation, yield-price monotonicity, duration/convexity, put-call parity, option bounds, and implied-volatility recovery.
+- [ ] **Step 2: Run tests** to verify domain implementations are missing.
+- [ ] **Step 3: Implement** explicit instrument conventions and reuse shared root solvers and cash-flow schedules.
+- [ ] **Step 4: Verify** negative rates where supported, irregular coupon dates, expiry boundaries, zero volatility, and solver non-convergence.
+- [ ] **Step 5: Add** ./fixed-income and ./derivatives paths and commit.
+
+## Task 10: Quantitative analysis, portfolio management, and risk management
+
+**Files:**
+- Create: src/core/quantitative-analysis/quantitative-analysis.ts, types.ts, distributions.ts, stochastic-processes.ts, monte-carlo.ts, regression.ts, optimization.ts, and index.ts.
+- Create: src/core/portfolio-management/portfolio-management.ts, types.ts, portfolio-metrics.ts, allocation.ts, risk-contribution.ts, and index.ts.
+- Create: src/core/risk-management/risk-management.ts, types.ts, var.ts, expected-shortfall.ts, stress-testing.ts, sensitivity.ts, and index.ts.
+- Create or refine: src/core/statistics, src/core/probability, and src/core/linear-algebra modules.
+- Test: test/core/quantitative-analysis/distributions.test.ts
+- Test: test/core/quantitative-analysis/monte-carlo.test.ts
+- Test: test/core/quantitative-analysis/regression.test.ts
+- Test: test/core/portfolio-management/portfolio-metrics.test.ts
+- Test: test/core/portfolio-management/allocation.test.ts
+- Test: test/core/risk-management/var.test.ts
+- Test: test/core/risk-management/stress-testing.test.ts
+- Modify: root/core barrels and package.json.
+
+**Interfaces:**
+- Consumes: numeric kernel, probability, statistics, seeded random generation, matrices, and modeling scenarios.
+- Produces:
+  - QuantitativeAnalysis distribution, stochastic-process, Monte Carlo, regression, and optimization methods.
+  - PortfolioManagement expected return, covariance/correlation, allocation, diversification, risk contribution, and portfolio metric methods.
+  - RiskManagement VaR, expected shortfall, drawdown, stress, sensitivity, and scenario methods.
+  - Reproducible simulation metadata, explicit numerical tolerance, and documented binary64 use where appropriate.
+
+- [ ] **Step 1: Write deterministic tests** for seeded random generation, distribution moments, regression fixtures, covariance symmetry, portfolio weights, VaR/ES reference examples, and scenario shocks.
+- [ ] **Step 2: Run tests** and verify missing functionality fails.
+- [ ] **Step 3: Implement** reusable numerical algorithms in shared modules and expose domain-specific calculations through static classes.
+- [ ] **Step 4: Verify** seed reproducibility, invalid samples, singular matrices, empty portfolios, invalid weights, and tail-probability boundaries.
+- [ ] **Step 5: Add** the three export paths and commit.
+
+## Task 11: Root façade, cross-domain verification, and release readiness
+
+**Files:**
+- Modify: src/quanti-fi.ts, src/index.ts, every domain barrel, and package.json.
+- Create: scripts/verify-package.mjs
+- Create: scripts/check-doc-links.mjs
+- Create/update: API_REFERENCE.md, CONTRIBUTING.md, SECURITY.md, docs/ROADMAP.md, and docs/FORMULA_CATALOG.md.
+- Test: package import tests and cross-domain integration tests.
+
+**Interfaces:**
+- Consumes: all implemented domain classes and their stable public barrels.
+- Produces: a static QuantiFi façade with read-only references to all 18 domain classes; root named exports; complete explicit export map; packed artifact verification; and traceable formula validation status.
+
+- [ ] **Step 1: Write package tests** that install or unpack the tarball and import the root, each domain path, and ./utils.
+- [ ] **Step 2: Run package tests** and confirm missing or misdirected exports fail.
+- [ ] **Step 3: Implement** the complete QuantiFi static façade and package metadata; add cross-domain tests for runway, pricing, loan schedules, WACC/DCF, bond cash flows, and portfolio risk.
+- [ ] **Step 4: Run the complete release check:** npm run check. Expected: typecheck, Vitest, production build, package export verification, and documentation link checks pass.
+- [ ] **Step 5: Review** every formula catalogue entry and public JSDoc; commit release-readiness documentation.
+
+---
+
+## Plan self-review
+
+- **Spec coverage:** all 18 required domains are assigned to Tasks 4–10; shared numeric, money, date, rate, cash-flow, solver, model, and utility requirements are assigned to Tasks 1–3; ecosystem and package integration are assigned to Task 11.
+- **Step granularity:** tasks follow a failing-test, focused implementation, verification, and commit cycle. Detailed formula signatures are finalized with each domain's formula-specific tests rather than guessed in this architecture-level plan.
+- **Type consistency:** every domain class name and package path matches the design spec and formula catalogue.
+- **Review focus:** all five risk classes above are tied to focused tests in Tasks 1–10.
+- **Proportion:** this is a staged master implementation plan. Each domain group still requires a focused follow-up plan and formula acceptance checklist before implementation begins.

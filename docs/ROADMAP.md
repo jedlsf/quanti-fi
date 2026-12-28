@@ -1,0 +1,103 @@
+# QuantiFi Roadmap
+
+This roadmap sequences the 18 domains by shared dependencies. It is a delivery order, not a reduction of the formula scope in FORMULA_CATALOG.md.
+
+## Phase 0 — Repository and package foundation
+
+- [ ] Establish the TypeScript ESM package @thezelijah/quanti-fi.
+- [ ] Establish strict compiler settings, Vitest, build scripts, and package verification.
+- [ ] Establish QuantiFi root façade and root/domain barrel conventions.
+- [ ] Establish shared error, input, result, validation, and numeric contracts.
+- [ ] Add direct runtime dependencies on Majik Money and Decimal.js.
+- [ ] Confirm money conversion and precision boundaries with Majik Money 2.2.x.
+- [ ] Add the initial formula coverage and documentation process.
+
+**Exit criteria:** package builds; types are strict; no any; all future domain paths and API conventions are documented.
+
+## Phase 1 — Shared mathematical kernel and utilities
+
+- [ ] Decimal input normalization and isolated Decimal context.
+- [ ] MajikMoney-to-Decimal and Decimal-to-MajikMoney adapters.
+- [ ] Shared validation and typed errors.
+- [ ] Rate/period primitives and compounding conventions.
+- [ ] Date-only handling and foundational day-count utilities.
+- [ ] Cash-flow series, aggregation, and timeline primitives.
+- [ ] Root solvers and convergence diagnostics.
+- [ ] Statistical, probability, and linear-algebra foundations.
+- [ ] Shared modelling primitives for periods, assumptions, forecasts, and scenarios.
+- [ ] Typed src/core/utils/index.ts builders, parsers, inspectors, migrations, and upgrades.
+
+**Exit criteria:** shared primitives have focused unit, boundary, and property tests; no domain duplicates their logic.
+
+## Phase 2 — Basic finance and time value of money
+
+Domains: BasicFinance and TimeValueOfMoney.
+
+Deliver percentages, ratios, growth, compounding, discounting, inflation adjustment, PV/FV, NPV/XNPV, IRR/XIRR, MIRR, annuities, and perpetuities.
+
+**Exit criteria:** periodic and date-based cash-flow timing is explicit; currency outputs preserve intermediate precision; solver failures and multiple-root behavior are documented and tested.
+
+## Phase 3 — Loans, credit, and accounting mathematics
+
+Domains: LoansAndCredit and Accounting.
+
+Deliver payment and amortization schedules, APR/EAR, balloon/payoff calculations, accrued interest, depreciation, amortization, accruals, working capital, ratios, and typed statement calculations.
+
+**Exit criteria:** schedules reconcile to principal and interest totals under documented rounding rules; dates and accrual conventions are explicit.
+
+## Phase 4 — Business finance, pricing, and cost accounting
+
+Domains: BusinessFinance, Pricing, and CostAccounting.
+
+Deliver revenue/expense metrics, gross/net/contribution margins, break-even, COGS, cost allocation, activity-based costing, cost-plus pricing, target-margin pricing, discounts, and elasticity.
+
+**Exit criteria:** markup and margin are never conflated; pricing, cost, and business metrics reconcile across shared inputs.
+
+## Phase 5 — Startup finance, SaaS economics, and corporate finance
+
+Domains: StartupFinance, SaaSEconomics, and CorporateFinance.
+
+Deliver burn/runway, forecasted funding needs, dilution, MRR/ARR, churn, retention, CAC/LTV, payback, CAPM, WACC, and capital structure.
+
+**Exit criteria:** forecast assumptions and scenario outputs are traceable; SaaS metric definitions and dilution mechanics are explicit; capital-cost inputs are typed and tested.
+
+## Phase 6 — Investment, equity markets, and valuation
+
+Domains: Investment, EquityMarkets, and Valuation.
+
+Deliver investment and risk-adjusted returns, stock/dividend/volatility metrics, multiples, DCF, FCFF/FCFE, DDM, comparables, and terminal value.
+
+**Exit criteria:** enterprise/equity value boundaries, cash-flow definitions, valuation dates, discount rates, and terminal assumptions are explicit.
+
+## Phase 7 — Fixed income and derivatives
+
+Domains: FixedIncome and Derivatives.
+
+Deliver bonds, yield, accrued interest, duration, convexity, curves, forwards, futures, swaps, Black-Scholes-Merton, Greeks, and implied volatility. Add binomial, Monte Carlo, and other numerical pricing models after validated foundational pricing.
+
+**Exit criteria:** day-count, compounding, settlement, curve, and instrument conventions are selectable and covered by reference tests.
+
+## Phase 8 — Quantitative analysis, portfolio management, and risk
+
+Domains: QuantitativeAnalysis, PortfolioManagement, and RiskManagement.
+
+Deliver distributions, stochastic processes, Monte Carlo, regression, optimization, covariance/correlation, allocation, VaR, expected shortfall, sensitivity, stress tests, and scenario analysis.
+
+**Exit criteria:** numerical algorithms document accuracy and deterministic seed behavior; portfolio and risk outputs pass independent reference and invariant tests.
+
+## Phase 9 — Cross-domain models and ecosystem integration
+
+- [ ] Build cross-domain financial model examples from the same shared primitives.
+- [ ] Validate startup runway, SaaS forecasting, product/service pricing, loan schedules, DCF, bond cash flows, and portfolio risk end to end.
+- [ ] Add Majik Product, Majik Service, and Majik Subscription integration examples.
+- [ ] Verify imports and type compatibility against the published Majik Money dependency.
+- [ ] Verify every package subpath from the packed tarball.
+- [ ] Complete formula catalogue validation, API reference, migration, and release documentation.
+
+**Exit criteria:** all required formulas are implemented and validated or explicitly deferred; root and subpath imports work from the packed package; public JSDoc and examples are complete.
+
+## Cross-phase release gates
+
+A formula or domain cannot move to complete until the formula catalogue entry, JSDoc, tests, public export, and package verification are all satisfied. A green typecheck alone is not completion.
+
+The initial implementation should prioritize reliable financial foundations and useful business-finance coverage. Advanced models must build on the same shared contracts rather than introducing separate money, rate, cash-flow, date, or numerical conventions.
