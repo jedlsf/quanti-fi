@@ -132,7 +132,7 @@ export class Investment {
    */
   public static timeWeightedReturn(input: TimeWeightedReturnInput): QuantiFiDecimalInstance {
     assertReturnSeries(input.subperiodReturns, "subperiodReturns");
-    return input.subperiodReturns.reduce((growth, value, index) => {
+    return input.subperiodReturns.reduce<QuantiFiDecimalInstance>((growth, value, index) => {
       const rate = toDecimal(value);
       if (rate.lte(-1)) {
         throw new QuantiFiError("INVALID_ARGUMENT", "subperiodReturns[" + index + "] must be greater than -1.", { field: "subperiodReturns", index });
@@ -249,7 +249,7 @@ export class Investment {
   public static sortinoRatio(input: SortinoRatioInput): QuantiFiDecimalInstance {
     assertReturnSeries(input.portfolioReturns, "portfolioReturns");
     const mar = toDecimal(input.minimumAcceptableReturnPerPeriod);
-    const downsideSquares = input.portfolioReturns.reduce((sum, value) => {
+    const downsideSquares = input.portfolioReturns.reduce<QuantiFiDecimalInstance>((sum, value) => {
       const shortfall = toDecimal(value).minus(mar);
       return shortfall.lt(0) ? sum.add(shortfall.pow(2)) : sum;
     }, new QuantiFiDecimal(0));
