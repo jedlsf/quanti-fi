@@ -74,9 +74,9 @@
 - Consumes: research guide and source register.
 - Produces: discoverable research documentation and source traceability from every catalogue domain.
 
-- [ ] Add research guide and source register to README.
-- [ ] Add research links and source IDs to the formula catalogue.
-- [ ] Add research sign-off as a pre-implementation roadmap gate.
+- [x] Add research guide and source register to README.
+- [x] Add research links and source IDs to the formula catalogue.
+- [x] Add research sign-off as a pre-implementation roadmap gate.
 
 ## Task 4: Research integrity and coverage review
 
