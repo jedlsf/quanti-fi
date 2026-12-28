@@ -82,6 +82,7 @@ describe("TimeValueOfMoney annuities and perpetuities", () => {
     expect(TimeValueOfMoney.presentValueGrowingPerpetuity(money("100"), "0.02", "0.1").toMajorDecimal().toString()).toBe("1250");
     expect(TimeValueOfMoney.presentValueGrowingAnnuity(money("100"), "0.02", "0.1", 3).toMajorDecimal().toFixed(2)).toBe("253.37");
     expect(TimeValueOfMoney.presentValueGrowingAnnuity(money("100"), "0.1", "0.1", 3).toMajorDecimal().toFixed(2)).toBe("272.73");
+    expect(TimeValueOfMoney.futureValueGrowingAnnuity(money("100"), "0.1", "0.1", 3).toMajorDecimal().toFixed(2)).toBe("363.00");
   });
 
   it("requires a discount rate greater than growth for growing perpetuities", () => {

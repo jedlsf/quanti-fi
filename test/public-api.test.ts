@@ -24,8 +24,8 @@ import {
   TaxContext,
 } from "../src/index.js";
 
-describe("QuantiFi package foundation", () => {
-  it("exports every planned domain placeholder and cross-cutting tax API from root", () => {
+describe("QuantiFi package public API", () => {
+  it("exports all planned domain facades and the cross-cutting tax API from root", () => {
     const values = [
       BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, BusinessFinance,
       Pricing, CostAccounting, StartupFinance, SaaSEconomics, CorporateFinance,
@@ -35,7 +35,7 @@ describe("QuantiFi package foundation", () => {
     expect(values.every((value) => typeof value === "function")).toBe(true);
   });
 
-  it("exposes identical class references through QuantiFi", () => {
+  it("exposes identical domain class references through QuantiFi", () => {
     expect(QuantiFi.BasicFinance).toBe(BasicFinance);
     expect(QuantiFi.TimeValueOfMoney).toBe(TimeValueOfMoney);
     expect(QuantiFi.LoansAndCredit).toBe(LoansAndCredit);
@@ -59,10 +59,27 @@ describe("QuantiFi package foundation", () => {
     expect(QuantiFi.TaxContext).toBe(TaxContext);
   });
 
-  it("exposes the implemented tax API while leaving formula domain facades as placeholders", () => {
+  it("exposes the implemented BasicFinance formula methods", () => {
+    expect(BasicFinance.percentageOf).toBeTypeOf("function");
+    expect(BasicFinance.percentageChange).toBeTypeOf("function");
+    expect(BasicFinance.compoundGrowth).toBeTypeOf("function");
+    expect(BasicFinance.cagr).toBeTypeOf("function");
+    expect(BasicFinance.nominalToEffectiveAnnual).toBeTypeOf("function");
+  });
+
+  it("exposes the implemented TimeValueOfMoney formula methods and root diagnostics", () => {
+    expect(TimeValueOfMoney.presentValue).toBeTypeOf("function");
+    expect(TimeValueOfMoney.netPresentValue).toBeTypeOf("function");
+    expect(TimeValueOfMoney.xnpv).toBeTypeOf("function");
+    expect(TimeValueOfMoney.irr).toBeTypeOf("function");
+    expect(TimeValueOfMoney.xirr).toBeTypeOf("function");
+    expect(TimeValueOfMoney.mirr).toBeTypeOf("function");
+  });
+
+  it("retains the existing tax API while leaving later formula domains as placeholders", () => {
     expect(Tax.calculate).toBeTypeOf("function");
     expect(TaxProfile.create).toBeTypeOf("function");
     expect(TaxContext.create).toBeTypeOf("function");
-    expect(Object.getOwnPropertyNames(BasicFinance)).toEqual(["length", "name", "prototype"]);
+    expect(Object.getOwnPropertyNames(LoansAndCredit)).toEqual(["length", "name", "prototype"]);
   });
 });
