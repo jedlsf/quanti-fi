@@ -18,6 +18,20 @@ import { PortfolioManagement } from "./core/portfolio-management/index.js";
 import { QuantitativeAnalysis } from "./core/quantitative-analysis/index.js";
 import { RiskManagement } from "./core/risk-management/index.js";
 import { Tax, TaxContext, TaxProfile } from "./core/tax/index.js";
+import * as Numeric from "./core/numeric/index.js";
+import * as Statistics from "./core/statistics/index.js";
+import * as Probability from "./core/probability/index.js";
+import * as LinearAlgebra from "./core/linear-algebra/index.js";
+import * as Solvers from "./core/solvers/index.js";
+import * as Units from "./core/units/index.js";
+import * as Calculus from "./core/calculus/index.js";
+import * as Interpolation from "./core/interpolation/index.js";
+import * as Optimization from "./core/optimization/index.js";
+import * as Curves from "./core/curves/index.js";
+import * as Dates from "./core/dates/index.js";
+import * as Rates from "./core/rates/index.js";
+import * as CashFlow from "./core/cash-flow/index.js";
+import * as Modeling from "./core/modeling/index.js";
 export class QuantiFi {
   /** Read-only BasicFinance domain façade reference. */
   public static readonly BasicFinance = BasicFinance;
@@ -55,6 +69,34 @@ export class QuantiFi {
   public static readonly QuantitativeAnalysis = QuantitativeAnalysis;
   /** Read-only RiskManagement domain façade reference. */
   public static readonly RiskManagement = RiskManagement;
+  /** Readonly namespace of the isolated Decimal context and monetary adapters. */
+  public static readonly Numeric = Numeric;
+  /** Readonly namespace of reusable descriptive and inferential statistics. */
+  public static readonly Statistics = Statistics;
+  /** Readonly namespace of probability distributions and quantiles. */
+  public static readonly Probability = Probability;
+  /** Readonly namespace of vector and matrix operations. */
+  public static readonly LinearAlgebra = LinearAlgebra;
+  /** Readonly namespace of root-finding algorithms. */
+  public static readonly Solvers = Solvers;
+  /** Readonly namespace of physical units and dimensional analysis. */
+  public static readonly Units = Units;
+  /** Readonly namespace of numerical differentiation and integration. */
+  public static readonly Calculus = Calculus;
+  /** Readonly namespace of interpolation methods. */
+  public static readonly Interpolation = Interpolation;
+  /** Readonly namespace of bounded numerical optimization. */
+  public static readonly Optimization = Optimization;
+  /** Readonly namespace of generic scalar curves. */
+  public static readonly Curves = Curves;
+  /** Readonly namespace of date-only and day-count primitives. */
+  public static readonly Dates = Dates;
+  /** Readonly namespace of compounding and rate conversions. */
+  public static readonly Rates = Rates;
+  /** Readonly namespace of signed cash-flow construction and series. */
+  public static readonly CashFlow = CashFlow;
+  /** Readonly namespace of reusable assumptions, forecasts and scenarios. */
+  public static readonly Modeling = Modeling;
   /** Read-only shared tax façade reference. */
   public static readonly Tax = Tax;
   /** Read-only immutable profile placeholder reference. */

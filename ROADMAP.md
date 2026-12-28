@@ -1,6 +1,6 @@
 # QuantiFi Roadmap
 
-This is the canonical root roadmap. It sequences the 18 formula domains and cross-cutting tax capability. It is a delivery order, not a reduction of the formula scope in docs/FORMULA_CATALOG.md.
+This is the canonical root roadmap for QuantiFi as the universal mathematical/root SDK. It sequences reusable foundations, general formula families, professional/industry formula domains, and consuming-engine integration. It is a delivery order, not a reduction of the formula scope in docs/FORMULA_CATALOG.md.
 
 ## Phase 0 — Repository and package foundation
 
@@ -273,25 +273,97 @@ Domains: QuantitativeAnalysis, PortfolioManagement, and RiskManagement.
 
 **Exit criteria:** numerical methods document approximation/seed/convergence behavior; portfolio constraints and covariance invariants are tested; VaR and expected shortfall use distinct, labelled estimators and aligned conventions; full validation and packed-subpath checks pass.
 
-## Phase 9 — Cross-domain models and ecosystem integration
+## Phase 9 — Universal mathematical foundations
 
-- [ ] Build cross-domain financial model examples from the same shared primitives.
-- [ ] Validate startup runway, SaaS forecasting, product/service pricing, loan schedules, DCF, bond cash flows, and portfolio risk end to end.
-- [ ] Add Majik Product, Majik Service, and Majik Subscription integration examples.
-- [ ] Verify imports and type compatibility against the published Majik Money dependency.
-- [ ] Verify every package subpath from the packed tarball.
-- [ ] Complete formula catalogue validation, API reference, migration, and release documentation.
+**Architecture goal:** QuantiFi is the universal/root mathematical and calculation SDK for the Majikah ecosystem. The current 18 financial domains remain a first professional formula collection built on reusable foundations. Higher-level industry engines consume QuantiFi; QuantiFi does not depend on those engines.
 
-**Exit criteria:** all required formulas are implemented and validated or explicitly deferred; root and subpath imports work from the packed package; public JSDoc and examples are complete.
+### Architecture and public API
+- [x] Define the layered architecture: numeric primitives → universal mathematical foundations → reusable formula families → professional/industry formula domains → separate industry engines.
+- [x] Define four maturity levels: Foundational, Operational, Analytical, and Advanced/Specialized.
+- [x] Publish explicit foundation subpaths for numeric, statistics, probability, linear algebra, solvers, units, calculus, interpolation, optimization, curves, dates, rates, cash-flow, and modeling.
+- [x] Expose readonly foundation namespaces through the QuantiFi static namespace.
+- [x] Preserve the current financial domain classes, methods, root exports, MajikMoney boundary, and Decimal context.
 
-## Pre-implementation research gate
+### Universal mathematical foundations
+- [x] Add immutable SI unit definitions, dimensions, physical quantities, conversion, compatible addition/subtraction, and compound-unit arithmetic.
+- [x] Add Decimal-based five-point numerical first/second derivatives.
+- [x] Add numerical trapezoidal and Simpson 1/3 integration for scalar functions and tabulated samples.
+- [x] Add linear and log-linear interpolation with explicit error/linear/flat extrapolation policies.
+- [x] Activate the generic immutable Curve abstraction over shared interpolation primitives.
+- [x] Add reusable bounded golden-section minimization/maximization with final bracket and convergence diagnostics.
+- [x] Move Bernoulli/lognormal and standard-normal quantile calculations into shared probability functions; retain QuantitativeAnalysis wrappers.
+- [x] Move the reusable tabulated trapezoid and bounded minimizer implementations into shared calculus/optimization modules; retain QuantitativeAnalysis wrappers.
+- [x] Expand descriptive statistics with extrema, sum/range, geometric/harmonic means, mean absolute deviation, skewness, excess kurtosis, and z-score.
+- [x] Expand probability with uniform/exponential density/CDF and binomial/Poisson cumulative probability.
+- [x] Expand vector/matrix foundations with vector operations/norms, matrix arithmetic/trace/rank, and positive-definite Cholesky decomposition.
+- [x] Add focused tests for each new reusable foundation and compatibility wrappers.
 
-- [ ] Review and approve the formula research guide and source register.
-- [ ] Confirm jurisdiction-specific methods required for the first supported markets (including Philippine BSP EIR and US Regulation Z APR as separate methods).
-- [ ] Approve the formula variants, units, date/rate conventions, and mathematical assumptions before implementing each domain.
-- [ ] Require formula tests to cite independent reference values and catalogue source IDs.
+### Documentation and formula governance
+- [x] Add the universal mathematical SDK architecture document and professional coverage matrix.
+- [x] Add Phase 9 design and implementation plan.
+- [x] Update the formula catalogue, research notes, README, MASTERPLAN, ROADMAP, and CHECKLIST.
+- [ ] Execute all focused Phase 9 test files and public API tests; resolve failures.
+- [ ] Run `npm run check` from a clean dependency-installed checkout.
+- [ ] Verify all explicit foundation subpaths, declarations, root exports, and QuantiFi namespaces from the packed artifact.
+- [ ] Perform whole-branch review before merge.
 
-**Exit criteria:** formula research and domain conventions are reviewed; no implementation relies on a formula name alone.
+**Modeling and numerical boundaries:** QuantiFi Decimal remains the shared scalar engine. MajikMoney remains the only currency abstraction; physical dimensions are not currency. Unit conversion is explicit, affine temperature units cannot be composed multiplicatively, calculus and interpolation are numerical approximations, Simpson integration requires even intervals, and optimization assumes a unimodal objective on an explicit bounded interval. The generic Curve does not perform curve calibration or market-data retrieval. The Cholesky routine requires a symmetric positive-definite matrix. The generic API does not imply that every physical unit, probability distribution, mathematical formula, or industry specialty is already implemented.
+
+**Exit criteria:** foundation subpaths and root namespaces are explicit and package-verified; numerical conventions and failure behavior are documented; tests pass against analytic/reference values; existing financial-domain signatures remain compatible.
+
+## Phase 10 — General mathematical formula catalogue expansion
+
+- [ ] Expand reusable arithmetic and number theory (divisibility, modular arithmetic, sequences, factorial/combinatorial families where bounded and useful).
+- [ ] Add general algebraic formula families (linear/quadratic/polynomial operations and equation-solving contracts).
+- [ ] Add geometry and measurement formula families (planar geometry, solids, coordinate geometry, dimensional constraints).
+- [ ] Add trigonometric and common transcendental formula families with explicit radians/degrees and numerical-domain behavior.
+- [ ] Evaluate discrete mathematics, combinatorics, graph/network and tensor/vector calculus requirements by cross-industry reuse.
+- [ ] Add authoritative formula references, stable IDs, boundary/reference tests and public exports for each selected family.
+
+**Exit criteria:** every selected general formula family has a documented mathematical definition, explicit variables/units, source references, robust contracts, independent tests and a justified shared-layer location.
+
+## Phase 11 — Professional and industry formula-domain completion
+
+- [ ] Audit all 18 existing financial domains against the professional coverage matrix, formula catalogue, research guide and four maturity levels.
+- [ ] Prioritize gaps by real workflow coverage across CFO, Accountant/Controller, Investment Analyst, Quantitative Finance, Investor/Portfolio Manager and Startup Entrepreneur profiles.
+- [ ] Deepen Accounting and CostAccounting with standards-aware, explicitly versioned formula treatments where justified (inventory, leases, impairment, deferred tax, foreign currency, consolidation and reporting).
+- [ ] Deepen CFO/management finance with integrated planning, cash/liquidity, budgeting and forecasting formula families.
+- [ ] Deepen investment analysis with financial statement metrics, relative valuation, credit and performance/attribution methods.
+- [ ] Deepen quantitative/portfolio/risk domains with time-series, estimation, calibration, backtesting and advanced optimization where supported by validated methods.
+- [ ] Research and scope further industry formula families only where they are reusable and belong in the shared calculation SDK.
+
+**Exit criteria:** selected professional formula gaps are explicitly implemented or deferred with rationale; the coverage matrix is supported by formula-level catalogue entries and tests. This is not a claim of legal, accounting-standard or regulatory compliance.
+
+## Phase 12 — Cross-domain models and industry-engine integration
+
+- [ ] Build reusable cross-domain financial model examples from the same shared primitives and domain formulas.
+- [ ] Validate startup runway, SaaS forecasts, pricing/cost models, loan schedules, DCF, bond cash flows and portfolio risk end to end.
+- [ ] Provide consumption examples for separate finance/accounting, commerce/product/service, subscription/SaaS and investment/quantitative engines.
+- [ ] Verify that consumer SDKs depend on QuantiFi and QuantiFi never depends on consumer SDKs.
+- [ ] Verify type compatibility against the published Majik Money dependency.
+
+**Exit criteria:** reusable examples demonstrate cross-domain composition; industry workflows remain in their own SDKs; dependency direction and public contracts are stable.
+
+## Phase 13 — Validation, documentation and release readiness
+
+- [ ] Run focused tests for each foundation and professional domain.
+- [ ] Run complete typecheck, Vitest, build and package verification from a clean install.
+- [ ] Verify every explicit package subpath from the packed tarball, including runtime and declaration imports.
+- [ ] Complete API reference, migration, conventions, numerical-accuracy notes and examples.
+- [ ] Review dependency compatibility, licensing, supported Node.js versions and package metadata.
+- [ ] Perform final whole-package code and architecture review.
+
+**Exit criteria:** all included formulas have catalogue IDs, source references, JSDoc and appropriate reference/boundary/invariant tests; full validation and packed-package imports pass; release limitations are explicit.
+
+## Formula research and evidence gate
+
+- [ ] Maintain a source register for general mathematical references, numerical analysis, statistics, probability, units and domain-specific professional formulas.
+- [ ] Separate primary standards/specifications from secondary explanatory material and community examples.
+- [ ] Approve formula variants, variables, units, estimator conventions, numerical accuracy and jurisdiction/standard assumptions before implementation.
+- [ ] Require independent reference values, invariants and stable catalogue IDs for implemented formulas.
+- [ ] Record explicit non-goals and deferrals when a formula has multiple valid conventions or requires external policy/data.
+
+**Exit criteria:** formula research and conventions are reviewable; no implementation relies on a formula name alone or hides an assumption.
 
 ## Cross-phase release gates
 

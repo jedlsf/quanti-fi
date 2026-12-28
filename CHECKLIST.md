@@ -168,6 +168,60 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 
 **Implementation status:** Phase 8 source, public contracts, formula IDs, test cases, and documentation are present on the feature branch. Tests, typecheck, build, and packed-package verification have not been executed in this implementation session and remain merge gates.
 
+## Universal mathematical foundations — Phase 9
+
+### Architecture and package surface
+- [x] Establish QuantiFi as the universal/root mathematical and calculation SDK; preserve the 18 current financial formula domains as one reusable collection.
+- [x] Document the layer direction: numerical primitives → universal foundations → reusable formula families → professional/industry domains → separate industry engines.
+- [x] Define Foundational, Operational, Analytical, and Advanced/Specialized maturity levels and publish the professional coverage baseline.
+- [x] Publish explicit foundation subpaths: numeric, statistics, probability, linear algebra, solvers, units, calculus, interpolation, optimization, curves, dates, rates, cash-flow, and modeling.
+- [x] Expose readonly foundation namespace references through QuantiFi while preserving current domain references.
+
+### Universal mathematical foundations
+- [x] Implement immutable SI unit definitions, unit conversion, dimensional compatibility, physical quantities, and derived-unit arithmetic.
+- [x] Implement Decimal-based five-point first and second derivatives.
+- [x] Implement numerical trapezoidal and composite Simpson 1/3 integration for functions and tabulated samples.
+- [x] Implement linear/log-linear interpolation with explicit extrapolation policies.
+- [x] Activate generic immutable Curve creation and evaluation over shared interpolation primitives.
+- [x] Implement generic bounded scalar minimization/maximization with convergence diagnostics.
+- [x] Expand descriptive statistics: sum, extrema, range, geometric/harmonic means, mean absolute deviation, skewness, excess kurtosis and z-score.
+- [x] Expand probability: Bernoulli/lognormal density, uniform/exponential PDF/CDF, binomial/Poisson CDF and standard-normal quantile.
+- [x] Expand vector/matrix operations: vector arithmetic/norms, matrix arithmetic/trace/rank and positive-definite Cholesky factorization.
+- [x] Delegate reusable QuantitativeAnalysis probability, tabulated integration and minimization methods to shared foundations without removing current API names.
+- [x] Add focused tests for units, calculus, interpolation, curves, optimization, statistics, probability and linear algebra.
+- [x] Extend root API tests and package verification for foundation namespaces and subpaths.
+
+### Architecture, research and planning documentation
+- [x] Add `docs/architecture/UNIVERSAL_MATHEMATICAL_SDK.md`.
+- [x] Add `docs/architecture/PROFESSIONAL_COVERAGE_MATRIX.md`.
+- [x] Add Phase 9 design and implementation plan under `docs/superpowers/`.
+- [x] Update `MASTERPLAN.md`, `ROADMAP.md`, `README.md`, formula catalogue and formula research notes.
+- [ ] Run focused Phase 9 test files and public API tests; resolve all failures.
+- [ ] Run `npm run check` from a clean dependency-installed checkout.
+- [ ] Verify every new foundation subpath and declaration from the packed package.
+- [ ] Complete whole-branch review before merge.
+
+**Implementation status:** Foundation source files, tests, public subpaths, namespace references and planning documents have been authored on the Phase 9 branch. Test execution, typecheck, build and packed-package verification have not been run in this implementation environment; these remain merge gates.
+
+## Foundation entrypoints
+
+| Subpath | Primary exports |
+|---|---|
+| `/numeric` | Isolated Decimal context and MajikMoney adapters |
+| `/statistics` | Descriptive statistics and paired-sample metrics |
+| `/probability` | Distributions, density/CDF functions and quantiles |
+| `/linear-algebra` | Vector/matrix operations and decompositions |
+| `/solvers` | Root finding and convergence diagnostics |
+| `/units` | SI dimensions, units and physical quantities |
+| `/calculus` | Numerical differentiation and integration |
+| `/interpolation` | Linear and log-linear interpolation |
+| `/optimization` | Bounded scalar optimization |
+| `/curves` | Generic immutable scalar curves |
+| `/dates` | Date-only and day-count primitives |
+| `/rates` | Rate conversion/compounding |
+| `/cash-flow` | Signed cash-flow and series primitives |
+| `/modeling` | Assumptions, forecasts and scenarios |
+
 ## Formula domains
 
 | Domain | Placeholder | Formula implementation | Reference tests | Public API / docs |
@@ -203,7 +257,7 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 
 ## Validation note
 
-Phase 0, Phase 1, Phase 1.5, and Phase 2–6 source implementations and focused test files are present on the current development line. Phase 4–8 focused tests, the full npm run check, and packed-package verification have not been executed in this implementation session. Validation gates for earlier phases also remain outstanding; implementation and test-file checkboxes do not mean tests have passed.
+Phase 0–8 source implementations and focused test files are present on the current development line. Phase 4–9 focused tests, the full npm run check, typecheck/build, and packed-package verification have not been executed in this implementation session. Phase 9 tests have been authored but not run; validation gates for earlier phases also remain outstanding. Validation gates for earlier phases also remain outstanding; implementation and test-file checkboxes do not mean tests have passed.
 
 
 ## Startup finance, SaaS economics, and corporate finance — Phase 5

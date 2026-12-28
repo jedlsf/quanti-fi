@@ -1,18 +1,19 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney, Phase 3 LoansAndCredit/Accounting, Phase 4 BusinessFinance/Pricing/CostAccounting, Phase 5 StartupFinance/SaaSEconomics/CorporateFinance, Phase 6 Investment/EquityMarkets/Valuation, Phase 7 FixedIncome/Derivatives, and Phase 8 QuantitativeAnalysis/PortfolioManagement/RiskManagement implementations are present. Phase 4–8 focused test execution, full validation, and packed-package verification remain pending.
+**Status:** Phase 0–8 foundations and all 18 current financial formula domains are implemented. Phase 9 universal mathematical-foundation expansion is being delivered on the current feature branch; focused tests, typecheck, build, and packed-package verification remain outstanding across the project.
 
 ## Mission
 
-QuantiFi is the reusable financial mathematics and modelling foundation for the Majikah ecosystem. It centralizes reliable, documented calculations so higher-level SDKs do not maintain subtly different implementations of pricing, costing, cash-flow, lending, valuation, investment, and quantitative-finance formulas.
+QuantiFi is the universal mathematical and calculation foundation for the Majikah ecosystem. It centralizes reusable, accurate, documented mathematical primitives and formula families so current and future industry-focused SDKs do not maintain subtly different implementations of arithmetic, units, statistics, probability, linear algebra, numerical methods, measurement, finance, or other common calculations.
 
-It is a calculation library, not an application, ledger, data provider, tax filing service, brokerage integration, or investment adviser.
+The current 18 financial domains are the first professional formula collection built on the universal foundation. Industry engines own application workflows, mutable business state, external data and policy; they consume QuantiFi rather than becoming dependencies of it. QuantiFi is not a ledger, data provider, tax filing service, brokerage integration, or investment adviser.
 
 ## Product goals
 
 - One cohesive, tree-shakeable TypeScript ESM package with explicit subpath exports.
-- Eighteen formula domains, each represented by a static class façade and independent public import path.
+- A universal mathematical foundation with reusable formula families and explicit public foundation subpaths.
+- Eighteen current financial formula domains, each represented by a static class façade and independent public import path; future industry-neutral and specialist formula families are added by governed catalogue phases.
 - Shared pure primitives under src/core; domains delegate rather than duplicate algorithms.
 - MajikMoney is the only currency-bearing public abstraction.
 - decimal.js provides scalar precision using an isolated context.
@@ -26,7 +27,7 @@ It is a calculation library, not an application, ledger, data provider, tax fili
 
 ### Package shape
 
-The package exposes root, 18 explicit formula-domain subpaths, /tax, and /utils. Wildcard exports are not used. Package verification checks runtime JavaScript and declaration files.
+The package exposes root, 18 explicit financial-domain subpaths, explicit reusable foundation subpaths (numeric, statistics, probability, linear algebra, solvers, units, calculus, interpolation, optimization, curves, dates, rates, cash-flow and modeling), /tax, and /utils. Wildcard exports are not used. Package verification checks runtime JavaScript and declaration files. The QuantiFi static namespace exposes readonly references to foundation namespaces and all existing domain façades.
 
 ### Money and precision
 
@@ -55,6 +56,26 @@ The package exposes root, 18 explicit formula-domain subpaths, /tax, and /utils.
 - Domain dependencies are one-way; shared math does not hide behind circular imports.
 - Higher-level Majikah SDKs may depend on QuantiFi; QuantiFi does not depend on them.
 - Majik Invoice integration is a future adapter, not a core dependency.
+
+## Universal mathematical architecture
+
+### Layer model
+1. Numerical primitives: isolated Decimal, normalization, validation, typed errors, and MajikMoney currency adapters.
+2. Universal mathematical foundations: units/dimensions, calculus, interpolation, curves, statistics, probability, linear algebra, solvers and optimization.
+3. Reusable formula families: broadly reusable mathematical formula collections governed by the formula catalogue.
+4. Professional/industry formula domains: the current 18 financial domains and future specialized formula families where reusable.
+5. Separate industry engines: application workflows, persistent state, external data and policy. These may depend on QuantiFi; QuantiFi must not depend on them.
+
+### Dependency rules
+- Dependencies flow from higher layers to lower layers only.
+- Shared mathematical functions live in the lowest sensible module and are not duplicated in domain façades.
+- Domain APIs may retain compatibility wrappers that delegate to shared mathematical functions.
+- Public package exports are explicit and stable; consumers should not deep-import internal implementation paths.
+- Unit/dimensional calculations are separate from currency. MajikMoney remains the only currency-bearing abstraction.
+- QuantiFi remains one universal package; a separate general-purpose math package is not introduced.
+
+### Formula maturity
+Every formula family is planned across Foundational, Operational, Analytical, and Advanced/Specialized maturity levels. These are planning categories, not a declaration that every professional discipline or industry is fully implemented. The professional coverage matrix records present, partial and missing areas and must be kept aligned with formula-catalogue evidence.
 
 ## Phase 5 domain boundaries
 
@@ -144,7 +165,23 @@ Phase 7 continues to use MajikMoney for currency-bearing values, the isolated Qu
 
 Phase 8 continues to use MajikMoney for all monetary inputs and outputs, the isolated QuantiFi Decimal context for scalar calculations, and existing shared probability/statistics/solver primitives. No new dependency or CI workflow is introduced.
 
-## Formula domains
+## Phase 9 universal mathematical foundations boundaries
+
+- QuantiFi is the universal/root mathematical SDK for the Majikah ecosystem, not a finance-only library. The current financial formula domains are its first professional formula collection.
+- New \`units\` APIs support explicit SI base dimensions and unit definitions, Decimal conversion scales, affine offsets, physical quantities, compatible arithmetic and derived dimensions. Currency remains exclusively MajikMoney.
+- Numerical calculus uses five-point finite differences, composite trapezoid and Simpson 1/3 integration. Step sizes, bounds and interval counts are explicit.
+- Interpolation uses explicit x/y knots, strict ordering, linear/log-linear methods and error/linear/flat extrapolation. Generic Curve delegates to those methods. FixedIncome-specific DiscountCurve behavior remains its current specialized adapter.
+- Scalar optimization exposes bounded golden-section minimization/maximization with a final bracket and convergence diagnostics. The QuantitativeAnalysis method remains compatible and delegates.
+- Statistics and probability are expanded in shared modules. QuantitativeAnalysis Bernoulli, lognormal, normal quantile and tabulated integration methods remain as compatibility facades that delegate to shared primitives.
+- Vector/matrix functions use Decimal arithmetic and preserve non-mutation. Matrix rank uses a relative tolerance; Cholesky requires symmetric positive-definite input and rejects semidefinite matrices.
+- Existing Decimal context, MajikMoney adapters, 18 financial domain APIs, tax design, root exports and existing subpaths are preserved.
+- The new public foundations are available as explicit package subpaths and readonly QuantiFi namespace objects. Package verification covers runtime and declaration files for every path.
+- Phase 9 does not implement every possible formula, physical unit, distribution, tensor, symbolic operation, differential equation, time series method, or domain-specific standard. Those remain governed by Phase 10/11 formula research and prioritization.
+- No separate math package, new runtime dependency, CI workflow, market-data source or industry workflow engine is added.
+
+Phase 9 source, public contracts, authored tests and architecture documentation are being delivered together. Test execution, full validation and packed-package verification remain merge gates.
+
+## Current financial formula domains
 
 - BasicFinance — @thezelijah/quanti-fi/basic-finance
 - TimeValueOfMoney — @thezelijah/quanti-fi/time-value
@@ -179,12 +216,17 @@ src/
     errors/         typed QuantiFi errors
     types/          shared numeric and financial contracts
     dates/          date-only and day-count calculations
+    units/          physical dimensions, unit definitions and quantities
+    calculus/       numerical derivatives and integration
+    interpolation/  linear and log-linear interpolation
+    curves/         generic immutable scalar curves
+    optimization/   bounded scalar optimization
     cash-flow/      signed cash flows and immutable series
     rates/          nominal/effective/periodic/continuous conversions
     solvers/        root finding and convergence diagnostics
     statistics/     descriptive statistics and paired-sample metrics
-    probability/    discrete distributions and normal approximations
-    linear-algebra/ Decimal matrix primitives
+    probability/    reusable discrete and continuous distributions
+    linear-algebra/ vector/matrix primitives and decompositions
     modeling/       periods, assumptions, forecasts and scenarios
     utils/          typed payloads, factories, inspection and migrations
     tax/            immutable tax profiles/contexts, versioned rules, resolver, and calculation engine
@@ -192,7 +234,7 @@ src/
     <18 formula domains>/
 ~~~
 
-The shared mathematical kernel is implemented as pure primitives. All eighteen formula domains now have Phase 0–8 source implementations and public barrels. Phase 8 adds quantitative distributions, deterministic simulation, regression, numerical integration/optimization, portfolio analytics/allocation, and explicit loss-risk/stress methods. Shared and utility folders expose public barrels.
+The shared mathematical layer is organized as pure, reusable primitives with explicit public foundation subpaths. All eighteen current financial formula domains have Phase 0–8 source implementations and public barrels. Phase 9 expands general-purpose units, calculus, interpolation, curves, optimization, statistics, probability and linear-algebra foundations without changing the current domain API. The 18 financial domains are one formula collection, not the boundary of QuantiFi.
 
 ## Phase 1 implementation boundaries
 
@@ -207,17 +249,13 @@ The shared mathematical kernel is implemented as pure primitives. All eighteen f
 
 ## Delivery order
 
-1. Package foundation and directory scaffold.
-2. Shared mathematical kernel and utilities.
-3. Tax profile/context engine (Phase 1.5 implementation complete; full validation pending).
-4. Basic finance and time value of money (Phase 2 implementation present; validation pending).
-5. Loans, credit, and accounting.
-6. Business finance, pricing, and cost accounting.
-7. Startup finance, SaaS economics, and corporate finance.
-8. Investment, equity markets, and valuation.
-9. Fixed income and derivatives.
-10. Quantitative analysis, portfolio management, and risk (Phase 8 implementation present; validation pending).
-11. Cross-domain integration and release readiness.
+1. Repository/package foundation and the shared numerical kernel (Phases 0–1.5).
+2. The current 18 financial formula domains (Phases 2–8).
+3. Universal mathematical foundations and public calculation subpaths (Phase 9).
+4. General mathematical formula catalogue expansion: arithmetic/algebra, geometry, trigonometry, discrete mathematics and additional reusable families (Phase 10).
+5. Professional/industry formula-domain completion across the six coverage profiles and four maturity levels (Phase 11).
+6. Cross-domain model composition and separate industry-engine integrations (Phase 12).
+7. Full validation, API documentation, compatibility and release readiness (Phase 13).
 
 See ROADMAP.md for phases and exit criteria, CHECKLIST.md for actionable completion status, and docs/FORMULA_CATALOG.md for formula-level scope.
 

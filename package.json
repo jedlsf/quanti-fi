@@ -113,6 +113,76 @@
       "types": "./dist/core/utils/index.d.ts",
       "import": "./dist/core/utils/index.js",
       "default": "./dist/core/utils/index.js"
+    },
+    "./numeric": {
+      "types": "./dist/core/numeric/index.d.ts",
+      "import": "./dist/core/numeric/index.js",
+      "default": "./dist/core/numeric/index.js"
+    },
+    "./statistics": {
+      "types": "./dist/core/statistics/index.d.ts",
+      "import": "./dist/core/statistics/index.js",
+      "default": "./dist/core/statistics/index.js"
+    },
+    "./probability": {
+      "types": "./dist/core/probability/index.d.ts",
+      "import": "./dist/core/probability/index.js",
+      "default": "./dist/core/probability/index.js"
+    },
+    "./linear-algebra": {
+      "types": "./dist/core/linear-algebra/index.d.ts",
+      "import": "./dist/core/linear-algebra/index.js",
+      "default": "./dist/core/linear-algebra/index.js"
+    },
+    "./solvers": {
+      "types": "./dist/core/solvers/index.d.ts",
+      "import": "./dist/core/solvers/index.js",
+      "default": "./dist/core/solvers/index.js"
+    },
+    "./units": {
+      "types": "./dist/core/units/index.d.ts",
+      "import": "./dist/core/units/index.js",
+      "default": "./dist/core/units/index.js"
+    },
+    "./calculus": {
+      "types": "./dist/core/calculus/index.d.ts",
+      "import": "./dist/core/calculus/index.js",
+      "default": "./dist/core/calculus/index.js"
+    },
+    "./interpolation": {
+      "types": "./dist/core/interpolation/index.d.ts",
+      "import": "./dist/core/interpolation/index.js",
+      "default": "./dist/core/interpolation/index.js"
+    },
+    "./optimization": {
+      "types": "./dist/core/optimization/index.d.ts",
+      "import": "./dist/core/optimization/index.js",
+      "default": "./dist/core/optimization/index.js"
+    },
+    "./curves": {
+      "types": "./dist/core/curves/index.d.ts",
+      "import": "./dist/core/curves/index.js",
+      "default": "./dist/core/curves/index.js"
+    },
+    "./dates": {
+      "types": "./dist/core/dates/index.d.ts",
+      "import": "./dist/core/dates/index.js",
+      "default": "./dist/core/dates/index.js"
+    },
+    "./rates": {
+      "types": "./dist/core/rates/index.d.ts",
+      "import": "./dist/core/rates/index.js",
+      "default": "./dist/core/rates/index.js"
+    },
+    "./cash-flow": {
+      "types": "./dist/core/cash-flow/index.d.ts",
+      "import": "./dist/core/cash-flow/index.js",
+      "default": "./dist/core/cash-flow/index.js"
+    },
+    "./modeling": {
+      "types": "./dist/core/modeling/index.d.ts",
+      "import": "./dist/core/modeling/index.js",
+      "default": "./dist/core/modeling/index.js"
     }
   },
   "files": [
