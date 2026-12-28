@@ -282,16 +282,17 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - Test: test/core/loans-credit/amortization.test.ts
 - Test: test/core/accounting/depreciation.test.ts
 - Test: test/core/accounting/statements.test.ts
-- Modify: root/core barrels and package.json.
+- Reuse: existing root/core exports and package subpaths; extend the domain barrels with typed exports. The package export map already includes both paths, so no package.json change is required.
 
 **Interfaces:**
-- Consumes: Task 1–4 money, rate, date, day-count, cash-flow, and TVM primitives.
+- Consumes: the shared MajikMoney/Decimal adapters, validation, rate conversions, date/day-count, cash-flow, and TimeValueOfMoney solver APIs.
 - Produces:
-  - LoansAndCredit static payment, amortization schedule, APR/EAR, accrued interest, balloon, remaining-balance, and payoff methods.
-  - Accounting static depreciation, amortization, accrual, working-capital, ratio, and statement calculation methods.
-  - Typed schedule rows and statement outputs. Monetary schedule values use Majik Money; unrounded calculation state remains Decimal until the selected schedule/output boundary.
-  - Public signatures: LoansAndCredit.payment(input: LoanPaymentInput): MajikMoney; amortizationSchedule(input: AmortizationInput): readonly AmortizationRow[]; effectiveAnnualRate(input: EffectiveRateInput): Decimal; balloonPayment(input: BalloonPaymentInput): MajikMoney.
-  - Public signatures: Accounting.straightLineDepreciation(input: StraightLineDepreciationInput): MajikMoney; decliningBalanceDepreciation(input: DecliningBalanceInput): MajikMoney; workingCapital(input: WorkingCapitalInput): MajikMoney; incomeStatement(input: IncomeStatementInput): IncomeStatementResult.
+  - LoansAndCredit payment, amortization, interest, nominal/EAR, actual-date accrual, remaining/balloon/payoff, named US closed-end APR, named Philippine BSP bank EIR, LTV, DSCR, and simplified expected-loss methods.
+  - Accounting depreciation/amortization, accrual/recognition, net/operating working-capital, current/quick ratio, EPS, and typed statement arithmetic.
+  - Typed schedule rows, jurisdiction-labelled rate results, and statement results. Currency amounts remain MajikMoney; ratios/rates use the isolated Decimal context.
+  - The derived-payment schedule's last payment clears its rounded balance; custom contractual payments preserve residual balloon amounts. Negative amortization is rejected.
+  - APR/EIR inputs keep jurisdiction, time basis, method, and net proceeds/cash-flow assumptions explicit; no universal compliance result is implied.
+  - Accounting helpers consume caller-classified values and do not determine recognition/presentation policy or certify a reporting framework.
 
 - [x] Add amortization reconciliation, zero-rate, balloon, currency-boundary, depreciation, accrual, ratio, and statement reference/boundary tests.
 - [x] Implement reusable schedule, interest, credit-metric, depreciation, and statement calculation modules with typed public façades.
