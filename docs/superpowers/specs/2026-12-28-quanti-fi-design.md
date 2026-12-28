@@ -274,7 +274,7 @@ The complete formula inventory is tracked in FORMULA_CATALOG.md. High-level resp
 9. SaaSEconomics: MRR/ARR, ARPA, CAC, LTV variants, churn, retention, expansion/contraction, cohort metrics, and CAC payback.
 10. CorporateFinance: CAPM, WACC, capital structure, cost of equity/debt, leverage, and capital budgeting.
 11. Valuation: DCF, FCFF, FCFE, DDM, comparable-company valuation, valuation multiples, and terminal value.
-12. Investment: ROI, ROIC, ROE, ROA, CAGR, holding-period, time-weighted, and money-weighted returns.
+12. Investment: ROI, ROIC, ROE, ROA, CAGR, holding-period, time-weighted, money-weighted, and risk-adjusted returns.
 13. EquityMarkets: equity return and dividend metrics, EPS, earnings and price multiples, beta, and stock valuation inputs.
 14. FixedIncome: bond price, coupons, yield/YTM/YTC, accrued interest, clean/dirty price, duration, convexity, and curve analytics.
 15. Derivatives: forwards, futures, swaps, options, Black-Scholes-Merton, Greeks, implied volatility, and later numerical pricing methods.
