@@ -320,9 +320,9 @@ Source tiers indicate authority for the stated subject, not blanket authority fo
 | Investment mathematics | S17, S33–S36 | S01, S16 |
 | Equity markets | S11, S15, S16 | S23, S33 |
 | Bonds and fixed income | S20, S21 | S22 |
-| Derivatives | S19, S20, S37 | S21 |
+| Derivatives | S19, S20, S37, S40, S41 | S21 |
 | Portfolio management | S17, S18, S32–S36 | S16, S23 |
-| Quantitative analysis | S23, S24, S32, S38, S39 | S18 |
+| Quantitative analysis | S23, S24, S32, S38–S41 | S18 |
 | Risk management | S26, S35 | S23, S24, S36 |
 
 ## Source maintenance
@@ -357,3 +357,20 @@ Source tiers indicate authority for the stated subject, not blanket authority fo
 - **Domains:** Investment, EquityMarkets, PortfolioManagement, QuantitativeAnalysis, RiskManagement.
 - **Use:** Statistical return dispersion and annualized standard-deviation conventions.
 - **Limit:** Square-root-of-time annualization assumes a suitable return aggregation model; serial correlation and changing volatility can invalidate the simple scaling.
+
+
+### S40 — John C. Cox, Stephen A. Ross, and Mark Rubinstein (1979), Option Pricing: A Simplified Approach
+
+- **Tier:** 2 — original academic research.
+- **Link:** [Journal of Financial Economics DOI](https://doi.org/10.1016/0304-405X(79)90015-1).
+- **Domains:** Derivatives, QuantitativeAnalysis.
+- **Use:** Discrete-time binomial option pricing, no-arbitrage risk-neutral valuation, and early-exercise numerical procedure.
+- **Limit:** Tree convergence and pricing depend on process and discretization assumptions; exercise and contract terms still matter.
+
+### S41 — Louis Bachelier (1900), Théorie de la spéculation / The Theory of Speculation
+
+- **Tier:** 2 — original academic research.
+- **Links:** [Princeton University Press translation and commentary](https://press.princeton.edu/books/hardcover/9780691117522/louis-bacheliers-theory-of-speculation), [historical overview from the Institut Louis Bachelier](https://www.institutlouisbachelier.org/en/we-are/louis-bachelier).
+- **Domains:** QuantitativeAnalysis, Derivatives, FixedIncome.
+- **Use:** Foundational Brownian-motion model for price changes and the normal/Bachelier option-pricing family.
+- **Limit:** Arithmetic Brownian price processes can produce negative modeled prices; this is not a lognormal stock-price model.
