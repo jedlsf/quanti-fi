@@ -1,0 +1,1046 @@
+# QuantiFi Financial Formula Research
+
+**Research date:** 2026-12-28  
+**Package:** @thezelijah/quanti-fi  
+**Status:** Initial authoritative research baseline — no formulas implemented
+
+This guide records formula families QuantiFi should rely on, their mathematical forms, convention choices, and source references. Source IDs resolve in [SOURCE_REGISTER.md](./SOURCE_REGISTER.md).
+
+The objective is a defensible formula specification, not a claim that every business or market metric has one universal definition. Mathematical identities, financial market conventions, legal disclosures, accounting standards, and management metrics are separated deliberately.
+
+## Research method and implementation policy
+
+### Evidence hierarchy
+
+1. **Tier 1 — Applicable law, regulator, accounting standard, or contractual market standard:** controlling for its stated jurisdiction, reporting framework, instrument, and effective date.
+2. **Tier 2 — Professional standards and original academic research:** authoritative for the methodology or foundational model in its defined scope.
+3. **Tier 3 — Recognized institutional and educational references:** derivations and established analytical practice.
+4. **Tier 4 — Practitioner/vendor methodology:** usable for a named definition where the industry has no binding universal metric.
+
+An authority is not universal merely because it is authoritative in one context. CFPB Regulation Z Appendix J is a US closed-end APR method; it is not a global APR law. ChartMogul provides a practical SaaS KPI methodology; it is not an accounting standards setter.
+
+### Every implemented formula must document
+
+- Stable formula ID and source ID(s).
+- Equation and variable definitions.
+- Input and output units and accepted scale.
+- Timing, compounding, date/day-count and settlement conventions.
+- Currency and FX rules.
+- Mathematical assumptions and valid input domain.
+- Precision, tolerances, and rounding boundary.
+- Whether the output is a mathematical result, accounting calculation, or jurisdiction-specific regulatory result.
+- Normal, boundary, and independent reference tests.
+
+Rates are decimal fractions: 0.05 means 5%. Currency values remain MajikMoney. Intermediate precision and output rounding follow the approved architecture design.
+
+## 1. Basic financial mathematics
+
+### Percentage of a base
+
+\[
+PercentageAmount=xp
+\]
+
+Here \(p\) is a decimal fraction. To express a ratio as a percentage number, multiply by 100.
+
+### Percentage change
+
+\[
+PercentageChange=\frac{x_1-x_0}{x_0}
+\]
+
+Undefined when \(x_0=0\). Do not silently replace the denominator with an absolute or average base; those are different measures.
+
+### Simple and compound growth
+
+\[
+FV=PV(1+rn)
+\qquad
+FV=PV(1+r)^n
+\]
+
+The first expression is simple interest; the second is compound growth at a fixed periodic rate.
+
+For nominal annual rate \(j\), compounded \(m\) times per year over \(t\) years:
+
+\[
+FV=PV\left(1+\frac{j}{m}\right)^{mt}
+\]
+
+### Effective annual rate
+
+\[
+EAR=\left(1+\frac{j}{m}\right)^m-1
+\]
+
+For continuous compounding, \(EAR=e^j-1\).
+
+### Inflation adjustment and exact real return
+
+\[
+V_{real}=V_{nominal}\frac{I_{base}}{I_{current}}
+\]
+
+\[
+1+r_{real}=\frac{1+r_{nominal}}{1+\pi}
+\qquad
+r_{real}=\frac{1+r_{nominal}}{1+\pi}-1
+\]
+
+The approximation \(r_{real}\approx r_{nominal}-\pi\) is not exact.
+
+### CAGR
+
+\[
+CAGR=\left(\frac{V_{end}}{V_{start}}\right)^{1/n}-1
+\]
+
+Conventional CAGR requires positive beginning and ending values and a positive elapsed period. Zero or negative values need a different growth representation.
+
+**Sources:** OpenStax Principles of Finance for TVM and rate derivations [S01]; Damodaran NYU valuation materials for consistent return/discount-rate interpretation [S15].
+
+**QuantiFi requirements:** expose period and annual rate variants; never infer compounding frequency; document zero-denominator behavior; use exact Fisher real-return adjustment.
+
+## 2. Time value of money
+
+Let \(CF_t\) be a signed cash flow at period \(t\), and \(r\) an effective rate per period.
+
+### Present and future value
+
+\[
+PV=\frac{FV}{(1+r)^n}
+\qquad
+FV=PV(1+r)^n
+\]
+
+### Net present value
+
+\[
+NPV=CF_0+\sum_{t=1}^{n}\frac{CF_t}{(1+r)^t}
+\]
+
+Positive cash flows are receipts; negative cash flows are outflows. Keep period zero explicit.
+
+### Internal rate of return
+
+\[
+0=CF_0+\sum_{t=1}^{n}\frac{CF_t}{(1+IRR)^t}
+\]
+
+IRR is a root of the NPV equation. A series may have multiple IRRs or no real IRR. A solver must return convergence and ambiguity diagnostics, not silently select an arbitrary root.
+
+### Dated cash flows: XNPV/XIRR family
+
+\[
+XNPV(r)=\sum_i \frac{CF_i}{(1+r)^{\tau_i}}
+\]
+
+\(\tau_i\) is the year fraction from an explicit valuation date using a selected date/year-fraction convention. Spreadsheet implementations may prescribe their own date basis; do not silently assume one universal day count.
+
+### Annuities and perpetuities
+
+Ordinary annuity:
+
+\[
+PV_{annuity}=PMT\frac{1-(1+r)^{-n}}{r}
+\]
+
+Annuity due:
+
+\[
+PV_{due}=PV_{annuity}(1+r)
+\]
+
+Perpetuity and growing perpetuity:
+
+\[
+PV_{perpetuity}=\frac{C}{r}
+\qquad
+PV_{growing}=\frac{C_1}{r-g},\quad r>g
+\]
+
+### Modified IRR
+
+\[
+MIRR=
+\left(
+\frac{FV_{\text{positive cash flows at reinvestment rate}}}
+{\left|PV_{\text{negative cash flows at finance rate}}\right|}
+\right)^{1/n}-1
+\]
+
+Finance rate, reinvestment rate, and timing must be explicit.
+
+**Sources:** OpenStax Principles of Finance TVM, annuity, cash-flow timing, NPV, and IRR materials [S01, S02].
+
+**QuantiFi requirements:** periodic and dated methods are separate; period-zero flows are included in NPV; ordinary annuity vs. annuity due is explicit; solver status and multiple-root behavior are part of the public result.
+
+## 3. Loans and credit
+
+Let \(L\) be principal, \(i\) the effective rate per payment period, and \(n\) the number of equal payments.
+
+### Level-payment amortizing loan
+
+\[
+PMT=L\frac{i}{1-(1+i)^{-n}}
+\]
+
+At \(i=0\):
+
+\[
+PMT=\frac{L}{n}
+\]
+
+Schedule row:
+
+\[
+Interest_t=OpeningBalance_t\,i
+\]
+
+\[
+Principal_t=Payment_t-Interest_t
+\]
+
+\[
+ClosingBalance_t=OpeningBalance_t-Principal_t
+\]
+
+A balloon is the remaining contractual balance at the balloon date after the actual schedule. Irregular dates require explicit accrual and schedule conventions.
+
+### EAR is not APR
+
+For an effective periodic rate \(i\) over \(m\) periods per year:
+
+\[
+EAR=(1+i)^m-1
+\]
+
+APR is a disclosure concept. It may include specified finance charges and use prescribed methods depending on jurisdiction and credit product.
+
+**United States:** CFPB Regulation Z Appendix J defines actuarial and US Rule methods for computing APR for covered closed-end credit transactions [S03]. It uses defined unit periods, advances, and payments; it is not a universal global APR definition.
+
+**Philippines:** Republic Act No. 3765, the Truth in Lending Act, requires disclosure of finance charges and their relationship to the amount financed [S29]. BSP Circular No. 730 and the current Manual of Regulations for Banks provide bank-specific interest/EIR requirements. The BSP EIR concept discounts estimated future cash flows through the loan life to net loan proceeds; for installment principal, interest is calculated on the outstanding balance at the beginning of each installment period [S30]. BSP provides an official EIR calculator for illustration under its bank rules [S31].
+
+### Simplified expected credit loss
+
+\[
+EL=PD\times LGD\times EAD
+\]
+
+PD = probability of default, LGD = loss given default, EAD = exposure at default. This is a simplified expected-loss approximation, not a complete IFRS 9 ECL calculation. IFRS 9 requires probability-weighted cash shortfalls, time value of money, and reasonable/supportable forward-looking information; discounting uses the effective interest rate or an allowed approximation [S08].
+
+**Sources:** CFPB Regulation Z [S03]; Philippine RA 3765 [S29]; BSP Circular 730 / Manual of Regulations for Banks [S30]; IFRS 9 [S08].
+
+**QuantiFi requirements:** separate EAR, periodic rate, nominal annual rate, US Reg Z APR, and Philippine EIR; name jurisdiction and method in regulated disclosure APIs; model IFRS 9-style ECL as a time-bucketed probability-weighted cash-shortfall calculation; never label PD×LGD×EAD alone as full IFRS 9 ECL.
+
+## 4. Accounting mathematics
+
+Accounting standards prescribe recognition, measurement, and presentation policies. Not every accounting concept has one universal mathematical formula.
+
+### Depreciation
+
+Straight-line:
+
+\[
+DepreciationPerPeriod=\frac{Cost-ResidualValue}{UsefulLife}
+\]
+
+Units of production:
+
+\[
+DepreciationPerPeriod=(Cost-ResidualValue)
+\frac{Units_{period}}{EstimatedTotalUnits}
+\]
+
+Declining-balance methods apply a rate to carrying amount, with a floor at residual value. Double-declining commonly uses twice the straight-line rate, subject to the selected method and useful-life policy.
+
+IAS 16 requires systematic allocation of depreciable amount over useful life reflecting the pattern of consumption of future economic benefits. It prohibits revenue-based depreciation methods [S04].
+
+### Intangible amortization
+
+Finite-life intangible assets are amortized over useful life using a pattern that reflects consumption of benefits; straight-line is used where that pattern cannot be determined reliably. Indefinite-life intangibles are not amortized and are subject to impairment testing [S05].
+
+### Working capital
+
+\[
+NetWorkingCapital=CurrentAssets-CurrentLiabilities
+\]
+
+Operating working capital may exclude cash, cash equivalents, and interest-bearing debt. The selected definition must be named.
+
+### Inventory and COGS
+
+For a trading operation:
+
+\[
+COGS=OpeningInventory+NetPurchases-ClosingInventory
+\]
+
+Manufacturing inventory cost also includes conversion cost (direct labor and production overhead) and eligible other costs that bring inventory to present location and condition. IAS 2 governs costing formulas and measures inventory at the lower of cost and net realizable value; FIFO and weighted-average methods are permitted for interchangeable items [S06].
+
+### Revenue recognition and cash flow
+
+IFRS 15 uses a five-step model: identify the contract, identify performance obligations, determine transaction price, allocate price, and recognize revenue as obligations are satisfied [S07]. Revenue recognized is not equivalent to cash collected.
+
+IAS 7 classifies statement cash flows as operating, investing, and financing; it provides direct and indirect presentation rules for operating cash flows [S09].
+
+### Earnings per share
+
+\[
+BasicEPS=
+\frac{ProfitAttributableToOrdinaryEquityHolders}
+{WeightedAverageOrdinaryShares}
+\]
+
+IAS 33 governs numerator/denominator definitions and diluted EPS treatment [S11].
+
+### Financial statement presentation
+
+IFRS 18 replaces IAS 1 for annual reporting periods beginning on or after 1 January 2027 [S10]. As at 28 December 2026, this effective date is upcoming. Accounting implementation must consider applicable effective dates, transition, local endorsement, and the entity's reporting framework.
+
+**Sources:** IAS 16, IAS 38, IAS 2, IFRS 15, IAS 7, IFRS 9, IFRS 18, IAS 33 [S04–S11].
+
+**QuantiFi requirements:** distinguish generic arithmetic from standard-specific accounting workflows; expose framework and effective date when claiming a named-standard result; do not claim IFRS/GAAP compliance from arithmetic alone; revenue recognition and statement presentation must not be reduced to simple cash-based formulas.
+
+## 5. Business finance
+
+\[
+GrossProfit=Revenue-COGS
+\]
+
+\[
+GrossMargin=\frac{GrossProfit}{Revenue}
+\]
+
+\[
+OperatingMargin=\frac{OperatingIncome}{Revenue}
+\qquad
+NetMargin=\frac{NetIncome}{Revenue}
+\]
+
+\[
+UnitContribution=UnitSellingPrice-UnitVariableCost
+\]
+
+\[
+ContributionMarginRatio=\frac{Revenue-VariableCosts}{Revenue}
+\]
+
+\[
+BreakEvenUnits=\frac{FixedCosts}{UnitContribution}
+\]
+
+\[
+BreakEvenSales=\frac{FixedCosts}{ContributionMarginRatio}
+\]
+
+For target operating income \(T\):
+
+\[
+TargetUnits=\frac{FixedCosts+T}{UnitContribution}
+\]
+
+Break-even assumes a stated relevant range, fixed/variable cost behavior, and defined sales mix for multiple products. OpenStax Managerial Accounting provides the standard contribution-margin and break-even treatment [S12].
+
+**QuantiFi requirements:** gross profit, operating profit, EBITDA, contribution, and net income are distinct; require explicit definitions for Revenue and COGS; use a sales-mix-weighted composite contribution for multi-product break-even; no finite break-even quantity when contribution is zero or negative.
+
+## 6. Pricing
+
+### Cost-plus and target-margin price
+
+\[
+Price=UnitCost(1+MarkupRate)
+\]
+
+\[
+Price=\frac{UnitCost}{1-TargetGrossMargin}
+\]
+
+Markup and gross margin differ:
+
+\[
+GrossMargin=\frac{Markup}{1+Markup}
+\qquad
+Markup=\frac{GrossMargin}{1-GrossMargin}
+\]
+
+These identities assume the same unit-cost basis and exclude separate taxes/fees.
+
+### Sequential discounts
+
+\[
+NetPrice=ListPrice\prod_{k=1}^{n}(1-d_k)
+\]
+
+Sequential percentage discounts are applied multiplicatively, not added as if they share the original list-price base.
+
+### Price elasticity
+
+Point elasticity:
+
+\[
+E_d=\frac{dQ}{dP}\frac{P}{Q}
+\]
+
+Arc/midpoint elasticity:
+
+\[
+E_d=
+\frac{(Q_2-Q_1)/((Q_1+Q_2)/2)}
+{(P_2-P_1)/((P_1+P_2)/2)}
+\]
+
+Demand elasticity is normally negative; some reports show absolute magnitude. QuantiFi should preserve signed elasticity and provide a separately named magnitude. OpenStax explains the midpoint method and its symmetry [S13].
+
+### Value-based pricing
+
+There is no single universal equation. A value model may use customer willingness-to-pay, reference alternatives, quantified customer value, value capture, elasticity, segmentation, and strategic constraints. These are assumptions, not a canonical formula.
+
+**Sources:** OpenStax Managerial Accounting [S12]; OpenStax Economics price elasticity [S13]; IMA management accounting methods [S14].
+
+**QuantiFi requirements:** cost-plus and target-margin APIs remain distinct; markup vs. margin is explicit; elasticity sign vs. absolute magnitude is explicit; value-based pricing is an assumption-driven model.
+
+## 7. Cost accounting
+
+### Activity-based costing
+
+\[
+ActivityRate_k=\frac{CostPool_k}{TotalDriverQuantity_k}
+\]
+
+\[
+AllocatedCost_{object,k}=ActivityRate_k\times DriverUsage_{object,k}
+\]
+
+\[
+ABCIndirectCost_{object}=\sum_k AllocatedCost_{object,k}
+\]
+
+ABC traces resource costs through activities and cost drivers to cost objects. Result quality depends on meaningful cost pools and driver selection [S14].
+
+### Cost-volume-profit
+
+\[
+TotalCost=FixedCost+VariableCostPerUnit\times Units
+\]
+
+\[
+OperatingIncome=Sales-VariableCosts-FixedCosts
+\]
+
+IAS 2 governs inventory cost eligibility and measurement, including purchase/conversion costs and eligible overhead [S06]. ABC is a management-accounting method, not a replacement for a financial-reporting inventory standard.
+
+**QuantiFi requirements:** distinguish product costs from period costs; classify fixed/variable behavior relative to a stated time horizon and relevant range; retain cost-pool and driver detail; allocated costs must reconcile to source pools; allocation is not the same as cash outflow or revenue recognition.
+
+## 8. Startup finance
+
+Startup metrics are operating heuristics, not generally accepted accounting standards.
+
+### Gross and net burn
+
+\[
+GrossBurn_t=CashOperatingOutflows_t
+\]
+
+\[
+NetBurn_t=CashOperatingOutflows_t-CashOperatingInflows_t
+\]
+
+State whether burn includes capex, debt service, tax, financing, and one-time cash flows.
+
+### Simple runway approximation
+
+\[
+RunwayMonths=\frac{AvailableCash}{AverageMonthlyNetBurn}
+\]
+
+Valid as a simple approximation when net burn is positive and stable. If net burn is zero/negative, the simple ratio does not describe finite runway. If burn varies, construct dated cash projections and find the first period in which cash crosses an explicit minimum-reserve threshold.
+
+### Funding requirement
+
+\[
+FundingNeed=\max(0,RequiredCashReserve-ProjectedCashBeforeNewFunding)
+\]
+
+For a multi-period forecast, determine the maximum cumulative cash deficit after accounting for timing and minimum reserves, not merely one average monthly burn rate.
+
+### Priced-round dilution
+
+For a simple priced equity round without other securities or option-pool changes:
+
+\[
+PostMoney=PreMoney+NewInvestment
+\]
+
+\[
+NewInvestorOwnership=\frac{NewInvestment}{PostMoney}
+\]
+
+\[
+PricePerShare=\frac{PreMoneyValuation}{PreMoneyFullyDilutedShares}
+\]
+
+Actual cap tables must account for classes, options, warrants, convertibles, SAFEs, pool increases, and instrument terms. A YC post-money SAFE's ownership-cap arithmetic is specific to that instrument and its terms; discount/MFN instruments differ [S27, S28].
+
+**Sources:** IAS 7 for accounting cash-flow statements [S09]; YC SAFE docs and Carta practitioner guidance for instrument/cap-table modelling [S27, S28].
+
+**QuantiFi requirements:** provide simple constant-burn runway separately from time-varying cash runway; require cash-balance definition, forecast horizon, and reserve; dilution must model actual instrument types and capitalization.
+
+## 9. SaaS economics
+
+SaaS KPIs are non-GAAP operating metrics; there is no single binding global SaaS KPI standard. Definitions differ among vendors and operators [S25].
+
+### MRR and ARR
+
+A common normalization:
+
+\[
+MRR=\sum_{active\ recurring\ items}
+\frac{RecurringContractAmount}{BillingIntervalInMonths}
+\]
+
+State treatment for discounts, taxes, credits, delinquency, usage, annual subscriptions, and contract commitment. ARR may mean annualized run rate \(12\times MRR\) or annual recurring contract value; don't conflate them [S25].
+
+### Logo/customer churn
+
+\[
+LogoChurnRate=\frac{CustomersLostFromOpeningCohort}{OpeningCustomers}
+\]
+
+The cohort and measurement window must be explicit.
+
+### Gross and net revenue retention
+
+\[
+GRR=\frac{OpeningCohortMRR-Contraction-Churn}{OpeningCohortMRR}
+\]
+
+\[
+NRR=\frac{OpeningCohortMRR+Expansion+Reactivation-Contraction-Churn}
+{OpeningCohortMRR}
+\]
+
+Specify whether reactivation is included. New customers acquired during the period do not enter the opening-cohort numerator. Under a strict no-expansion definition GRR cannot exceed 100%; NRR can.
+
+### CAC
+
+\[
+CAC=\frac{AcquisitionCostAllocatedToPeriod}{NewCustomersAcquiredInPeriod}
+\]
+
+Define channel attribution, payroll, commissions, campaign spend, period, and blended vs channel-specific CAC.
+
+### Cohort and simplified LTV
+
+A general discounted cohort model:
+
+\[
+LTV=\sum_{t=1}^{T}\frac{ExpectedContributionMargin_t}{(1+d)^t}
+\]
+
+Expected contribution accounts for survival/retention, expansion/contraction, gross margin, and the selected time basis.
+
+Common steady-state approximation:
+
+\[
+LTV\approx\frac{ARPA\times GrossMargin}{PeriodicChurnRate}
+\]
+
+This assumes stable ARPA and margin, constant churn hazard, compatible time periods, and no explicit discounting. It is not equivalent to a full discounted cohort model.
+
+### CAC payback
+
+\[
+CACPaybackPeriods=\frac{CAC}{PeriodicContributionMarginPerCustomer}
+\]
+
+Use gross profit/contribution per customer rather than revenue alone unless the metric is deliberately named differently.
+
+**Sources:** ChartMogul provides a current named SaaS methodology for MRR, ARR, and churn/retention [S25]; IFRS 15 governs revenue recognition, not SaaS operational KPIs [S07].
+
+**QuantiFi requirements:** expose named metric-definition profiles; distinguish annualized-run-rate ARR from annual recurring contract value; identify cohort dates; offer discounted cohort LTV separately from the simple churn-ratio approximation.
+
+## 10. Corporate finance
+
+### CAPM cost of equity
+
+\[
+k_e=r_f+\beta(E[R_m]-r_f)
+\]
+
+Risk-free rate and equity-risk premium must use consistent currency, nominal/real basis, and period basis. Sharpe's original work is foundational CAPM literature [S16]; CFA Institute provides current educational coverage [S32].
+
+### Beta
+
+\[
+\beta_i=\frac{Cov(R_i,R_m)}{Var(R_m)}
+\]
+
+Estimate depends on return frequency, observation window, benchmark proxy, and estimation method.
+
+### WACC
+
+\[
+WACC=w_E k_E+w_D k_D(1-T)+w_{PS}k_{PS}
+\]
+
+Weights are financing market-value proportions and sum to one. The debt term is after-tax where interest deductibility is assumed. Damodaran's NYU materials define WACC using component costs and market-value financing weights [S15].
+
+### Levered/unlevered beta approximation
+
+\[
+\beta_L=\beta_U\left(1+(1-T)\frac{D}{E}\right)
+\]
+
+This Hamada-style relation relies on simplifying capital-structure and tax assumptions; it is not universal for all companies or financing structures.
+
+**QuantiFi requirements:** distinguish enterprise vs equity weights and market vs book values; make tax assumptions explicit; state beta estimation method; use market borrowing cost rather than coupon rate where appropriate.
+
+## 11. Valuation
+
+### Free cash flow
+
+\[
+FCFF=EBIT(1-T)+D\&A-CapEx-\Delta NWC
+\]
+
+\[
+FCFE=NetIncome+D\&A-CapEx-\Delta NWC+NetBorrowing
+\]
+
+### Firm DCF
+
+\[
+EV=\sum_{t=1}^{n}\frac{FCFF_t}{(1+WACC)^t}
++\frac{TV_n}{(1+WACC)^n}
+\]
+
+### Equity DCF
+
+\[
+EquityValue=\sum_{t=1}^{n}\frac{FCFE_t}{(1+k_e)^t}
++\frac{TV^{Equity}_n}{(1+k_e)^n}
+\]
+
+### Gordon-growth terminal value
+
+\[
+TV_n=\frac{FCF_{n+1}}{r-g},\qquad r>g
+\]
+
+### Dividend discount model
+
+\[
+P_0=\sum_{t=1}^{n}\frac{D_t}{(1+k_e)^t}
++\frac{P_n}{(1+k_e)^n}
+\]
+
+Damodaran explicitly distinguishes FCFE discounted at cost of equity from FCFF discounted at WACC; do not mix cash-flow and discount-rate definitions [S15].
+
+### Comparable multiples
+
+\[
+ImpliedEV=SelectedEVMultiple\times TargetMetric
+\]
+
+\[
+ImpliedEquityValue=EV+Cash+NonOperatingAssets-Debt-OtherSeniorClaims
+\]
+
+Peer set, normalized metric, period, growth, risk, accounting differences, and premiums/discounts are judgement-driven. QuantiFi computes from disclosed assumptions; it does not select peers or multiples automatically.
+
+**QuantiFi requirements:** match FCFF/WACC and FCFE/cost-of-equity; expose terminal method and steady-state assumptions; model enterprise-to-equity bridge; sensitivity and scenario results are first-class outputs.
+
+## 12. Investment mathematics
+
+### Holding-period return
+
+\[
+HPR=\frac{EndingValue-BeginningValue+Distributions}{BeginningValue}
+\]
+
+### ROI, ROIC, ROE, and ROA
+
+\[
+ROI=\frac{InvestmentGain-InvestmentCost}{InvestmentCost}
+\]
+
+\[
+ROIC=\frac{NOPAT}{AverageInvestedCapital}
+\]
+
+\[
+ROE=\frac{NetIncome}{AverageEquity}
+\qquad
+ROA=\frac{NetIncome}{AverageAssets}
+\]
+
+Each ratio needs a defined period, numerator, denominator, and capital averaging policy.
+
+### Time-weighted return
+
+\[
+TWR=\prod_{k=1}^{m}(1+r_k)-1
+\]
+
+Sub-period returns are geometrically linked. GIPS provides detailed calculation and presentation requirements in its defined scope [S17].
+
+### Money-weighted return
+
+MWR is the IRR of investor-level dated cash flows plus ending value under an explicit sign convention and valuation date. It reflects the timing and size of external cash flows [S17].
+
+### Risk-adjusted returns
+
+\[
+Sharpe=\frac{R_p-R_f}{\sigma_p}
+\]
+
+\[
+Treynor=\frac{R_p-R_f}{\beta_p}
+\]
+
+\[
+InformationRatio=\frac{\overline{R_p-R_b}}{TrackingError}
+\]
+
+\[
+JensenAlpha=R_p-\left(R_f+\beta_p(R_m-R_f)\right)
+\]
+
+For Sortino, one widely used target-based downside deviation is:
+
+\[
+DD_{MAR}=\sqrt{\frac{1}{N}\sum_{t=1}^{N}
+\min(0,R_t-MAR)^2}
+\]
+
+\[
+Sortino=\frac{\overline{R_p}-MAR}{DD_{MAR}}
+\]
+
+Other downside-deviation denominator conventions exist. Annualization, return periodicity, benchmark, risk-free series, beta window, and minimum acceptable return (MAR) must be explicit. CFA Institute documents the distinctions and limitations of these ratios [S32–S35].
+
+**QuantiFi requirements:** distinguish arithmetic and geometric returns; HPR, TWR, and MWR are different methods; name risk-free rate and benchmark; expose Sortino MAR and downside-deviation convention.
+
+## 13. Equity markets
+
+### Market capitalization
+
+\[
+MarketCapitalization=SharePrice\times SharesOutstanding
+\]
+
+State basic vs diluted share count and the stock class.
+
+### EPS
+
+\[
+BasicEPS=
+\frac{ProfitAttributableToOrdinaryEquityHolders}
+{WeightedAverageOrdinaryShares}
+\]
+
+IAS 33 governs numerator and weighted-average denominator and diluted EPS [S11].
+
+### Common valuation/income ratios
+
+\[
+PE=\frac{MarketPricePerShare}{EPS}
+\qquad
+DividendYield=\frac{AnnualDividendPerShare}{MarketPricePerShare}
+\]
+
+Name trailing/forward, basic/diluted, adjusted/unadjusted earnings. Dividend yield requires explicit annualization and dividend-policy assumption.
+
+### Beta and historical volatility
+
+Beta uses covariance/variance as above. Historical volatility is standard deviation of a defined return series; annualization factor is selected from return frequency and explicitly stated.
+
+**QuantiFi requirements:** basic and diluted shares differ; price and share class are explicit; adjusted vs unadjusted inputs are not mixed silently; corporate actions belong to a clear adjustment layer.
+
+## 14. Bonds and fixed income
+
+### Coupon accrual
+
+\[
+CouponInterest=Notional\times CouponRate\times DayCountFraction
+\]
+
+Day-count conventions include ACT/360, ACT/365F, ACT/ACT ISDA, ACT/ACT ICMA, 30/360, and 30E/360. ACT/ACT ICMA can require coupon schedule and stub-period context. OpenGamma Strata documents distinct implementations; ISDA provides market definitions [S20, S21].
+
+### Bond present value
+
+A regular periodic-compounding example:
+
+\[
+DirtyPrice=\sum_{k=1}^{n}\frac{CF_k}{(1+y/m)^k}
+\]
+
+For dated or irregular coupon cash flows, replace integer \(k\) with the explicitly conventioned year fraction / discount factor. Actual market yield conventions may use frequency, fractional periods, calendar schedule, and settlement assumptions.
+
+\[
+CleanPrice=DirtyPrice-AccruedInterest
+\]
+
+FINRA demonstrates different accrued-interest day-count treatment for US bond types; this is not a universal market default [S22].
+
+### Duration
+
+\[
+D_{Mac}=\frac{\sum_i t_iPV(CF_i)}{Price}
+\]
+
+For nominal yield \(y\) compounded \(m\) times per year:
+
+\[
+D_{Mod}=\frac{D_{Mac}}{1+y/m}
+\]
+
+More generally:
+
+\[
+D_{Mod}=-\frac{1}{P}\frac{\partial P}{\partial y}
+\]
+
+### Convexity for regular coupon periods
+
+For price \(P=\sum_{k=1}^{n}CF_k(1+y/m)^{-k}\), nominal yield \(y\), frequency \(m\):
+
+\[
+Convexity=\frac{1}{P}\sum_{k=1}^{n}
+\frac{CF_k\,k(k+1)}{m^2(1+y/m)^{k+2}}
+\]
+
+This expression is tied to the stated compounding/time convention. Validate derivative-based convexity against numerical price bumps.
+
+**QuantiFi requirements:** require settlement date, coupon schedule, frequency, day-count, compounding, calendar, business-day adjustment, stub treatment, clean/dirty price meaning, and yield type. YTM is a solved yield for a stated cash-flow schedule, not the coupon rate.
+
+## 15. Derivatives
+
+### Forward price
+
+For a non-income-paying underlying under continuous risk-free rate \(r\):
+
+\[
+F_{0,T}=S_0e^{rT}
+\]
+
+With continuous yield \(q\):
+
+\[
+F_{0,T}=S_0e^{(r-q)T}
+\]
+
+Known discrete distributions require explicit present-value treatment.
+
+### European option payoff
+
+\[
+CallPayoff=\max(S_T-K,0)
+\qquad
+PutPayoff=\max(K-S_T,0)
+\]
+
+### Black–Scholes–Merton European options
+
+\[
+C=S_0e^{-qT}N(d_1)-Ke^{-rT}N(d_2)
+\]
+
+\[
+d_1=\frac{\ln(S_0/K)+(r-q+\frac12\sigma^2)T}{\sigma\sqrt T}
+\qquad
+d_2=d_1-\sigma\sqrt T
+\]
+
+\[
+P=Ke^{-rT}N(-d_2)-S_0e^{-qT}N(-d_1)
+\]
+
+This is a European exercise model under its assumptions, not an exact American-option pricing model. The original Black–Scholes paper is a foundational source [S19].
+
+### Greeks
+
+\[
+\Delta=\frac{\partial V}{\partial S}
+\quad
+\Gamma=\frac{\partial^2 V}{\partial S^2}
+\quad
+Vega=\frac{\partial V}{\partial \sigma}
+\]
+
+\[
+Rho=\frac{\partial V}{\partial r}
+\quad
+Theta=\frac{\partial V}{\partial t}
+\]
+
+Document vega scaling (per 1.0 volatility or one volatility point) and theta time direction (calendar day, trading day, or year). ISDA definitions govern standard interest-rate derivatives contractual terms, calculations, and rate conventions [S20].
+
+### Swap legs
+
+For a floating leg period \(i\), a simplified coupon amount is:
+
+\[
+CF_i=N_i(L_i+s_i)\alpha_i
+\]
+
+where \(N_i\) is notional, \(L_i\) observed/forward rate, \(s_i\) spread, and \(\alpha_i\) contractual accrual fraction. A fixed leg replaces the floating rate plus spread with the fixed coupon rate. Discounting requires the selected curve and conventions.
+
+**QuantiFi requirements:** payoff and valuation are separate; name exercise style; include yield/carry and discrete distributions; define Greek units; implied volatility returns solver status and model price residual; never label theoretical model value as an executable quote.
+
+## 16. Portfolio management
+
+Let \(w\) be the portfolio-weight vector, \(\mu\) expected returns, and \(\Sigma\) covariance matrix.
+
+### Expected return and risk
+
+\[
+E[R_p]=w^\top\mu
+\]
+
+\[
+\sigma_p^2=w^\top\Sigma w
+\qquad
+\sigma_p=\sqrt{w^\top\Sigma w}
+\]
+
+\[
+\rho_{ij}=\frac{Cov(R_i,R_j)}{\sigma_i\sigma_j}
+\]
+
+### Mean-variance optimization
+
+A common constrained problem:
+
+\[
+\min_w w^\top\Sigma w
+\]
+
+subject to a target-return, budget, long-only, leverage, concentration, or other explicitly provided constraint.
+
+Markowitz's 1952 paper is the foundational source for mean-variance portfolio selection [S18]. CFA Institute covers weighted expected return, variance, covariance, and correlation [S32].
+
+**QuantiFi requirements:** distinguish portfolio weights from notional exposures; define return frequency, covariance estimator, missing-data policy, and annualization; reject non-PSD covariance inputs or use explicit documented regularization; optimization returns constraints and convergence diagnostics.
+
+## 17. Quantitative analysis
+
+### Normal distribution
+
+\[
+f(x)=\frac{1}{\sigma\sqrt{2\pi}}
+e^{-\frac12((x-\mu)/\sigma)^2}
+\]
+
+NIST documents the standard normal distribution and its parameters [S24].
+
+### Ordinary least squares
+
+\[
+\hat{\beta}=\arg\min_\beta\|y-X\beta\|_2^2
+\]
+
+NIST describes least squares as minimizing squared deviations between observations and model values [S23]. Use numerically stable QR or SVD approaches rather than blindly calculating \((X^\top X)^{-1}X^\top y\) for ill-conditioned data.
+
+### Monte Carlo estimate
+
+For independent simulated outcomes \(X_1,\ldots,X_N\):
+
+\[
+\hat{\mu}=\frac{1}{N}\sum_{i=1}^{N}X_i
+\qquad
+SE(\hat{\mu})=\frac{s}{\sqrt N}
+\]
+
+This standard error relies on applicable sampling assumptions. Use seeded random generation where reproducibility is required.
+
+### Geometric Brownian motion
+
+\[
+dS_t=\mu S_tdt+\sigma S_tdW_t
+\]
+
+\[
+S_t=S_0\exp\left((\mu-\frac12\sigma^2)t+\sigma W_t\right)
+\]
+
+This is a model assumption, not a universal description of asset returns.
+
+**QuantiFi requirements:** distinguish probability distributions, estimators, stochastic processes, and numerical algorithms; provide deterministic seeds and statistical error estimates; test conditioning, convergence, and stability; keep high-throughput binary64 paths distinct from exact monetary computation.
+
+## 18. Risk management
+
+Define \(L\) as loss, increasing as outcomes worsen.
+
+### Value at Risk
+
+\[
+VaR_\alpha(L)=\inf\{\ell:F_L(\ell)\ge\alpha\}
+\]
+
+VaR is a loss quantile for confidence level \(\alpha\). Historical, parametric, and simulation methods estimate its distribution differently and must be identified separately.
+
+### Expected shortfall
+
+A quantile-integral definition:
+
+\[
+ES_\alpha(L)=\frac{1}{1-\alpha}\int_\alpha^1 VaR_u(L)\,du
+\]
+
+For a continuous loss distribution this corresponds to the average loss conditional on exceeding VaR. For discrete distributions with probability mass at the quantile, the quantile-integral definition avoids applying a naive conditional-tail average that mishandles atoms.
+
+Basel MAR33.3 prescribes a 97.5th percentile, one-tailed confidence level for its bank internal-model market-risk capital methodology [S26]. This is not a universal default for all risk analytics.
+
+### Sensitivity and stress
+
+Sensitivity measures local output change, such as \(\partial V/\partial x\), or a finite-difference approximation. Stress testing applies specified adverse shocks and reports impacts; scenario design is an assumption, not a formula.
+
+**QuantiFi requirements:** VaR and ES require confidence level, horizon, distribution method, valuation method, and currency; distinguish Basel settings from general analytics; return tail sample and estimator diagnostics; label scenario shocks and assumptions.
+
+## 19. Metrics without one universal definition
+
+| Metric family | Why definitions differ | QuantiFi treatment |
+|---|---|---|
+| APR/EIR | Jurisdictions prescribe different charge inclusion, periods, and disclosure method. | Separate generic rates from jurisdictional methods such as US Reg Z and Philippine BSP EIR. |
+| SaaS MRR/ARR | Discounts, taxes, delinquencies, usage, annualization, and contract value vary. | Named methodology profiles with explicit inclusion rules. |
+| CAC/LTV | Attribution, cost pool, customer cohort, margin, churn, expansion, and discounting vary. | Cohort model plus named simplified approximations. |
+| Startup burn/runway | Capex, financing, tax, one-off receipts, and reserves vary. | Explicit cash forecast and named simplified runway. |
+| Margin/EBITDA | Numerator and denominator may be adjusted. | Explicit components and basis. |
+| Value-based pricing | Depends on willingness-to-pay, customer value, alternatives, and strategic assumptions. | Configurable model inputs, no universal equation. |
+| Comparable valuation | Peer selection, metric, accounting normalization, and premium/discount are judgement-driven. | Calculator plus analyst-supplied assumptions. |
+| ROI/ROIC and ratios | Capital base, averaging, numerator, and period vary. | Named numerator/denominator policies. |
+| Credit loss | Basel capital, IFRS 9 accounting ECL, and internal management models differ. | Separate methods and framework identifiers. |
+| Bond yield/day count | Instrument, market, contract, settlement, and calendar conventions differ. | Convention registry plus schedule context. |
+
+## 20. Cross-domain invariants
+
+Before accepting a formula, test:
+- Compound and discount are inverses under identical timing/rate conventions.
+- Annuity PV equals the sum of individually discounted payments.
+- NPV at an IRR root is within solver residual tolerance.
+- Conventional bond price falls as yield rises.
+- Dirty price equals clean price plus accrued interest.
+- Loan principal, payments, interest, and final balance reconcile under explicit rounding.
+- Cost allocations sum to their source pools.
+- Contribution reconciles to revenue less variable cost; multi-product break-even respects sales mix.
+- Logo churn and logo retention reconcile; strict GRR does not exceed 100%; NRR may exceed 100%.
+- Cap-table ownership totals reconcile after modeled issuances and conversions.
+- FCFF/WACC and FCFE/cost-of-equity paths remain correctly paired.
+- Covariance matrices are symmetric and variances non-negative within tolerance.
+- Portfolio constraints are satisfied.
+- ES is at least VaR for the same loss distribution/confidence convention.
+- Implied volatility re-prices to the supplied option price within tolerance.
+- Same-seed Monte Carlo results are reproducible.
+
+## 21. Implementation gate
+
+Before coding a domain:
+1. Select formula families from the coverage catalogue.
+2. Select source IDs and resolve competing definitions.
+3. Specify units, rate basis, day count, timing, cash-flow signs, and rounding.
+4. Define boundary behavior and typed result/solver diagnostics.
+5. Create tests from independent reference examples and mathematical invariants.
+6. Link each public method and test to a formula ID and source ID.
+
+See the [approved architecture](../superpowers/specs/2026-12-28-quanti-fi-design.md), [formula catalogue](../FORMULA_CATALOG.md), and [source register](./SOURCE_REGISTER.md).
