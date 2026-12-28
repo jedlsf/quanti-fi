@@ -64,7 +64,13 @@ export function effectiveAnnualToContinuous(effectiveRate: DecimalInput): Quanti
 }
 
 
-/** Converts an effective periodic rate to a nominal annual rate using a stated frequency. */
+/**
+ * Converts an effective periodic rate to a nominal annual rate using a stated frequency.
+ * Formula: nominal annual rate = periodic rate × periods per year.
+ * @param periodicRate Effective periodic rate as a decimal fraction.
+ * @param periodsPerYear Number of periods in one year; must be a positive safe integer.
+ * @returns Nominal annual rate as a decimal fraction.
+ */
 export function periodicToNominalAnnual(periodicRate: DecimalInput, periodsPerYear: number): QuantiFiDecimalInstance {
   const periods = positiveInteger(periodsPerYear, "periodsPerYear");
   const rate = toDecimal(periodicRate);

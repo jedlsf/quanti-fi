@@ -213,6 +213,7 @@ export function calculateAmortizedCostRollForward(input: AmortizedCostRollForwar
   if (rate.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "effectiveInterestRatePerPeriod must be zero or greater.");
   const interest = decimalToMoney(opening.mul(rate), currency);
   const closing = opening.add(moneyToDecimal(interest)).minus(cashReceived);
+  if (closing.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "cashReceived must not exceed opening amortized cost plus interest income.");
   return Object.freeze({
     openingAmortizedCost: input.openingAmortizedCost,
     interestIncome: interest,

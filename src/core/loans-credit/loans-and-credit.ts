@@ -225,7 +225,12 @@ export class LoansAndCredit {
     return Object.freeze({ effectiveAnnualRate: rate, jurisdiction: "PH", method: "BSP_BANK_EIR" });
   }
 
-  /** Calculates loan amount divided by collateral value. Formula ID: LC.LTV. */
+  /**
+   * Calculates loan amount divided by caller-valued collateral.
+   * Formula ID: LC.LTV.
+   * @param input Loan amount and collateral value in the same currency.
+   * @returns Loan-to-value as a decimal ratio.
+   */
   public static loanToValue(input: LoanToValueInput): QuantiFiDecimalInstance {
     return calculateLoanToValue(input);
   }
