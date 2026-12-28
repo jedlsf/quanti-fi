@@ -27,6 +27,10 @@
 - [Implementation plan](docs/superpowers/plans/2026-12-28-quanti-fi-implementation-plan.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Formula coverage catalogue](docs/FORMULA_CATALOG.md)
+- [Financial formula research](docs/research/FORMULA_RESEARCH.md)
+- [Research source register](docs/research/SOURCE_REGISTER.md)
+- [Research design](docs/superpowers/specs/2026-12-28-financial-formula-research-design.md)
+- [Research plan](docs/superpowers/plans/2026-12-28-financial-formula-research-plan.md)
 
 ## Planned usage
 
@@ -52,7 +56,7 @@ The example illustrates the intended API shape; it is not executable until the c
 
 Basic financial mathematics, time value of money, loans and credit, accounting, business finance, pricing, cost accounting, startup finance, SaaS economics, corporate finance, valuation, investment mathematics, equity markets, fixed income, derivatives, portfolio management, quantitative analysis, and risk management.
 
-See the [formula catalogue](docs/FORMULA_CATALOG.md) for the complete scope.
+See the [formula catalogue](docs/FORMULA_CATALOG.md) for the complete scope and the [formula research guide](docs/research/FORMULA_RESEARCH.md) for equations, assumptions, convention decisions, and source references.
 
 ## Ecosystem relationship
 
