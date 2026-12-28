@@ -1,2 +1,3 @@
-/** Public Accounting domain entrypoint; currently exports its scaffold placeholder only. */
+/** Public Accounting domain entrypoint and its typed calculation contracts. */
 export { Accounting } from "./accounting.js";
+export * from "./types.js";

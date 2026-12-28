@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { BasicFinance as BasicFinanceDomain } from "../src/core/basic-finance/index.js";
 import { TimeValueOfMoney as TimeValueOfMoneyDomain } from "../src/core/time-value/index.js";
+import { LoansAndCredit as LoansAndCreditDomain } from "../src/core/loans-credit/index.js";
+import { Accounting as AccountingDomain } from "../src/core/accounting/index.js";
 import {
   QuantiFi,
   BasicFinance,
@@ -64,6 +66,8 @@ describe("QuantiFi package public API", () => {
   it("exposes the matching BasicFinance and TimeValueOfMoney domain barrels", () => {
     expect(BasicFinanceDomain).toBe(BasicFinance);
     expect(TimeValueOfMoneyDomain).toBe(TimeValueOfMoney);
+    expect(LoansAndCreditDomain).toBe(LoansAndCredit);
+    expect(AccountingDomain).toBe(Accounting);
   });
 
   it("exposes the implemented BasicFinance formula methods", () => {
@@ -83,10 +87,16 @@ describe("QuantiFi package public API", () => {
     expect(TimeValueOfMoney.mirr).toBeTypeOf("function");
   });
 
-  it("retains the existing tax API while leaving later formula domains as placeholders", () => {
+  it("exposes implemented Phase 3 APIs while leaving later formula domains as placeholders", () => {
     expect(Tax.calculate).toBeTypeOf("function");
     expect(TaxProfile.create).toBeTypeOf("function");
     expect(TaxContext.create).toBeTypeOf("function");
-    expect(Object.getOwnPropertyNames(LoansAndCredit)).toEqual(["length", "name", "prototype"]);
+    expect(LoansAndCredit.payment).toBeTypeOf("function");
+    expect(LoansAndCredit.amortizationSchedule).toBeTypeOf("function");
+    expect(LoansAndCredit.usRegZClosedEndApr).toBeTypeOf("function");
+    expect(Accounting.straightLineDepreciation).toBeTypeOf("function");
+    expect(Accounting.incomeStatement).toBeTypeOf("function");
+    expect(Accounting.balanceSheet).toBeTypeOf("function");
+    expect(Object.getOwnPropertyNames(BusinessFinance)).toEqual(["length", "name", "prototype"]);
   });
 });

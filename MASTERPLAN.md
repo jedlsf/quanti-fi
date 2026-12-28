@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, and Phase 2 BasicFinance/TimeValueOfMoney formula implementations are present. Test execution, full validation, and packed-package verification remain pending.
+**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney implementations, and Phase 3 LoansAndCredit/Accounting implementations are present. Phase 3 test execution, full validation, and packed-package verification remain pending.
 
 ## Mission
 
@@ -103,7 +103,7 @@ src/
     <18 formula domains>/
 ~~~
 
-The shared mathematical kernel is implemented as pure primitives. BasicFinance and TimeValueOfMoney now contain their Phase 2 formula methods; the other 16 formula-domain directories remain static façade scaffolds until their assigned domain phases. Shared and utility folders expose public barrels.
+The shared mathematical kernel is implemented as pure primitives. BasicFinance and TimeValueOfMoney contain their Phase 2 formula methods; LoansAndCredit and Accounting contain their Phase 3 implementations. The other 14 formula-domain directories remain static façade scaffolds until their assigned domain phases. Shared and utility folders expose public barrels.
 
 ## Phase 1 implementation boundaries
 
@@ -131,6 +131,14 @@ The shared mathematical kernel is implemented as pure primitives. BasicFinance a
 11. Cross-domain integration and release readiness.
 
 See ROADMAP.md for phases and exit criteria, CHECKLIST.md for actionable completion status, and docs/FORMULA_CATALOG.md for formula-level scope.
+
+## Phase 3 implementation boundaries
+
+LoansAndCredit uses effective periodic rates for period-based loan schedules, rounds interest at each currency row boundary, and exposes both derived fully amortizing payments and caller-supplied contractual payment schedules. The derived final installment clears the rounded remaining balance; contractual-payment schedules preserve any residual as a balloon. Actual-date accrued interest requires an explicit day-count convention.
+
+Nominal annual rate and effective annual rate are separate formulas. The US closed-end Regulation Z method is limited to consecutive equal-period payments and retains an explicit actuarial/US Rule method label; it does not infer amount financed or finance-charge treatment. Philippine BSP bank EIR solves dated borrower cash flows against caller-supplied net proceeds with an explicit day-count. Neither method is a universal APR calculation or a regulatory-compliance determination. The simplified PD × LGD × EAD method is an expected-loss approximation only, not a complete IFRS 9 ECL engine.
+
+Accounting methods calculate from caller-classified monetary inputs. Depreciation/amortization methods apply explicit useful-life, residual-value, and production assumptions; accrual and recognition helpers perform arithmetic only. Financial statements calculate totals and reconciliation identities rather than deciding recognition, presentation, or standards compliance. QuantiFi does not claim IFRS, PFRS, or US GAAP compliance from these computations.
 
 ## Quality gates
 

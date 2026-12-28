@@ -1,2 +1,3 @@
-/** Public LoansAndCredit domain entrypoint; currently exports its scaffold placeholder only. */
+/** Public LoansAndCredit domain entrypoint and its typed calculation contracts. */
 export { LoansAndCredit } from "./loans-and-credit.js";
+export * from "./types.js";

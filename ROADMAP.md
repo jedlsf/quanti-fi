@@ -77,9 +77,25 @@ Domains: BasicFinance and TimeValueOfMoney.
 
 Domains: LoansAndCredit and Accounting.
 
-Deliver payment and amortization schedules, APR/EAR, balloon/payoff calculations, accrued interest, depreciation, amortization, accruals, working capital, ratios, and typed statement calculations.
+- [x] Implement level-payment calculations, zero-rate behavior, and explicit regular-period amortization schedules.
+- [x] Reconcile opening balance, rounded interest, payment, principal reduction, closing balance, total principal, total interest, and contractual balloon balances.
+- [x] Implement remaining balance, payoff totals, and actual-date simple accrued interest with explicit day-count.
+- [x] Keep nominal annual rate and effective annual rate distinct.
+- [x] Add separately named US closed-end Regulation Z regular-payment APR and Philippine BSP bank EIR cash-flow calculations; preserve jurisdiction/method metadata and documented limits.
+- [x] Add LTV, DSCR, and a clearly labelled simplified PD × LGD × EAD loss estimate (not a full IFRS 9 ECL model).
+- [x] Implement straight-line, declining-balance, double-declining, sum-of-years-digits, and units-of-production depreciation.
+- [x] Implement finite-life intangible amortization; indefinite-life assets are not amortized by this arithmetic helper.
+- [x] Implement expense/revenue accrual arithmetic, straight-line prepayment/deferred recognition slices, net and operating working capital, current/quick ratios, and basic EPS.
+- [x] Implement typed income statement arithmetic, balance-sheet equation reconciliation, indirect operating cash-flow arithmetic, cash-flow statement totals, and a simplified amortized-cost roll-forward.
+- [x] Add public types, complete method JSDoc, stable formula IDs/source references, domain exports, focused tests, and public API coverage.
+- [ ] Execute the focused LoansAndCredit and Accounting test files; resolve all failures.
+- [ ] Run the full npm run check and packed-package verification for both domain entrypoints.
 
-**Exit criteria:** schedules reconcile to principal and interest totals under documented rounding rules; dates and accrual conventions are explicit.
+**Rounding and timing contract:** Interest is rounded at each amortization-row currency boundary. Derived level-payment schedules adjust the final installment to clear the rounded balance; caller-supplied contractual payments remain unchanged and any residual is exposed as a balloon. Dated interest requires explicit dates and day-count. No irregular-period US APR schedule or inferred accounting recognition convention is provided.
+
+**Regulatory/accounting boundary:** US Regulation Z APR and Philippine BSP bank EIR remain separate jurisdiction-labelled methods with limited explicit inputs. The Philippine EIR method solves the caller-supplied dated cash flows and does not decide regulatory coverage or finance-charge inclusions. Statement and accrual methods are arithmetic over caller-classified inputs and do not certify IFRS/PFRS/US GAAP compliance.
+
+**Exit criteria:** schedules reconcile to principal and interest totals under documented rounding rules; dates and accrual conventions are explicit; jurisdiction-specific rates remain distinct; accounting results are reproducible from typed caller inputs; focused tests, full validation, and packed-package checks pass.
 
 ## Phase 4 — Business finance, pricing, and cost accounting
 
