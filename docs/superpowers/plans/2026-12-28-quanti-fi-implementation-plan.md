@@ -134,7 +134,11 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - Create: src/core/rates/rate-conversion.ts
 - Create: src/core/solvers/root-finding.ts
 - Create: src/core/index.ts
-- Test: co-located tests for each primitive.
+- Test: test/core/dates/financial-date.test.ts
+- Test: test/core/dates/day-count.test.ts
+- Test: test/core/cash-flow/cash-flow-series.test.ts
+- Test: test/core/rates/rate-conversion.test.ts
+- Test: test/core/solvers/root-finding.test.ts
 
 **Interfaces:**
 - Consumes: Task 1 numeric contract and typed errors.
@@ -192,7 +196,9 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - Create: src/core/time-value/time-value-of-money.ts
 - Create: src/core/time-value/types.ts
 - Create: src/core/time-value/index.ts
-- Create: focused tests under test/core/basic-finance and test/core/time-value.
+- Test: test/core/basic-finance/basic-finance.test.ts
+- Test: test/core/time-value/time-value-of-money.test.ts
+- Test: test/core/time-value/cash-flow-valuation.test.ts
 - Modify: src/index.ts, src/quanti-fi.ts, src/core/index.ts, and package.json.
 
 **Interfaces:**
@@ -211,8 +217,20 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 ## Task 5: Loans/credit and accounting mathematics
 
 **Files:**
-- Create: src/core/loans-credit/ class, types, barrel, pure calculation modules, and tests.
-- Create: src/core/accounting/ class, types, barrel, depreciation and statement calculation modules, and tests.
+- Create: src/core/loans-credit/loans-and-credit.ts
+- Create: src/core/loans-credit/types.ts
+- Create: src/core/loans-credit/amortization.ts
+- Create: src/core/loans-credit/credit-metrics.ts
+- Create: src/core/loans-credit/index.ts
+- Create: src/core/accounting/accounting.ts
+- Create: src/core/accounting/types.ts
+- Create: src/core/accounting/depreciation.ts
+- Create: src/core/accounting/statements.ts
+- Create: src/core/accounting/index.ts
+- Test: test/core/loans-credit/loans-and-credit.test.ts
+- Test: test/core/loans-credit/amortization.test.ts
+- Test: test/core/accounting/depreciation.test.ts
+- Test: test/core/accounting/statements.test.ts
 - Modify: root/core barrels and package.json.
 
 **Interfaces:**
@@ -231,9 +249,12 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 ## Task 6: Business finance, pricing, and cost accounting
 
 **Files:**
-- Create: src/core/business-finance/ class, types, barrel, pure formula modules, and tests.
-- Create: src/core/pricing/ class, types, barrel, pure formula modules, and tests.
-- Create: src/core/cost-accounting/ class, types, barrel, pure formula modules, and tests.
+- Create: src/core/business-finance/business-finance.ts, types.ts, margins.ts, break-even.ts, revenue-expenses.ts, and index.ts.
+- Create: src/core/pricing/pricing.ts, types.ts, cost-plus.ts, discounts.ts, elasticity.ts, and index.ts.
+- Create: src/core/cost-accounting/cost-accounting.ts, types.ts, cogs.ts, overhead-allocation.ts, activity-based-costing.ts, and index.ts.
+- Test: test/core/business-finance/business-finance.test.ts
+- Test: test/core/pricing/pricing.test.ts
+- Test: test/core/cost-accounting/cost-accounting.test.ts
 - Modify: root/core barrels and package.json.
 
 **Interfaces:**
@@ -252,9 +273,14 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 ## Task 7: Startup finance, SaaS economics, and corporate finance
 
 **Files:**
-- Create: src/core/startup-finance/ class, types, barrel, forecast/dilution modules, and tests.
-- Create: src/core/saas-economics/ class, types, barrel, metric/cohort modules, and tests.
-- Create: src/core/corporate-finance/ class, types, barrel, CAPM/WACC/capital-structure modules, and tests.
+- Create: src/core/startup-finance/startup-finance.ts, types.ts, runway.ts, funding.ts, dilution.ts, and index.ts.
+- Create: src/core/saas-economics/saas-economics.ts, types.ts, recurring-revenue.ts, retention.ts, unit-economics.ts, and index.ts.
+- Create: src/core/corporate-finance/corporate-finance.ts, types.ts, capm.ts, wacc.ts, capital-structure.ts, and index.ts.
+- Test: test/core/startup-finance/runway.test.ts
+- Test: test/core/startup-finance/dilution.test.ts
+- Test: test/core/saas-economics/recurring-revenue.test.ts
+- Test: test/core/saas-economics/unit-economics.test.ts
+- Test: test/core/corporate-finance/capital-cost.test.ts
 - Modify: root/core barrels and package.json.
 
 **Interfaces:**
@@ -273,9 +299,13 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 ## Task 8: Investment, equity markets, and valuation
 
 **Files:**
-- Create: src/core/investment/ class, types, barrel, return calculations, and tests.
-- Create: src/core/equity-markets/ class, types, barrel, equity metrics, and tests.
-- Create: src/core/valuation/ class, types, barrel, DCF/comparable modules, and tests.
+- Create: src/core/investment/investment.ts, types.ts, returns.ts, and index.ts.
+- Create: src/core/equity-markets/equity-markets.ts, types.ts, equity-metrics.ts, and index.ts.
+- Create: src/core/valuation/valuation.ts, types.ts, dcf.ts, multiples.ts, terminal-value.ts, and index.ts.
+- Test: test/core/investment/returns.test.ts
+- Test: test/core/equity-markets/equity-metrics.test.ts
+- Test: test/core/valuation/dcf.test.ts
+- Test: test/core/valuation/comparables.test.ts
 - Modify: root/core barrels and package.json.
 
 **Interfaces:**
@@ -294,8 +324,12 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 ## Task 9: Fixed income and derivatives
 
 **Files:**
-- Create: src/core/fixed-income/ class, types, barrel, schedules, curve and bond analytics, and tests.
-- Create: src/core/derivatives/ class, types, barrel, instrument/payoff/pricing modules, and tests.
+- Create: src/core/fixed-income/fixed-income.ts, types.ts, bond-pricing.ts, day-count-accrual.ts, yield-analytics.ts, and index.ts.
+- Create: src/core/derivatives/derivatives.ts, types.ts, forwards.ts, options.ts, swaps.ts, and index.ts.
+- Test: test/core/fixed-income/bond-pricing.test.ts
+- Test: test/core/fixed-income/yield-analytics.test.ts
+- Test: test/core/derivatives/black-scholes.test.ts
+- Test: test/core/derivatives/greeks.test.ts
 - Modify: root/core barrels and package.json.
 
 **Interfaces:**
@@ -313,10 +347,17 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 ## Task 10: Quantitative analysis, portfolio management, and risk management
 
 **Files:**
-- Create: src/core/quantitative-analysis/ class, types, barrel, distributions, stochastic, regression, simulation, and optimization modules.
-- Create: src/core/portfolio-management/ class, types, barrel, portfolio/risk aggregation modules, and tests.
-- Create: src/core/risk-management/ class, types, barrel, VaR/ES/scenario/sensitivity modules, and tests.
-- Create or refine: shared statistics, probability, and linear-algebra modules.
+- Create: src/core/quantitative-analysis/quantitative-analysis.ts, types.ts, distributions.ts, stochastic-processes.ts, monte-carlo.ts, regression.ts, optimization.ts, and index.ts.
+- Create: src/core/portfolio-management/portfolio-management.ts, types.ts, portfolio-metrics.ts, allocation.ts, risk-contribution.ts, and index.ts.
+- Create: src/core/risk-management/risk-management.ts, types.ts, var.ts, expected-shortfall.ts, stress-testing.ts, sensitivity.ts, and index.ts.
+- Create or refine: src/core/statistics, src/core/probability, and src/core/linear-algebra modules.
+- Test: test/core/quantitative-analysis/distributions.test.ts
+- Test: test/core/quantitative-analysis/monte-carlo.test.ts
+- Test: test/core/quantitative-analysis/regression.test.ts
+- Test: test/core/portfolio-management/portfolio-metrics.test.ts
+- Test: test/core/portfolio-management/allocation.test.ts
+- Test: test/core/risk-management/var.test.ts
+- Test: test/core/risk-management/stress-testing.test.ts
 - Modify: root/core barrels and package.json.
 
 **Interfaces:**
