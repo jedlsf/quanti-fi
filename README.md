@@ -62,13 +62,12 @@ npm install
 The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. BasicFinance rates use decimal fractions and never infer a compounding frequency. TimeValueOfMoney separates periodic and dated cash flows; XNPV/XIRR require an explicit valuation date and day-count basis. For example:
 
 ~~~ts
-import { QuantiFi, BasicFinance, TimeValueOfMoney, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
-import { CashFlowSeries, createCashFlow } from "@thezelijah/quanti-fi";
+import { QuantiFi, BasicFinance, TimeValueOfMoney, CashFlowSeries, createCashFlow, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
 import { Pricing as PricingDomain } from "@thezelijah/quanti-fi/pricing";
 import { Tax as TaxDomain } from "@thezelijah/quanti-fi/tax";
 import { MajikMoney } from "@thezelijah/majik-money";
 
-const periodicRate = BasicFinance.nominalToEffectiveAnnual("0.12", 12);
+const effectiveAnnualRate = BasicFinance.nominalToEffectiveAnnual("0.12", 12);
 const presentValue = TimeValueOfMoney.presentValue(
   MajikMoney.fromMajor("121", "USD"),
   "0.1",
