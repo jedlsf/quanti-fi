@@ -479,3 +479,66 @@ Cost classification, inventory policy, relevant range, allocation bases, cost dr
 - Implied volatility returns the bounded root and repricing diagnostics. A volatility surface, smile interpolation, quote normalization, and market data retrieval are not included. CRR supports finite-step European/American exercise only. Seeded Monte Carlo prices European vanilla options with binary64 path arithmetic, explicit seed/path count, optional antithetic variates, and an unrounded standard-error diagnostic; it does not implement a generic stochastic-process engine or exotic payoffs.
 - Swap legs use caller-provided periods, notional, accrual fractions, fixings, spreads, and discount factors. Principal exchanges and contractual calendars/lags must be represented separately.
 - Focused tests are test/core/fixed-income/fixed-income.test.ts, test/core/derivatives/derivatives.test.ts, and test/public-api.test.ts. They have not been executed in this implementation session.
+
+
+## Phase 8 formula implementation record
+
+### QuantitativeAnalysis
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| QUANT.DIST.BERNOULLI | QuantitativeAnalysis.bernoulliProbability | Bernoulli mass for outcome 0 or 1 and explicit success probability. | S24 |
+| QUANT.DIST.LOGNORMAL.DENSITY | QuantitativeAnalysis.lognormalProbabilityDensity | Lognormal density for positive x, explicit log-mean, and positive log-standard-deviation. | S24 |
+| QUANT.NORMAL.QUANTILE | QuantitativeAnalysis.normalQuantile | Bounded bisection inverse of the shared approximate normal CDF. | S24 |
+| QUANT.RNG.XORSHIFT32 | QuantitativeAnalysis.randomUniformSequence | Deterministic seeded xorshift32 draws in (0, 1); simulation use only, not cryptographic. | — |
+| QUANT.RNG.NORMAL.BOX_MULLER | QuantitativeAnalysis.randomNormalSequence | Deterministic standard-normal draws from xorshift32 uniforms and Box-Muller. | S23, S24 |
+| QUANT.MONTE_CARLO.ESTIMATE | QuantitativeAnalysis.monteCarloEstimate | Sample mean, unbiased sample variance, standard error, and normal-approximation confidence interval. | S23 |
+| QUANT.PROCESS.GBM | QuantitativeAnalysis.geometricBrownianMotion | Seeded terminal path values under caller-supplied geometric Brownian motion drift, volatility, horizon, steps, and paths. | S32, S41 |
+| QUANT.REGRESSION.OLS | QuantitativeAnalysis.ordinaryLeastSquares | OLS fitted by column-pivoted modified Gram-Schmidt QR, with rank and residual diagnostics. | S23 |
+| QUANT.INTEGRATION.TRAPEZOIDAL | QuantitativeAnalysis.integrateTrapezoidal | Composite trapezoidal integration over strictly increasing tabulated x values. | S23 |
+| QUANT.OPTIMIZATION.GOLDEN_SECTION | QuantitativeAnalysis.minimizeScalar | Bounded golden-section minimization assuming a unimodal scalar objective. | S23 |
+
+### PortfolioManagement
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| PORT.RETURN.WEIGHTED | PortfolioManagement.portfolioReturnSeries | Period returns as the weighted sum of aligned asset returns. | S18, S32 |
+| PORT.RETURN.EXPECTED | PortfolioManagement.expectedPortfolioReturn | Weighted expected asset returns with weights summing to one. | S18, S32 |
+| PORT.COVARIANCE.MATRIX | PortfolioManagement.covarianceMatrix | Pairwise sample or population covariance from aligned per-asset observations. | S18, S32 |
+| PORT.CORRELATION.MATRIX | PortfolioManagement.correlationMatrix | Pairwise Pearson correlations from aligned per-asset observations. | S18, S32 |
+| PORT.RISK.VARIANCE / PORT.RISK.VOLATILITY | PortfolioManagement.portfolioVariance / portfolioVolatility | w'Σw and its square root; covariance must be symmetric and positive semidefinite. | S18 |
+| PORT.TRACKING_ERROR | PortfolioManagement.trackingError | Sample standard deviation of aligned active returns; no annualization. | S33, S36 |
+| PORT.BETA | PortfolioManagement.portfolioBeta | Sample covariance of portfolio and benchmark divided by sample benchmark variance. | S34 |
+| PORT.DIVERSIFICATION.RATIO | PortfolioManagement.diversificationRatio | Weighted asset volatility divided by portfolio volatility; long-only weights. | S18 |
+| PORT.RISK.CONTRIBUTION | PortfolioManagement.riskContributions | Marginal, component, and percentage volatility contribution from Σw and portfolio volatility. | S18 |
+| PORT.OPTIMIZATION.MIN_VARIANCE | PortfolioManagement.minimumVariancePortfolio | Projected-gradient minimum variance subject to full-investment and explicit box weight bounds. | S18, S32 |
+| PORT.EFFICIENT_FRONTIER | PortfolioManagement.meanVarianceFrontier | Caller-sampled mean-variance utility optima across explicit risk-aversion levels; not an exhaustive target-return frontier. | S18, S32 |
+
+### RiskManagement
+
+| Formula ID | Public API | Definition / convention | Sources |
+|---|---|---|---|
+| RISK.VAR.HISTORICAL | RiskManagement.historicalValueAtRisk | Empirical nearest-rank quantile of same-currency monetary losses. | S23, S24 |
+| RISK.VAR.PARAMETRIC.NORMAL | RiskManagement.parametricNormalValueAtRisk | Mean loss plus standard-normal quantile times loss standard deviation; normality is explicit. | S23, S24 |
+| RISK.VAR.SIMULATION | RiskManagement.simulationValueAtRisk | Empirical nearest-rank quantile of caller-generated simulated monetary losses. | S23, S24 |
+| RISK.ES.EMPIRICAL_QUANTILE_INTEGRAL | RiskManagement.expectedShortfall | Empirical quantile-integral tail mean using fractional mass at the VaR boundary. | S38, S26 |
+| RISK.DRAWDOWN.MAXIMUM | RiskManagement.maximumDrawdown | Largest positive-wealth peak-to-trough drawdown, with amount, fraction, and observation indices. | S17, S35 |
+| RISK.DOWNSIDE.DEVIATION | RiskManagement.downsideDeviation | Square root of mean squared shortfalls below an explicit minimum acceptable return. | S35, S36 |
+| RISK.SENSITIVITY.ONE_FACTOR | RiskManagement.oneFactorSensitivity | Finite-difference monetary change per full unit of an explicitly supplied factor shock. | S23 |
+| RISK.STRESS.LINEAR | RiskManagement.stressTest | First-order monetary P&L impact from named factor exposures and explicit shocks. | S23, S26 |
+| RISK.SCENARIO.LINEAR | RiskManagement.scenarioAnalysis | Named caller-supplied linear stress scenarios over a shared exposure set. | S23, S26 |
+
+### Phase 8 convention and validation notes
+
+- Rates, returns, weights, probabilities, standard errors, and model diagnostics are Decimal values. Monetary VaR, wealth drawdown amounts, sensitivity, and stress outputs use MajikMoney; aggregates retain unrounded Decimal values until the output boundary where applicable.
+- Normal quantiles reuse the shared Abramowitz-Stegun CDF approximation (approximately 8e-8 absolute probability error). The inverse is bounded to probabilities greater than 1e-8 and less than 1 − 1e-8.
+- xorshift32 and Box-Muller are deterministic simulation utilities, not cryptographic random generation. GBM path evolution uses binary64; path count, step count, and total path-step work are bounded. Drift, volatility, time horizon, and seed are explicit.
+- OLS uses column-pivoted modified Gram-Schmidt QR and rejects rank-deficient designs. Regression diagnostics use centered R-squared and residual degrees of freedom; no causal inference or robust standard errors are claimed.
+- Portfolio input return series must be aligned by observation. Sample covariance/correlation are defaults, with population estimation explicitly selectable for covariance construction. Covariance matrices used for portfolio risk and optimization must be symmetric positive semidefinite.
+- Optimization enforces weights summing to one and explicit per-asset bounds. It returns convergence state and iteration count. The mean-variance frontier is sampled at caller-provided risk-aversion levels and should not be represented as a continuous or target-return solver.
+- Historical and simulation VaR use a nearest-rank empirical quantile and retain estimator labels. Simulation VaR uses caller-generated monetary losses. Parametric VaR explicitly assumes normally distributed losses. Confidence level and same-currency loss inputs are required.
+- Expected shortfall follows the empirical quantile-integral definition. At a discrete VaR boundary it assigns fractional mass to the threshold observation rather than averaging only observations strictly greater than VaR.
+- Drawdown requires positive wealth values in one currency. Downside deviation uses all observations in the denominator and does not annualize. Stress and scenario calculations are first-order linear approximations from explicit monetary factor sensitivities and decimal shocks.
+- These methods do not retrieve market data, infer return frequencies or missing-data policies, build stochastic volatility models, calibrate distributions, perform nonlinear revaluation, or calculate Basel regulatory capital.
+- Focused tests are test/core/quantitative-analysis/quantitative-analysis.test.ts, test/core/portfolio-management/portfolio-management.test.ts, test/core/risk-management/risk-management.test.ts, and test/public-api.test.ts. They have been added but not executed in this implementation session.
+

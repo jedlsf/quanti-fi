@@ -14,6 +14,9 @@ import { EquityMarkets as EquityMarketsDomain } from "../src/core/equity-markets
 import { Valuation as ValuationDomain } from "../src/core/valuation/index.js";
 import { FixedIncome as FixedIncomeDomain } from "../src/core/fixed-income/index.js";
 import { Derivatives as DerivativesDomain } from "../src/core/derivatives/index.js";
+import { PortfolioManagement as PortfolioManagementDomain } from "../src/core/portfolio-management/index.js";
+import { QuantitativeAnalysis as QuantitativeAnalysisDomain } from "../src/core/quantitative-analysis/index.js";
+import { RiskManagement as RiskManagementDomain } from "../src/core/risk-management/index.js";
 import {
   QuantiFi, BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting,
   BusinessFinance, Pricing, CostAccounting, StartupFinance, SaaSEconomics,
@@ -141,6 +144,28 @@ describe("QuantiFi package public API", () => {
     expect(Valuation.gordonGrowthTerminalValue).toBeTypeOf("function");
     expect(Valuation.impliedEnterpriseValueFromMultiple).toBeTypeOf("function");
     expect(Valuation.enterpriseToEquityValue).toBeTypeOf("function");
+  });
+  it("exposes the implemented Phase 8 domain barrels and quantitative, portfolio, and risk methods", () => {
+    expect(PortfolioManagementDomain).toBe(PortfolioManagement);
+    expect(QuantitativeAnalysisDomain).toBe(QuantitativeAnalysis);
+    expect(RiskManagementDomain).toBe(RiskManagement);
+    expect(PortfolioManagement.portfolioReturnSeries).toBeTypeOf("function");
+    expect(PortfolioManagement.expectedPortfolioReturn).toBeTypeOf("function");
+    expect(PortfolioManagement.covarianceMatrix).toBeTypeOf("function");
+    expect(PortfolioManagement.portfolioVariance).toBeTypeOf("function");
+    expect(PortfolioManagement.minimumVariancePortfolio).toBeTypeOf("function");
+    expect(PortfolioManagement.meanVarianceFrontier).toBeTypeOf("function");
+    expect(QuantitativeAnalysis.normalQuantile).toBeTypeOf("function");
+    expect(QuantitativeAnalysis.geometricBrownianMotion).toBeTypeOf("function");
+    expect(QuantitativeAnalysis.monteCarloEstimate).toBeTypeOf("function");
+    expect(QuantitativeAnalysis.ordinaryLeastSquares).toBeTypeOf("function");
+    expect(QuantitativeAnalysis.minimizeScalar).toBeTypeOf("function");
+    expect(RiskManagement.historicalValueAtRisk).toBeTypeOf("function");
+    expect(RiskManagement.parametricNormalValueAtRisk).toBeTypeOf("function");
+    expect(RiskManagement.expectedShortfall).toBeTypeOf("function");
+    expect(RiskManagement.maximumDrawdown).toBeTypeOf("function");
+    expect(RiskManagement.stressTest).toBeTypeOf("function");
+    expect(RiskManagement.scenarioAnalysis).toBeTypeOf("function");
   });
   it("exposes the implemented Phase 7 fixed-income and derivatives methods", () => {
     expect(FixedIncome.couponInterest).toBeTypeOf("function");

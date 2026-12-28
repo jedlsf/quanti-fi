@@ -1,7 +1,7 @@
 # QuantiFi Masterplan
 
 **Package:** @thezelijah/quanti-fi  
-**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney, Phase 3 LoansAndCredit/Accounting, Phase 4 BusinessFinance/Pricing/CostAccounting, Phase 5 StartupFinance/SaaSEconomics/CorporateFinance, Phase 6 Investment/EquityMarkets/Valuation, and Phase 7 FixedIncome/Derivatives implementations are present. Phase 4–7 focused test execution, full validation, and packed-package verification remain pending.
+**Status:** Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax profile/context engine, Phase 2 BasicFinance/TimeValueOfMoney, Phase 3 LoansAndCredit/Accounting, Phase 4 BusinessFinance/Pricing/CostAccounting, Phase 5 StartupFinance/SaaSEconomics/CorporateFinance, Phase 6 Investment/EquityMarkets/Valuation, Phase 7 FixedIncome/Derivatives, and Phase 8 QuantitativeAnalysis/PortfolioManagement/RiskManagement implementations are present. Phase 4–8 focused test execution, full validation, and packed-package verification remain pending.
 
 ## Mission
 
@@ -117,6 +117,33 @@ All Phase 6 currency values use MajikMoney. Scalar formulas use the isolated Qua
 
 Phase 7 continues to use MajikMoney for currency-bearing values, the isolated QuantiFi Decimal context for scalar arithmetic, the shared normal-distribution approximation, and shared bisection root-finding. No market feed, execution service, collateral framework, clearing/margin calculation, or regulatory determination is included.
 
+## Phase 8 quantitative analysis, portfolio management, and risk boundaries
+
+### QuantitativeAnalysis
+- Distribution support builds on the existing binomial, Poisson, normal-density, and approximate normal-CDF primitives, adding Bernoulli and lognormal density calculations plus a bounded standard-normal quantile.
+- Seeded simulation uses xorshift32 uniform draws and Box-Muller normal draws. The generator is deterministic for a supplied seed and is not cryptographic randomness.
+- Monte Carlo summaries report sample variance, standard error, and a caller-selected normal-approximation interval. Independence and the suitability of the interval are caller assumptions.
+- Geometric Brownian motion returns terminal path outcomes for explicit drift, volatility, horizon, step count, path count, and seed. The process is a model choice, not an empirical claim about asset returns. Path evolution uses binary64; outputs are normalized into the isolated Decimal context.
+- OLS uses column-pivoted modified Gram-Schmidt QR rather than explicitly forming normal equations. Rank-deficient designs fail with a typed error; coefficients retain input predictor ordering.
+- Trapezoidal integration consumes ordered tabulated observations. Golden-section minimization assumes a unimodal objective over caller-supplied bounds and returns the final bracket and convergence status.
+
+### PortfolioManagement
+- Portfolio returns and expected returns use explicit, fully invested weights; weights are distinct from notional exposures.
+- Covariance/correlation estimation consumes aligned asset return series and an explicit sample/population choice. Portfolio risk calculations validate square, symmetric, positive-semidefinite covariance matrices.
+- Risk contribution reports marginal, component, and percentage contribution to volatility. Diversification ratio is restricted to long-only non-negative weights.
+- Minimum-variance allocation uses projected gradient descent under a full-investment constraint and caller-supplied box bounds. Convergence diagnostics are returned; a non-converged result is not silently treated as optimal.
+- The efficient-frontier helper samples constrained mean-variance utility optima at caller-supplied risk-aversion levels. It is not an exhaustive target-return frontier or a capital-allocation-line construction.
+
+### RiskManagement
+- Historical and simulation VaR use the empirical nearest-rank loss quantile and preserve distinct estimator labels. Simulation VaR consumes caller-supplied simulated losses; it does not generate market scenarios.
+- Parametric VaR explicitly assumes normally distributed monetary losses and uses the shared approximate normal CDF inverse.
+- Empirical expected shortfall uses the quantile-integral definition and fractional empirical mass at the VaR boundary, including for discrete samples with repeated values.
+- Drawdown consumes positive, same-currency wealth observations. Downside deviation requires an explicit minimum acceptable return and does not annualize.
+- Sensitivity, stress, and scenario calculations use caller-supplied monetary P&L exposures per full factor-unit change and explicit decimal shocks. They are first-order linear approximations, not nonlinear instrument revaluation.
+- Market data, portfolio holdings reconstruction, stress scenario design, Basel capital treatment, liquidity horizons, collateral, and regulatory determinations remain outside the SDK.
+
+Phase 8 continues to use MajikMoney for all monetary inputs and outputs, the isolated QuantiFi Decimal context for scalar calculations, and existing shared probability/statistics/solver primitives. No new dependency or CI workflow is introduced.
+
 ## Formula domains
 
 - BasicFinance — @thezelijah/quanti-fi/basic-finance
@@ -165,7 +192,7 @@ src/
     <18 formula domains>/
 ~~~
 
-The shared mathematical kernel is implemented as pure primitives. Thirteen formula domains are implemented through Phase 6; Phase 7 adds FixedIncome and Derivatives. PortfolioManagement, QuantitativeAnalysis, and RiskManagement remain static façade scaffolds for Phase 8. Shared and utility folders expose public barrels.
+The shared mathematical kernel is implemented as pure primitives. All eighteen formula domains now have Phase 0–8 source implementations and public barrels. Phase 8 adds quantitative distributions, deterministic simulation, regression, numerical integration/optimization, portfolio analytics/allocation, and explicit loss-risk/stress methods. Shared and utility folders expose public barrels.
 
 ## Phase 1 implementation boundaries
 
@@ -189,7 +216,7 @@ The shared mathematical kernel is implemented as pure primitives. Thirteen formu
 7. Startup finance, SaaS economics, and corporate finance.
 8. Investment, equity markets, and valuation.
 9. Fixed income and derivatives.
-10. Quantitative analysis, portfolio management, and risk.
+10. Quantitative analysis, portfolio management, and risk (Phase 8 implementation present; validation pending).
 11. Cross-domain integration and release readiness.
 
 See ROADMAP.md for phases and exit criteria, CHECKLIST.md for actionable completion status, and docs/FORMULA_CATALOG.md for formula-level scope.

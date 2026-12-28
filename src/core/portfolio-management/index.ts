@@ -1,2 +1,16 @@
-/** Public PortfolioManagement domain entrypoint; currently exports its scaffold placeholder only. */
+/** Public PortfolioManagement domain entrypoint. */
 export { PortfolioManagement } from "./portfolio-management.js";
+export type {
+  AssetReturnSeriesInput,
+  ExpectedPortfolioReturnInput,
+  MeanVarianceFrontierInput,
+  MeanVarianceFrontierPoint,
+  MeanVarianceOptimizationInput,
+  MeanVarianceOptimizationResult,
+  PortfolioBetaInput,
+  PortfolioRiskContribution,
+  PortfolioRiskInput,
+  PortfolioReturnSeriesInput,
+  PortfolioWeightBound,
+  TrackingErrorInput,
+} from "./types.js";
