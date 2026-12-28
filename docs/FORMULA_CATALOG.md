@@ -2,7 +2,7 @@
 
 This catalogue defines the initial functional scope. Every item begins as **Planned**. A formula moves to **Implemented** only when its implementation, JSDoc, tests, and public export are complete; it moves to **Validated** after reference and invariant tests have been reviewed.
 
-Tax profiles and tax calculation contexts are a shared capability under `src/core/tax/`, exposed through `@thezelijah/quanti-fi/tax`. They are not a nineteenth formula domain. Domain formulas opt in only where tax is relevant and must identify the selected rule and taxable base explicitly.
+Tax profiles and tax calculation contexts are a shared capability under `src/core/tax/`, exposed through `@thezelijah/quanti-fi/tax`. The initial engine supports caller-defined percentage and progressive marginal rules with explicit version/date selection. They are not a nineteenth formula domain. Domain formulas opt in only where tax is relevant and must identify the selected rule, taxable base, treatment, and pricing basis explicitly.
 
 **Status key:** Planned · In progress · Implemented · Validated · Deferred
 

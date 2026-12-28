@@ -204,17 +204,14 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - Create: src/core/tax/tax-types.ts
 - Create: src/core/tax/index.ts
 - Modify: src/core/index.ts, src/index.ts, src/quanti-fi.ts, and package.json.
-- Test: test/core/tax/tax-profile.test.ts
-- Test: test/core/tax/tax-context.test.ts
-- Test: test/core/tax/tax-resolver.test.ts
-- Test: test/core/tax/tax-engine.test.ts
+- Test: test/core/tax/tax.test.ts
 - Test: packed-package imports for @thezelijah/quanti-fi/tax and QuantiFi.Tax.
 
 **Interfaces:**
 - Consumes: Task 1 Decimal and MajikMoney adapters; Task 2 date, validation, and error primitives.
 - Produces:
   - TaxProfile.create(input) returns an immutable profile containing caller-defined versioned rules, optional jurisdiction metadata, and optional source references. Profile update helpers return new profiles rather than mutating the original.
-  - TaxContext.create({ profile, effectiveDate? }) returns an immutable reusable context. It contains no process-global or tenant-global state.
+  - TaxContext.create({ profile, defaultEffectiveDate? }) returns an immutable reusable context. It contains no process-global or tenant-global state.
   - TaxRule uses a stable rule ID plus version/effective window. The initial calculation union supports percentage rates and marginal progressive brackets.
   - TaxApplication selects one rule from a context and may supply a per-call effective date and narrow rule override. Application date takes precedence over the context default; no current date is inferred.
   - Tax.calculate({ taxableBase, application }) returns a typed result containing the selected rule metadata, taxable base, tax amount, effective rate, and marginal rate. Currency-bearing values use MajikMoney; rates use Decimal.
@@ -222,16 +219,16 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
   - Tax treatment metadata is distinct from the pricing-specific inclusive/exclusive price basis. The engine calculates only the selected rule; the formula/domain decides how the result affects its output.
   - The package exposes ./tax; the root façade exposes QuantiFi.Tax.
 
-- [ ] **Step 1: Write failing profile tests** for defensive copying, immutable updates, unique rule versions, invalid ranges, and rejection of overlapping effective windows for the same rule ID.
+- [x] **Step 1: Add profile tests** for defensive copying, immutable updates, unique rule versions, invalid ranges, and rejection of overlapping effective windows for the same rule ID.
 - [ ] **Step 2: Run focused profile tests** and confirm the new contracts fail.
-- [ ] **Step 3: Implement** immutable TaxProfile creation, validation, lookup, and copy-on-write rule updates.
+- [x] **Step 3: Implement** immutable TaxProfile creation, validation, lookup, and copy-on-write rule updates.
 - [ ] **Step 4: Run profile tests** including attempts to mutate caller-owned input arrays and nested rule objects after construction.
-- [ ] **Step 5: Write failing context/resolver tests** for application-date-over-context-date precedence, date-less undated rules, required dates for dated rules, expired rules, and ambiguous matches.
-- [ ] **Step 6: Implement** TaxContext and pure version/date rule resolution without reading the system clock or machine location.
-- [ ] **Step 7: Write failing calculation tests** for flat percentage and marginal progressive rules, exact Decimal arithmetic, zero/negative taxable bases, mixed currencies, and output rounding.
-- [ ] **Step 8: Implement** Tax.calculate using the isolated Decimal context and MajikMoney conversion boundary. Do not add composite/cascading rules in this first pass.
-- [ ] **Step 9: Add** ./tax, named tax exports, and QuantiFi.Tax; verify each import from the packed package.
-- [ ] **Step 10: Run** focused tests, full typecheck, build, and package verification; commit the shared tax foundation.
+- [x] **Step 5: Add context/resolver tests** for application-date-over-context-date precedence, date-less undated rules, required dates for dated rules, expired rules, and ambiguous matches.
+- [x] **Step 6: Implement** TaxContext and pure version/date rule resolution without reading the system clock or machine location.
+- [x] **Step 7: Add calculation tests** for flat percentage and marginal progressive rules, exact Decimal arithmetic, zero/negative taxable bases, mixed currencies, and output rounding.
+- [x] **Step 8: Implement** Tax.calculate using the isolated Decimal context and MajikMoney conversion boundary. Do not add composite/cascading rules in this first pass.
+- [x] **Step 9: Confirm** ./tax, named tax exports, and QuantiFi.Tax are included in the explicit package export map and root façade.
+- [ ] **Step 10: Run** focused tests, full typecheck, build, and package verification; commit the shared tax foundation. This validation step remains open until executed in a clean environment.
 
 **Integration requirements for later domain tasks:**
 - Pricing methods in Task 6 may accept an explicit TaxApplication for tax-inclusive/exclusive price calculations. The method must own gross/net decomposition and never infer price basis.

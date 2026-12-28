@@ -1,7 +1,7 @@
 # QuantiFi Tax Profile and Calculation Context Design
 
 **Date:** 2026-12-28  
-**Status:** Finalized design; runtime implementation pending  
+**Status:** Finalized design; Phase 1.5 runtime implementation delivered on feat/phase-1-5-tax-engine; full repository validation pending  
 **Package:** `@thezelijah/quanti-fi`  
 **Public package subpath:** `@thezelijah/quanti-fi/tax`  
 **Source module:** `src/core/tax/`
@@ -248,4 +248,4 @@ A future Majik Invoice adapter may translate its invoice tax details to QuantiFi
 
 ## 12. Implementation boundary
 
-The architecture and package boundary are finalized. The foundation scaffold creates the src/core/tax directory, module barrel, and named placeholder classes so the public ./tax export exists from the first package release. Profile factories, rule resolution, progressive/percentage calculations, application semantics, and their tests remain implementation work in the roadmap and QuantiFi implementation plan. No statutory rule database or default rates are introduced.
+The architecture and package boundary are finalized and the Phase 1.5 runtime implementation is present. The module now exposes immutable TaxProfile and TaxContext factories, validated versioned TaxRule models, deterministic date-based rule resolution, call-local calculation overrides, and Tax.calculate for percentage and progressive marginal rules. Focused tests cover profile/context immutability, effective-date selection, calculation boundaries, and currency constraints. The engine does not add statutory rule data or default rates. Formula-specific integrations in Pricing, CorporateFinance, Valuation, and other domains remain deferred until those formula APIs are implemented. The full npm validation sequence and packed-package execution must still pass before release.

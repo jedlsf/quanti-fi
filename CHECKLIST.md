@@ -36,14 +36,26 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 
 ## Cross-cutting tax capability — Phase 1.5
 
-- [ ] Immutable TaxProfile creation, defensive copying, and immutable updates.
-- [ ] Immutable TaxContext without global state or implicit current date.
-- [ ] Percentage and progressive marginal rules.
-- [ ] Deterministic effective-date and rule resolution.
-- [ ] Decimal calculations with MajikMoney currency boundaries.
-- [ ] Explicit tax application in applicable formula methods.
-- [ ] Unit, boundary, immutability, currency, and date-resolution tests.
-- [ ] Verify /tax subpath and QuantiFi.Tax from packed package.
+- [x] Immutable TaxProfile creation with defensive copying and frozen rule snapshots.
+- [x] Copy-on-write profile updates for rules and metadata.
+- [x] Immutable TaxContext with caller-supplied default date and no global state or implicit current date.
+- [x] Percentage and progressive marginal tax-rule models.
+- [x] Rule/version validation, unique version IDs, and non-overlapping inclusive effective windows.
+- [x] Deterministic effective-date resolution with per-call date precedence and typed errors for missing/unmatched rules.
+- [x] Per-call calculation override without profile/context mutation.
+- [x] Decimal calculations with MajikMoney currency boundaries and final currency rounding.
+- [x] Explicit Tax.calculate API with typed result, effective/marginal rates, and rule metadata.
+- [x] Treatment metadata kept separate from pricing inclusive/exclusive semantics.
+- [x] Focused tests for immutability, progressive calculations, overrides, date boundaries, zero/negative bases, and currency mismatch.
+- [x] Root exports, QuantiFi.Tax, and explicit /tax package verification coverage.
+- [ ] Run test/core/tax/tax.test.ts, the full npm run check, and packed-package verification in a clean environment.
+
+### Later domain integration — tracked by formula phases
+
+- [ ] Add explicit TaxApplication to tax-aware Pricing methods when Pricing formulas are implemented.
+- [ ] Add explicit tax application or a mutually exclusive documented scalar assumption to CorporateFinance WACC/after-tax debt methods.
+- [ ] Add explicit taxable-base and TaxApplication handling to supported Valuation NOPAT/FCFF/FCFE methods.
+- [ ] Add other after-tax/withholding calculations only where the formula defines their taxable base, timing, and treatment.
 
 ## Formula domains
 

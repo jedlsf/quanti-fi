@@ -8,7 +8,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phase 0 package foundation and Phase 1 shared mathematical kernel are implemented in the current development branch. The 18 formula-domain classes remain scaffolds; domain formulas and the separate tax engine are not yet implemented. Run the full validation suite before treating this branch as verified.
+> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, and Phase 1.5 tax profile/context engine implementation are present. The 18 formula-domain classes remain scaffolds; their financial formula methods are still planned. Run the full validation suite before treating this branch as verified.
 
 ## Implemented shared kernel
 
@@ -23,7 +23,7 @@
 - Financial-period, assumption, forecast, and scenario composition primitives.
 - Explicit versioned payload builders/parsers, inspection diagnostics, migration/upgrading, and cash-flow/scenario factories.
 
-The 18 formula domains are still implemented as independent static façades whose formula methods will arrive in their domain phases. Tax remains a separate cross-cutting module; its profile/context/engine behavior is tracked independently in the roadmap.
+The 18 formula domains are still implemented as independent static façades whose formula methods will arrive in their domain phases. Tax is a separate cross-cutting module with immutable profiles and contexts, caller-owned versioned rules, percentage and progressive calculations, and an explicit per-call application. Formula-specific tax integrations remain part of the relevant domain phases.
 
 ## Dependency caveat
 
@@ -57,12 +57,29 @@ npm install
 
 ## Public entrypoints
 
-The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. For example:
+The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. The tax engine requires an explicit application and never infers a date, jurisdiction, rate, or taxable base. For example:
 
 ~~~ts
 import { QuantiFi, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
 import { Pricing as PricingDomain } from "@thezelijah/quanti-fi/pricing";
 import { Tax as TaxDomain } from "@thezelijah/quanti-fi/tax";
+import { MajikMoney } from "@thezelijah/majik-money";
+
+const profile = TaxProfile.create({
+  id: "business-default",
+  name: "Business Default",
+  rules: [{
+    id: "sales-tax",
+    version: "v1",
+    calculation: { kind: "percentage", rate: "0.075" },
+    treatment: "additive",
+  }],
+});
+const context = TaxContext.create({ profile, defaultEffectiveDate: "2026-06-01" });
+const taxResult = Tax.calculate({
+  taxableBase: MajikMoney.fromMajor("1000", "USD"),
+  application: { context, ruleId: "sales-tax" },
+});
 import { CashFlowSeries, parseDateOnly, nominalToEffectiveAnnual } from "@thezelijah/quanti-fi";
 import { buildPayload, upgradePayload } from "@thezelijah/quanti-fi/utils";
 ~~~
@@ -84,7 +101,7 @@ The classes in the initial domain scaffold are placeholders with no formula meth
 
 Basic financial mathematics, time value of money, loans and credit, accounting, business finance, pricing, cost accounting, startup finance, SaaS economics, corporate finance, valuation, investment mathematics, equity markets, fixed income, derivatives, portfolio management, quantitative analysis, and risk management.
 
-Tax is a cross-cutting calculation capability, not a nineteenth formula domain. See the [formula catalogue](docs/FORMULA_CATALOG.md) and [tax design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md).
+Tax is a cross-cutting calculation capability, not a nineteenth formula domain. Its initial percentage/progressive engine does not include statutory rate tables, tax filing, composite/cascading rules, or automatic tax treatment. See the [formula catalogue](docs/FORMULA_CATALOG.md) and [tax design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md).
 
 ## Ecosystem relationship
 
