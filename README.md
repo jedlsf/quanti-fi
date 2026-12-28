@@ -8,7 +8,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, and Phase 2 BasicFinance/TimeValueOfMoney formula implementations are present. Phase 2 test files and public API coverage have been added, but tests, npm run check, and packed-package verification have not yet been executed in a clean environment. The other 16 formula domains remain scaffolds.
+> Project status: Phase 0 package foundation, Phase 1 shared mathematical kernel, Phase 1.5 tax engine, Phase 2 BasicFinance/TimeValueOfMoney, and Phase 3 LoansAndCredit/Accounting implementations are present. Focused test files and public API coverage are in place, but Phase 3 tests, npm run check, and packed-package verification have not yet been executed. The other 14 formula domains remain scaffolds.
 
 ## Implemented shared kernel
 
@@ -23,7 +23,7 @@
 - Financial-period, assumption, forecast, and scenario composition primitives.
 - Explicit versioned payload builders/parsers, inspection diagnostics, migration/upgrading, and cash-flow/scenario factories.
 
-BasicFinance and TimeValueOfMoney now expose their Phase 2 static formula methods. The other 16 formula domains remain independent static façades whose formula methods will arrive in their assigned phases. Tax remains a separate cross-cutting module with immutable profiles and contexts, caller-owned versioned rules, percentage and progressive calculations, and an explicit per-call application. Formula-specific tax integrations remain part of the relevant domain phases.
+BasicFinance and TimeValueOfMoney expose Phase 2 formulas; LoansAndCredit and Accounting expose Phase 3 formulas. The other 14 formula domains remain independent static façades whose formula methods will arrive in their assigned phases. LoansAndCredit includes regular-period amortization, separately named US closed-end APR and Philippine BSP bank EIR methods, and explicit date/day-count accrued interest. Accounting provides depreciation, amortization, accrual, liquidity, and statement arithmetic over caller-classified inputs. These methods do not make regulatory or accounting-compliance determinations. Tax remains a separate cross-cutting module with immutable profiles and contexts, caller-owned versioned rules, percentage and progressive calculations, and an explicit per-call application. Formula-specific tax integrations remain part of the relevant domain phases.
 
 ## Dependency caveat
 
@@ -42,6 +42,8 @@ Majik Money 2.2.0 configures its own decimal.js constructor when its module is i
 - [Implementation plan](docs/superpowers/plans/2026-12-28-quanti-fi-implementation-plan.md)
 - [Phase 2 design](docs/superpowers/specs/2026-12-28-phase-2-basic-finance-tvm-design.md)
 - [Phase 2 implementation plan](docs/superpowers/plans/2026-12-28-phase-2-basic-finance-tvm-implementation-plan.md)
+- [Phase 3 design](docs/superpowers/specs/2026-12-28-phase-3-loans-credit-accounting-design.md)
+- [Phase 3 implementation plan](docs/superpowers/plans/2026-12-28-phase-3-loans-credit-accounting-implementation-plan.md)
 
 ## Package setup
 
@@ -62,7 +64,7 @@ npm install
 The package provides the root entrypoint, 18 formula-domain subpaths, /tax, and /utils. BasicFinance rates use decimal fractions and never infer a compounding frequency. TimeValueOfMoney separates periodic and dated cash flows; XNPV/XIRR require an explicit valuation date and day-count basis. For example:
 
 ~~~ts
-import { QuantiFi, BasicFinance, TimeValueOfMoney, CashFlowSeries, createCashFlow, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
+import { QuantiFi, BasicFinance, TimeValueOfMoney, LoansAndCredit, Accounting, CashFlowSeries, createCashFlow, Pricing, Tax, TaxContext, TaxProfile } from "@thezelijah/quanti-fi";
 import { Pricing as PricingDomain } from "@thezelijah/quanti-fi/pricing";
 import { Tax as TaxDomain } from "@thezelijah/quanti-fi/tax";
 import { MajikMoney } from "@thezelijah/majik-money";
@@ -80,6 +82,22 @@ const flows = CashFlowSeries.create([
 ]);
 const npv = TimeValueOfMoney.netPresentValue(flows, "0.1");
 const irrCandidates = TimeValueOfMoney.irr(flows);
+
+const monthlyLoanPayment = LoansAndCredit.payment({
+  principal: MajikMoney.fromMajor("10000", "USD"),
+  periodicRate: "0.01",
+  numberOfPayments: 12,
+});
+const loanSchedule = LoansAndCredit.amortizationSchedule({
+  principal: MajikMoney.fromMajor("10000", "USD"),
+  periodicRate: "0.01",
+  numberOfPayments: 12,
+});
+const depreciation = Accounting.straightLineDepreciation({
+  cost: MajikMoney.fromMajor("1200", "USD"),
+  residualValue: MajikMoney.fromMajor("200", "USD"),
+  usefulLife: "5",
+});
 
 const profile = TaxProfile.create({
   id: "business-default",
@@ -101,7 +119,7 @@ const taxResult = Tax.calculate({
 import { buildPayload, upgradePayload } from "@thezelijah/quanti-fi/utils";
 ~~~
 
-Except for BasicFinance and TimeValueOfMoney, the classes in the initial domain scaffold are placeholders with no formula methods. The first two domains now cover percentages, growth, inflation/rate relationships, PV/FV, annuities, NPV/XNPV, IRR/XIRR, MIRR, and perpetuity calculations. The Phase 2 tests have not yet been executed; run the complete validation sequence before treating the implementation as verified.
+The first four domains now expose formula methods: BasicFinance, TimeValueOfMoney, LoansAndCredit, and Accounting. The remaining domain classes are scaffolds with no formula methods yet. LoansAndCredit provides payment/amortization, balances/payoff, dated accrual, rate conversions, scoped jurisdiction-specific rate calculations, and credit metrics. Accounting provides asset depreciation/amortization, accrual and recognition arithmetic, working capital and liquidity ratios, and typed statement totals/reconciliations. The Phase 3 test files have not yet been executed; run the complete validation sequence before treating the implementation as verified.
 
 ## Design principles
 

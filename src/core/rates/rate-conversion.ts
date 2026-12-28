@@ -46,7 +46,7 @@ export function effectiveAnnualToPeriodic(effectiveRate: DecimalInput, periodsPe
 export function periodicToEffectiveAnnual(periodicRate: DecimalInput, periodsPerYear: number): QuantiFiDecimalInstance {
   const periods = positiveInteger(periodsPerYear, "periodsPerYear");
   const base = new QuantiFiDecimal(1).add(toDecimal(periodicRate));
-  if (!base.isPositive()) {
+  if (!base.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "Periodic rate must be greater than -1.");
   }
   return base.pow(periods).minus(1);
@@ -61,4 +61,21 @@ export function continuousToEffectiveAnnual(continuousRate: DecimalInput): Quant
 export function effectiveAnnualToContinuous(effectiveRate: DecimalInput): QuantiFiDecimalInstance {
   const base = assertPositive(new QuantiFiDecimal(1).add(toDecimal(effectiveRate)), "1 + effectiveRate");
   return base.ln();
+}
+
+
+/**
+ * Converts an effective periodic rate to a nominal annual rate using a stated frequency.
+ * Formula: nominal annual rate = periodic rate × periods per year.
+ * @param periodicRate Effective periodic rate as a decimal fraction.
+ * @param periodsPerYear Number of periods in one year; must be a positive safe integer.
+ * @returns Nominal annual rate as a decimal fraction.
+ */
+export function periodicToNominalAnnual(periodicRate: DecimalInput, periodsPerYear: number): QuantiFiDecimalInstance {
+  const periods = positiveInteger(periodsPerYear, "periodsPerYear");
+  const rate = toDecimal(periodicRate);
+  if (!new QuantiFiDecimal(1).add(rate).gt(0)) {
+    throw new QuantiFiError("INVALID_ARGUMENT", "Periodic rate must be greater than -1.");
+  }
+  return rate.mul(periods);
 }

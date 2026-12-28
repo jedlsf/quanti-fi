@@ -265,7 +265,7 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - [ ] **Step 4: Verify** Decimal precision, currency matching, solver status, and all public JSDoc.
 - [ ] **Step 5: Add** ./basic-finance and ./time-value export paths and commit.
 
-## Task 5: Loans/credit and accounting mathematics
+## Task 5: Loans/credit and accounting mathematics — Phase 3 implementation
 
 **Files:**
 - Create: src/core/loans-credit/loans-and-credit.ts
@@ -282,22 +282,23 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - Test: test/core/loans-credit/amortization.test.ts
 - Test: test/core/accounting/depreciation.test.ts
 - Test: test/core/accounting/statements.test.ts
-- Modify: root/core barrels and package.json.
+- Reuse: existing root/core exports and package subpaths; extend the domain barrels with typed exports. The package export map already includes both paths, so no package.json change is required.
 
 **Interfaces:**
-- Consumes: Task 1–4 money, rate, date, day-count, cash-flow, and TVM primitives.
+- Consumes: the shared MajikMoney/Decimal adapters, validation, rate conversions, date/day-count, cash-flow, and TimeValueOfMoney solver APIs.
 - Produces:
-  - LoansAndCredit static payment, amortization schedule, APR/EAR, accrued interest, balloon, remaining-balance, and payoff methods.
-  - Accounting static depreciation, amortization, accrual, working-capital, ratio, and statement calculation methods.
-  - Typed schedule rows and statement outputs. Monetary schedule values use Majik Money; unrounded calculation state remains Decimal until the selected schedule/output boundary.
-  - Public signatures: LoansAndCredit.payment(input: LoanPaymentInput): MajikMoney; amortizationSchedule(input: AmortizationInput): readonly AmortizationRow[]; effectiveAnnualRate(input: EffectiveRateInput): Decimal; balloonPayment(input: BalloonPaymentInput): MajikMoney.
-  - Public signatures: Accounting.straightLineDepreciation(input: StraightLineDepreciationInput): MajikMoney; decliningBalanceDepreciation(input: DecliningBalanceInput): MajikMoney; workingCapital(input: WorkingCapitalInput): MajikMoney; incomeStatement(input: IncomeStatementInput): IncomeStatementResult.
+  - LoansAndCredit payment, amortization, interest, nominal/EAR, actual-date accrual, remaining/balloon/payoff, named US closed-end APR, named Philippine BSP bank EIR, LTV, DSCR, and simplified expected-loss methods.
+  - Accounting depreciation/amortization, accrual/recognition, net/operating working-capital, current/quick ratio, EPS, and typed statement arithmetic.
+  - Typed schedule rows, jurisdiction-labelled rate results, and statement results. Currency amounts remain MajikMoney; ratios/rates use the isolated Decimal context.
+  - The derived-payment schedule's last payment clears its rounded balance; custom contractual payments preserve residual balloon amounts. Negative amortization is rejected.
+  - APR/EIR inputs keep jurisdiction, time basis, method, and net proceeds/cash-flow assumptions explicit; no universal compliance result is implied.
+  - Accounting helpers consume caller-classified values and do not determine recognition/presentation policy or certify a reporting framework.
 
-- [ ] **Step 1: Write schedule reconciliation tests** for principal, payment, interest, closing balance, balloon, and payoff; write depreciation and statement tests.
-- [ ] **Step 2: Run tests** and confirm the new domain behavior fails.
-- [ ] **Step 3: Implement** shared schedule calculations once and domain-specific accounting calculations in their own modules.
-- [ ] **Step 4: Verify** mixed currency rejection, final rounding, zero-rate loans, fractional periods where permitted, salvage-value bounds, and date conventions.
-- [ ] **Step 5: Add** ./loans-credit and ./accounting export paths and commit.
+- [x] Add amortization reconciliation, zero-rate, balloon, currency-boundary, depreciation, accrual, ratio, and statement reference/boundary tests.
+- [x] Implement reusable schedule, interest, credit-metric, depreciation, and statement calculation modules with typed public façades.
+- [x] Preserve explicit timing, day-count, jurisdiction/method, rounding, and caller-classification boundaries.
+- [x] Verify the existing root and subpath barrels expose both domain classes and typed contracts.
+- [ ] Execute focused Phase 3 tests, full npm run check, and packed-package verification; resolve any failures before merge.
 
 ## Task 6: Business finance, pricing, and cost accounting
 

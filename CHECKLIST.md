@@ -74,14 +74,32 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 - [ ] Execute focused BasicFinance and TimeValueOfMoney tests; resolve all failures.
 - [ ] Run npm run check and verify all package exports from the packed artifact.
 
+## Loans, credit, and accounting — Phase 3
+
+- [x] Implement level-payment loans with the zero-rate limit and explicit periodic-rate units.
+- [x] Implement opening-balance interest amortization schedules with per-row currency rounding and final derived-payment reconciliation.
+- [x] Implement contractual-payment schedules, remaining balance, balloon balance, total interest, and payoff totals.
+- [x] Keep periodic rate, nominal annual rate, and effective annual rate as separate calculations.
+- [x] Implement actual-date accrued interest with an explicit day-count convention.
+- [x] Implement separately named regular-period US closed-end Regulation Z APR and Philippine BSP bank EIR calculations with jurisdiction/method metadata and documented scope limits.
+- [x] Implement LTV, DSCR, and clearly labelled simplified PD × LGD × EAD expected-loss arithmetic.
+- [x] Implement straight-line, declining-balance, double-declining, sum-of-years-digits, and units-of-production depreciation.
+- [x] Implement finite-life intangible amortization and explicit indefinite-life no-amortization behavior.
+- [x] Implement expense/revenue accrual arithmetic, prepayment/deferred recognition slices, net/operating working capital, current/quick ratios, and basic EPS.
+- [x] Implement typed income statement, balance-sheet reconciliation, indirect operating cash flow, cash-flow statement, and simplified amortized-cost roll-forward calculations.
+- [x] Preserve MajikMoney as the only currency-bearing public abstraction and Decimal precision until documented output boundaries.
+- [x] Add formula IDs, source traceability, public JSDoc, domain barrels, focused tests, and root API coverage.
+- [ ] Execute focused LoansAndCredit and Accounting tests; resolve all failures.
+- [ ] Run npm run check and verify both domain subpaths from the packed package.
+
 ## Formula domains
 
 | Domain | Placeholder | Formula implementation | Reference tests | Public API / docs |
 |---|---:|---:|---:|---:|
 | BasicFinance | [x] | [x] | [x] | [x] |
 | TimeValueOfMoney | [x] | [x] | [x] | [x] |
-| LoansAndCredit | [x] | [ ] | [ ] | [ ] |
-| Accounting | [x] | [ ] | [ ] | [ ] |
+| LoansAndCredit | [x] | [x] | [x] | [x] |
+| Accounting | [x] | [x] | [x] | [x] |
 | BusinessFinance | [x] | [ ] | [ ] | [ ] |
 | Pricing | [x] | [ ] | [ ] | [ ] |
 | CostAccounting | [x] | [ ] | [ ] | [ ] |
@@ -109,4 +127,4 @@ The Masterplan defines architecture and boundaries; ROADMAP.md defines delivery 
 
 ## Validation note
 
-Phase 0, Phase 1, Phase 1.5, and Phase 2 source implementations and focused test files are present on the current development line. Test execution, npm run check, and packed-package verification remain outstanding; implementation checkboxes do not mean the validation gates have passed.
+Phase 0, Phase 1, Phase 1.5, Phase 2, and Phase 3 source implementations and focused test files are present on the current development line. Phase 3 focused tests, the full npm run check, and packed-package verification have not been executed in this session. Validation gates for earlier phases also remain outstanding; implementation checkboxes do not mean tests have passed.

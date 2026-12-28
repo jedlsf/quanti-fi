@@ -184,3 +184,56 @@ The formula scope is supported by the [QuantiFi Financial Formula Research](./re
 | Risk management | S23, S24, S26, S35, S36, S38, S39 |
 
 Research tiers and applicability are documented in the source register. Practitioner sources (especially SaaS and startup operating metrics) are methodologies, not universal standards. Regulatory source IDs must not be used outside their stated jurisdiction.
+
+
+## Phase 3 formula implementation record
+
+The LoansAndCredit and Accounting APIs, JSDoc, source files, focused Vitest files, root exports, and subpath barrels are present. Their current status is **Implemented — validation pending**: the focused Phase 3 tests, full `npm run check`, and packed-package verification have not yet been executed.
+
+### LoansAndCredit
+
+| Formula ID | Public API | Definition / convention |
+|---|---|---|
+| LC.PAYMENT.LEVEL | `LoansAndCredit.payment` | Level-payment amortization; uses principal / payment count when the periodic rate is zero. |
+| LC.AMORTIZATION.SCHEDULE | `LoansAndCredit.amortizationSchedule` | Opening-balance interest; interest and row currency amounts round at each row boundary; final derived installment clears the balance. |
+| LC.INTEREST.TOTAL | `LoansAndCredit.totalInterest` | Sum of the rounded interest components in a non-empty schedule. |
+| LC.EAR.PERIODIC | `LoansAndCredit.effectiveAnnualRate` | Effective annual rate: (1 + periodic rate)^periods per year − 1. |
+| LC.NOMINAL.ANNUAL | `LoansAndCredit.nominalAnnualRate` | Nominal annual rate: periodic rate × periods per year; not EAR. |
+| LC.INTEREST.ACCRUED | `LoansAndCredit.accruedInterest` | Simple accrued interest using explicit dates and day-count convention. |
+| LC.BALANCE.REMAINING | `LoansAndCredit.remainingBalance` | Remaining balance after contractual regular payments, using schedule row rounding. |
+| LC.BALLOON.PAYMENT | `LoansAndCredit.balloonPayment` | Contractual balance remaining after the stated number of payments. |
+| LC.PAYOFF.AMOUNT | `LoansAndCredit.payoffAmount` | Outstanding balance plus separately supplied accrued interest and fees. |
+| LC.APR.US.REGZ.CLOSED_END | `LoansAndCredit.usRegZClosedEndApr` | US closed-end APR from caller-defined amount financed and consecutive regular payments; limited to equally spaced periods. |
+| LC.EIR.PH.BSP.BANK | `LoansAndCredit.philippineBspBankEffectiveInterestRate` | Dated cash-flow EIR from explicit net proceeds, payments, and day-count; does not infer regulatory coverage or charge inclusion. |
+| LC.LTV | `LoansAndCredit.loanToValue` | Loan amount / caller-valued collateral amount. |
+| LC.DSCR | `LoansAndCredit.debtServiceCoverageRatio` | Net operating income / debt service for the same period. |
+| LC.CREDIT.EXPECTED_LOSS.SIMPLIFIED | `LoansAndCredit.simplifiedExpectedCreditLoss` | PD × LGD × EAD approximation; not a complete IFRS 9 ECL calculation. |
+
+Rates use decimal fractions. Payment periods are one-based; all currency amounts in a calculation must share a currency. Irregular loan schedules and the full legal/regulatory interpretation of APR/EIR are outside this implementation.
+
+### Accounting
+
+| Formula ID | Public API | Definition / convention |
+|---|---|---|
+| ACC.DEPRECIATION.STRAIGHT_LINE | `Accounting.straightLineDepreciation` | (Cost − residual value) / useful life. |
+| ACC.DEPRECIATION.DECLINING_BALANCE | `Accounting.decliningBalanceDepreciation` | Opening carrying amount × explicit period rate, capped at residual value. |
+| ACC.DEPRECIATION.DOUBLE_DECLINING | `Accounting.doubleDecliningBalanceDepreciation` | Opening carrying amount × (2 / useful life), capped at residual value. |
+| ACC.DEPRECIATION.SUM_OF_YEARS_DIGITS | `Accounting.sumOfYearsDigitsDepreciation` | Depreciable amount × remaining-life fraction for a one-based useful-life period. |
+| ACC.DEPRECIATION.UNITS_OF_PRODUCTION | `Accounting.unitsOfProductionDepreciation` | Depreciable amount × actual production / estimated total production. |
+| ACC.AMORTIZATION.INTANGIBLE | `Accounting.intangibleAmortization` | Straight-line finite-life amortization; a null useful life represents indefinite life and returns zero. |
+| ACC.ACCRUAL.EXPENSE | `Accounting.expenseAccrual` | Expense incurred less amount paid. |
+| ACC.ACCRUAL.REVENUE | `Accounting.revenueAccrual` | Revenue earned less cash received. |
+| ACC.PREPAYMENT.RECOGNITION | `Accounting.prepaidExpenseRecognition` | Straight-line cumulative recognition slice over explicit elapsed/total periods. |
+| ACC.DEFERRED_REVENUE.RECOGNITION | `Accounting.deferredRevenueRecognition` | Straight-line cumulative recognition slice over explicit elapsed/total periods. |
+| ACC.WORKING_CAPITAL.NET | `Accounting.workingCapital` | Current assets − current liabilities. |
+| ACC.WORKING_CAPITAL.OPERATING | `Accounting.operatingWorkingCapital` | Current assets less explicit cash, less current liabilities excluding explicit interest-bearing current debt. |
+| ACC.RATIO.CURRENT | `Accounting.currentRatio` | Current assets / current liabilities. |
+| ACC.RATIO.QUICK | `Accounting.quickRatio` | Explicit cash/receivables or current-assets-less-inventory/prepayments component policy. |
+| ACC.STATEMENT.INCOME | `Accounting.incomeStatement` | Typed arithmetic over caller-classified income, costs, expenses, interest, and tax. |
+| ACC.STATEMENT.BALANCE_SHEET | `Accounting.balanceSheet` | Totals assets, liabilities, and equity; reports liabilities + equity − assets and a rounded balanced flag. |
+| ACC.CASH_FLOW.OPERATIONS.INDIRECT | `Accounting.indirectOperatingCashFlow` | Simplified indirect-method operating cash-flow bridge using explicit caller-classified adjustments. |
+| ACC.STATEMENT.CASH_FLOW | `Accounting.cashFlowStatement` | Totals caller-classified operating, investing, and financing cash flows and computes closing cash. |
+| ACC.EPS.BASIC | `Accounting.basicEarningsPerShare` | Profit attributable to ordinary holders / weighted-average ordinary shares supplied by the caller; result retains the MajikMoney currency. |
+| ACC.AMORTIZED_COST.ROLL_FORWARD | `Accounting.amortizedCostRollForward` | Simplified opening amortized cost + EIR interest income − cash received. |
+
+These methods calculate from explicit inputs; they do not determine recognition or presentation policy and do not certify IFRS, PFRS, or US GAAP compliance. The amortized-cost roll-forward omits new originations, derecognition, impairment movements, and foreign exchange.
