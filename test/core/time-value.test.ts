@@ -158,6 +158,12 @@ describe("TimeValueOfMoney IRR and XIRR", () => {
     expectError(() => TimeValueOfMoney.irr(periodSeries(["-100", "110"]), { tolerance: "0" }), "INVALID_ARGUMENT");
   });
 
+  it("reports solver non-convergence instead of hiding an unfinished root", () => {
+    const result = TimeValueOfMoney.irr(periodSeries(["-100", "60", "60"]), { maxIterations: 1, tolerance: "1e-30" });
+    expect(result.status).toBe("non-converged");
+    expect(result.roots.some((candidate) => !candidate.converged)).toBe(true);
+  });
+
   it("rejects a cash-flow series without both inflows and outflows", () => {
     expectError(() => TimeValueOfMoney.irr(periodSeries(["-100", "-50"])), "INVALID_ARGUMENT");
   });

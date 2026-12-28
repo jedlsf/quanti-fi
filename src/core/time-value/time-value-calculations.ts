@@ -198,15 +198,20 @@ function findRateRoots(
 
 function assertBothFlowSigns(series: CashFlowSeries, timeline: "period" | "date"): void {
   assertSeries(series, timeline);
+  const netByPosition = new Map<string, QuantiFiDecimalInstance>();
+  for (const entry of series.entries) {
+    const key = entry.timing.type === "period" ? "p:" + entry.timing.period : "d:" + entry.timing.date;
+    const current = netByPosition.get(key) ?? new QuantiFiDecimal(0);
+    netByPosition.set(key, current.add(moneyToDecimal(entry.amount)));
+  }
   let hasInflow = false;
   let hasOutflow = false;
-  for (const entry of series.entries) {
-    const amount = moneyToDecimal(entry.amount);
+  for (const amount of netByPosition.values()) {
     hasInflow ||= amount.isPositive();
     hasOutflow ||= amount.isNegative();
   }
   if (!hasInflow || !hasOutflow) {
-    throw new QuantiFiError("INVALID_ARGUMENT", "IRR and MIRR require at least one positive inflow and one negative outflow.");
+    throw new QuantiFiError("INVALID_ARGUMENT", "IRR and MIRR require positive net inflows and negative net outflows at distinct timeline positions.");
   }
 }
 
