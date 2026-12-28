@@ -97,12 +97,12 @@ The formula scope is supported by the [QuantiFi Financial Formula Research](./re
 | SaaS economics | S07, S25 |
 | Corporate finance | S15, S16, S33 |
 | Valuation | S15, S16 |
-| Investment mathematics | S01, S17, S33–S36 |
-| Equity markets | S11, S15, S16, S23, S33 |
-| Bonds and fixed income | S20, S21, S22 |
-| Derivatives | S19, S20, S21 |
-| Portfolio management | S17, S18, S32–S36 |
-| Quantitative analysis | S18, S23, S24, S32 |
-| Risk management | S23, S24, S26, S35, S36 |
+| Investment mathematics | S01, S17, S33–S36, S39 |
+| Equity markets | S11, S15, S16, S23, S33, S39 |
+| Bonds and fixed income | S20, S21, S22, S41 |
+| Derivatives | S19, S20, S21, S37, S40, S41 |
+| Portfolio management | S17, S18, S32–S36, S39 |
+| Quantitative analysis | S18, S23, S24, S32, S38–S41 |
+| Risk management | S23, S24, S26, S35, S36, S38, S39 |
 
 Research tiers and applicability are documented in the source register. Practitioner sources (especially SaaS and startup operating metrics) are methodologies, not universal standards. Regulatory source IDs must not be used outside their stated jurisdiction.
