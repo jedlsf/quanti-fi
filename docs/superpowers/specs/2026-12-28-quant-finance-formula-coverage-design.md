@@ -9,16 +9,16 @@
 
 Before implementing Phase 2, QuantiFi must have a stable domain map for the requested quantitative-finance formulas. The existing 18 formula domains already cover most of the requested work, and the shared `statistics` and `probability` modules already provide some reusable primitives. The main architectural gap is a clear public home for continuous-time stochastic calculus: geometric Brownian motion, Itô's lemma, and martingale concepts.
 
-This design adds one formula domain, `StochasticCalculus`, making 19 formula domains. It also makes the ownership and implementation status of all 19 requested formulas explicit in the formula catalogue and project planning documents.
+This design adds two formula domains, `StochasticCalculus` and `FundManagement`, bringing the package to 20 formula domains. It also makes the ownership and implementation status of the original 19 requested formulas explicit, and adds six quantitative-investing, hedge-strategy, leverage, and fund-economics topics to the domain map. Those six topics are a mixture of strategy categories, exposure models, and fee calculations; they are not all standalone formulas.
 
 The objective is a coherent SDK API, not 19 independent copies of mathematics. Shared calculations remain in `src/core/statistics`, `src/core/probability`, `src/core/linear-algebra`, and other canonical kernel modules; domain façades compose those primitives for financial use cases.
 
 ## 2. Goals
 
 1. Map every requested formula to one canonical QuantiFi domain or shared-core primitive.
-2. Add `StochasticCalculus` as the nineteenth formula domain, with its own static façade, source folder, barrel, and explicit package subpath.
+2. Add `StochasticCalculus` and `FundManagement` as the nineteenth and twentieth formula domains, each with its own static façade, source folder, barrel, and explicit package subpath.
 3. Keep Bayesian probability, expected value, variance, correlation, and related generic methods in the existing shared probability/statistics modules.
-4. Make Black–Scholes–Merton, risk-neutral pricing, put-call parity, CAPM, Sharpe, portfolio variance, Kelly, volatility targeting, and parametric VaR explicit in the formula catalogue.
+4. Make Black–Scholes–Merton, risk-neutral pricing, put-call parity, CAPM, Sharpe, portfolio variance, Kelly, volatility targeting, parametric VaR, statistical-arbitrage research, investment leverage, long/short exposure, global-macro strategies, and hedge-fund fee economics explicit in the domain map and formula catalogue.
 5. Align the design spec, formula catalogue, formula research, source register, implementation plan, roadmap, checklist, README, package exports, and package verifier.
 6. Preserve phase ordering so stochastic calculus is available before continuous-time derivative-pricing methods depend on it.
 7. Require every formula to have explicit units, timing, assumptions, numerical method, boundary behavior, references, tests, and public API ownership before it is marked implemented.
@@ -32,6 +32,10 @@ The objective is a coherent SDK API, not 19 independent copies of mathematics. S
 - Claim that finite sample paths can prove a continuous-time process is a martingale.
 - Treat volatility annualization, volatility targeting, and volatility estimation as interchangeable.
 - Treat a risk-neutral pricing formula as a claim that real-world expected returns equal the risk-free rate.
+- Treat statistical arbitrage as guaranteed or risk-free arbitrage, or promise that historical/backtested results will persist.
+- Add live market-data ingestion, broker connectivity, order execution, short-borrow sourcing, portfolio administration, custody, or investor onboarding to the calculation core.
+- Treat 2 and 20 as a universal or default fee schedule, or infer high-water-mark, hurdle, crystallization, equalization, or investor-allocation terms not supplied by the caller.
+- Treat quantitative funds, global macro, or long/short as one universal formula or one homogeneous strategy.
 
 ## 4. Approaches considered
 
@@ -154,34 +158,34 @@ A martingale is a process relative to a filtration and probability measure, with
 |---|---|---|
 | Phase 2 | BasicFinance, TimeValueOfMoney | Present value and discounting conventions |
 | Phase 5 | CorporateFinance | CAPM cost of equity |
-| Phase 6 | Investment, EquityMarkets, Valuation | Equity return/volatility inputs and the Investment risk-adjusted-return relationship; canonical Sharpe method remains in PortfolioManagement |
+| Phase 6 | Investment, EquityMarkets, Valuation, FundManagement | Equity return/volatility inputs, fund NAV/fee/net-return mechanics, and the Investment risk-adjusted-return relationship; canonical Sharpe method remains in PortfolioManagement |
 | Phase 7 | **StochasticCalculus**, FixedIncome, Derivatives | GBM, Itô's lemma, martingales, risk-neutral pricing, Black–Scholes–Merton, put-call parity |
-| Phase 8 | QuantitativeAnalysis, PortfolioManagement, RiskManagement | Bayes, expected value, log returns, OLS, correlation/variance applications, portfolio variance, Sharpe, volatility scaling, Kelly, parametric VaR |
+| Phase 8 | QuantitativeAnalysis, PortfolioManagement, RiskManagement | Bayes, expected value, log returns, OLS, correlation/variance applications, statistical-arbitrage research, long/short construction, portfolio variance, Sharpe, volatility scaling, Kelly, investment leverage, parametric VaR; global-macro research signals integrate with Investment |
 
-Phase 7 must deliver the required stochastic-calculus contracts before or together with any Derivatives formula that depends on them. The domain scaffolding/export may be introduced during this formula-coverage alignment, but this is not implementation of the mathematical formulas.
+Phase 7 must deliver the required stochastic-calculus contracts before or together with any Derivatives formula that depends on them. FundManagement's scaffold is included in the domain-alignment work, while its NAV and fee formulas are designed and implemented after the relevant Investment return foundations. The domain scaffolding/export may be introduced during this formula-coverage alignment, but this is not implementation of the mathematical formulas.
 
 ## 9. Repository and documentation changes required after approval
 
-1. Add `StochasticCalculus` placeholder class and barrel at `src/core/stochastic-calculus/`.
-2. Add explicit `./stochastic-calculus` runtime/type/default entries in `package.json`.
-3. Export the new class through `src/core/index.ts`, `src/index.ts`, and `QuantiFi.StochasticCalculus` in `src/quanti-fi.ts`.
-4. Extend `scripts/verify-package.mjs` and public API tests to require the new root export and package subpath.
+1. Add `StochasticCalculus` and `FundManagement` placeholder classes and barrels at `src/core/stochastic-calculus/` and `src/core/fund-management/`.
+2. Add explicit `./stochastic-calculus` and `./fund-management` runtime/type/default entries in `package.json`.
+3. Export both new classes through `src/core/index.ts`, `src/index.ts`, and `QuantiFi.StochasticCalculus` / `QuantiFi.FundManagement` in `src/quanti-fi.ts`.
+4. Extend `scripts/verify-package.mjs` and public API tests to require both new root exports and package subpaths.
 5. Update the canonical domain count and formula ownership table in `docs/FORMULA_CATALOG.md`.
 6. Update the architecture specification, `MASTERPLAN.md`, `ROADMAP.md`, and `CHECKLIST.md`.
 7. Update `docs/research/FORMULA_RESEARCH.md` with the required definitions, equations, variables, assumptions, units, and review invariants.
 8. Extend `docs/research/SOURCE_REGISTER.md` with stochastic calculus, Kelly, volatility-managed portfolios, Bayes, and expected-value references and update the domain/source map.
 9. Update the main implementation plan to include the new domain in the correct dependency order and add acceptance tests for every requested formula.
-10. Update README domain count, import examples, architecture summary, and documentation links. Update any duplicate/redirect documentation index only if it contains a stale domain count.
+10. Update README domain count, import examples, architecture summary, FundManagement/StochasticCalculus descriptions, and documentation links. Update any duplicate/redirect documentation index only if it contains a stale domain count.
 
 No formula method is moved to `Implemented` by creating this scaffold. Formula statuses remain Planned until code, JSDoc, reference/boundary/invariant tests, and package exports are complete.
 
 ## 10. Acceptance criteria
 
 - All 19 requested formulas have one canonical owner and a documented status.
-- The 18 existing domains retain their responsibilities; StochasticCalculus is the only new formula domain.
+- The 18 existing domains retain their responsibilities; StochasticCalculus and FundManagement are the only new formula domains, for 20 total.
 - Generic statistical/probability implementations remain in shared core and are not duplicated in domain modules.
 - Derivatives explicitly depends on the supported stochastic-calculus interfaces for continuous-time methods.
-- The new domain has an explicit public subpath and the same root/static façade export conventions as the existing domains.
+- Both new domains have explicit public subpaths and the same root/static façade export conventions as the existing domains.
 - Package verification and public API tests include the new subpath/class.
 - Formula research and source register include each new/expanded formula scope and its assumptions.
 - The roadmap/checklist distinguish scaffold availability from formula implementation and validation.
@@ -196,3 +200,60 @@ No formula method is moved to `Implemented` by creating this scaffold. Formula s
 - Existing source register references remain applicable for Sharpe, CAPM, Markowitz portfolio variance, OLS, normal-parametric risk, and Black–Scholes–Merton.
 
 The detailed source identifiers and source limitations are to be added to `docs/research/SOURCE_REGISTER.md` during the approved documentation update.
+
+---
+
+## Addendum — Quantitative strategies, leverage, and fund economics
+
+**Status:** Approved scope expansion to the proposed design; this addendum supersedes any earlier statement that StochasticCalculus is the only new domain.
+
+The six requested topics map as follows:
+
+| Topic | Canonical owner | Coverage decision |
+|---|---|---|
+| Statistical arbitrage | QuantitativeAnalysis; PortfolioManagement and RiskManagement consume its outputs | Add residual/spread analysis, pairs and relative-value research, cointegration and mean-reversion diagnostics, PCA/regression-based signals, and standardized spread metrics. PortfolioManagement owns position sizing and market-neutral constraints; RiskManagement owns leverage, liquidity, concentration, turnover, and stress exposures. This is statistical strategy research, not risk-free arbitrage or guaranteed performance. |
+| Leverage | CorporateFinance for corporate leverage; RiskManagement for portfolio/fund leverage; PortfolioManagement for positions | CorporateFinance already covers financial leverage and capital structure. Explicitly add investment leverage measures such as gross/net exposure and leverage, financing and margin assumptions, collateral sensitivity, and exposure limits. Keep corporate debt/equity leverage distinct from long/short portfolio leverage. |
+| Global macro | Investment; QuantitativeAnalysis provides analytical methods | Add global macro as a strategy/mandate category that may express views across rates, fixed income, FX, equity indices, commodities, and derivatives. Instrument formulas remain in their existing domains. Macro data, forecasts, and discretionary investment decisions are supplied by callers, not inferred by the SDK. |
+| Long and short | PortfolioManagement; RiskManagement covers short-side risks | Add long/short portfolio construction, long and short exposures, gross and net exposure, beta/market neutrality, and combined return attribution. Explicitly model borrow cost, manufactured dividends, financing, margin, recall/buy-in, squeeze, and liquidity effects when requested. No broker, locate, or execution integration. |
+| Two and twenty | FundManagement | Add configurable management-fee and performance/incentive-fee methods, with explicit fee base, accrual interval, day-count, deduction order, performance basis, high-water mark, hard/soft hurdle, catch-up, and crystallization. 2% plus 20% is an example schedule only; never use it as an SDK default. |
+| Quantitative funds | FundManagement for fund-level structure/metrics; Investment for strategy taxonomy; QuantitativeAnalysis and PortfolioManagement for models | Add quantitative/systematic fund mandate metadata and supported fund-level NAV, fee, and net-performance calculations. Statistical arbitrage, global macro, and long/short are possible strategy categories, not synonyms for quantitative funds. No data ingestion, automated research, backtesting platform, or trading system. |
+
+### FundManagement domain
+
+- **Public class:** `FundManagement`.
+- **Source folder:** `src/core/fund-management/` with `index.ts` and `fund-management.ts`.
+- **Package path:** `@thezelijah/quanti-fi/fund-management`.
+- **Static façade:** `QuantiFi.FundManagement`.
+- **Initial scope:** fund NAV and NAV per unit/share class from caller-valued assets/liabilities and units; management-fee accrual using an explicit NAV/AUM basis, rate, interval, and day-count; performance/incentive fees with separately modelled hurdles, high-water marks, catch-up, crystallization, and fee deduction order; gross-to-net fund performance where fee terms are explicit; fund mandate/strategy metadata.
+- **Out of scope:** legal fund formation, offering documents, regulatory reporting, tax allocations, fund accounting compliance, transfer agency, custody, capital calls, redemption processing, investor onboarding, broker connectivity, trading, and strategy execution.
+
+### Fund-fee invariants
+
+- Management fees and performance fees are separate calculations; either may exist without the other.
+- The fee rate, fee base, accrual timing, day-count, crystallization frequency, and order of deductions are explicit.
+- A hurdle and a high-water mark are separate conditions. Hurdles must specify hard/soft treatment and applicable return basis.
+- Catch-up, equalization, and investor/share-class allocation require separate contractual inputs and formula variants.
+- `2 and 20` is descriptive shorthand, not a legal standard, recommendation, or default rate. The applicable agreement controls.
+
+### Strategy and exposure invariants
+
+- Statistical-arbitrage methods may identify historical/statistical relationships; they do not certify riskless arbitrage or future profitability.
+- Long exposure, short exposure, gross exposure, net exposure, beta neutrality, and leverage are separately named quantities.
+- Corporate financial leverage remains under CorporateFinance; investment/fund leverage and its market-risk consequences are under RiskManagement.
+- Global macro and quantitative fund are strategy/mandate classifications, not standalone equations.
+- Portfolio and fund calculations consume explicit observations, prices, borrow assumptions, macro scenarios, and terms; QuantiFi does not fetch or estimate them implicitly.
+
+### Phase placement updates
+
+- **Phase 6:** add FundManagement after the relevant Investment return foundations; deliver fund NAV, management-fee and incentive-fee methods only after fee contracts and NAV conventions are specified.
+- **Phase 8:** QuantitativeAnalysis owns statistical-arbitrage research methods; PortfolioManagement owns long/short construction and volatility/risk-adjusted sizing; RiskManagement owns investment leverage and short-side exposure controls.
+- **Cross-domain:** Investment owns global-macro and quantitative-strategy classification; fixed-income, equity, derivative, and currency-related calculations remain in their instrument domains.
+
+### Source register additions planned
+
+- **S42:** Marco Avellaneda and Jeong-Hyun Lee (2010), *Statistical Arbitrage in the US Equities Market*, `https://doi.org/10.1080/14697680903124632` — original research on PCA/ETF regression, residual mean reversion, and market-neutral statistical-arbitrage strategies.
+- **S43:** CFA Institute (2026), *Hedge Funds* and *Hedge Fund Strategies*, `https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/hedge-funds-l1` and `https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/hedge-fund-strategies` — professional educational material for hedge-fund vehicles, strategy categories, leverage, long/short, and global macro.
+- **S44:** Jan Obłój and Paolo Guasoni, *The Incentives of Hedge Fund Fees and High-Water Marks*, `https://oxford-man.ox.ac.uk/wp-content/uploads/2020/05/The-Incentives-of-Hedge-Fund-Fees-and-High-Water-Marks.pdf` — academic model of performance fees, high-water marks, and management fees; its assumptions are not a universal contract.
+- **S45:** CFA Institute Research Foundation (2018), *Alternative Investments: A Primer for Investment Professionals*, `https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-publication/2018/rf-v2018-n1-1.pdf` — institutional background on hedge-fund terms, performance fees, and strategy taxonomy.
+
+The final formula catalogue, research guide, source register, architecture documentation, implementation plan, README, package export map, root façade, and package verifier must all reflect **20 formula domains**: the original 18 plus StochasticCalculus and FundManagement. The six new topics must be represented as strategy, exposure, and fee-model coverage as appropriate, not inflated into six additional domains.
