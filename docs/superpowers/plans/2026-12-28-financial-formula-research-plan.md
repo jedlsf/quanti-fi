@@ -85,11 +85,11 @@
 - Review: docs/research/SOURCE_REGISTER.md
 - Review: docs/superpowers/specs/2026-12-28-financial-formula-research-design.md
 
-- [ ] Verify every domain appears in the formula guide and source map.
-- [ ] Verify every cited source ID exists in the source register.
-- [ ] Verify all formula variants have appropriate caveats and units.
-- [ ] Verify no source is labeled universal beyond its jurisdiction or authority.
-- [ ] Verify this PR adds no runtime source code or dependency changes.
+- [x] Verify every domain appears in the formula guide and source map.
+- [x] Verify every cited source ID exists in the source register.
+- [x] Verify all formula variants have appropriate caveats and units.
+- [x] Verify no source is labeled universal beyond its jurisdiction or authority.
+- [x] Verify this PR adds no runtime source code or dependency changes.
 - [ ] Commit the documentation and open a review PR.
 
 ---
