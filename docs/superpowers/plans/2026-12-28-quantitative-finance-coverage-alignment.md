@@ -55,11 +55,11 @@
 - No formula methods, input types, or financial behavior are added in this task.
 
 - [ ] **Step 1: Extend the failing public API test.** Add both classes to the import in `test/public-api.test.ts`; assert both are functions, both root exports are present in the placeholder list, and both `QuantiFi` static properties are identical to their named-export classes.
-- [ ] **Step 2: Run the focused test to prove it fails.** Run `npm test -- --run test/public-api.test.ts`. Expected: FAIL because the new domain exports do not yet exist.
+- [ ] **Step 2: Run the focused test to prove it fails.** Run `npm test -- test/public-api.test.ts`. Expected: FAIL because the new domain exports do not yet exist.
 - [ ] **Step 3: Create both domain class files and barrels.** Each class is an empty exported class with a private constructor; each barrel exports only its class.
 - [ ] **Step 4: Add both domain exports.** Add the two barrel exports to `src/core/index.ts`, import and expose both static properties in `src/quanti-fi.ts`, and add explicit `types`, `import`, and `default` targets in `package.json` matching the established domain pattern.
 - [ ] **Step 5: Extend package verification.** Add both subpaths and named exports to the `expected` map in `scripts/verify-package.mjs`; include both classes in the root expected export array.
-- [ ] **Step 6: Run focused and package tests.** Run `npm test -- --run test/public-api.test.ts`, then `npm run build` and `npm run verify:package`. Expected: the new root exports, façade identity checks, runtime targets, declaration targets, and subpaths all pass.
+- [ ] **Step 6: Run focused and package tests.** Run `npm test -- test/public-api.test.ts`, then `npm run build` and `npm run verify:package`. Expected: the new root exports, façade identity checks, runtime targets, declaration targets, and subpaths all pass.
 - [ ] **Step 7: Commit the scaffold.** Commit only the two domain folders, exports, verifier, and public API test.
 
 ### Task 2: Expand the canonical formula and domain catalogue
