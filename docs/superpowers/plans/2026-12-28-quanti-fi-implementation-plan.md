@@ -207,6 +207,8 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
   - BasicFinance static methods for percentage, ratio, growth, compounding, discounting, CAGR, and inflation adjustment.
   - TimeValueOfMoney.presentValue(input), futureValue(input), netPresentValue(input), internalRateOfReturn(input), modifiedInternalRateOfReturn(input), annuity and perpetuity methods.
   - Distinct periodic and dated cash-flow methods; no implicit date or period timing.
+  - Public signatures: BasicFinance.percentageOf(input: PercentageInput): Decimal; percentageChange(input: PercentageChangeInput): Decimal; compoundGrowth(input: CompoundGrowthInput): Decimal; inflationAdjustedValue(input: InflationAdjustmentInput): Decimal.
+  - Public signatures: TimeValueOfMoney.presentValue(input: PresentValueInput): MajikMoney; futureValue(input: FutureValueInput): MajikMoney; netPresentValue(input: NetPresentValueInput): MajikMoney; internalRateOfReturn(input: InternalRateOfReturnInput): RootSolveResult; modifiedInternalRateOfReturn(input: ModifiedInternalRateOfReturnInput): Decimal.
 
 - [ ] **Step 1: Write formula tests** with independently computed examples for 0%, positive and negative rates where valid, period-zero flows, annuity timing, and inflation adjustment.
 - [ ] **Step 2: Run tests** to verify the new methods fail.
@@ -239,6 +241,8 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
   - LoansAndCredit static payment, amortization schedule, APR/EAR, accrued interest, balloon, remaining-balance, and payoff methods.
   - Accounting static depreciation, amortization, accrual, working-capital, ratio, and statement calculation methods.
   - Typed schedule rows and statement outputs. Monetary schedule values use Majik Money; unrounded calculation state remains Decimal until the selected schedule/output boundary.
+  - Public signatures: LoansAndCredit.payment(input: LoanPaymentInput): MajikMoney; amortizationSchedule(input: AmortizationInput): readonly AmortizationRow[]; effectiveAnnualRate(input: EffectiveRateInput): Decimal; balloonPayment(input: BalloonPaymentInput): MajikMoney.
+  - Public signatures: Accounting.straightLineDepreciation(input: StraightLineDepreciationInput): MajikMoney; decliningBalanceDepreciation(input: DecliningBalanceInput): MajikMoney; workingCapital(input: WorkingCapitalInput): MajikMoney; incomeStatement(input: IncomeStatementInput): IncomeStatementResult.
 
 - [ ] **Step 1: Write schedule reconciliation tests** for principal, payment, interest, closing balance, balloon, and payoff; write depreciation and statement tests.
 - [ ] **Step 2: Run tests** and confirm the new domain behavior fails.
@@ -263,6 +267,9 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
   - BusinessFinance revenue/expense totals, profit, margin, contribution, break-even, target profit, and leverage methods.
   - Pricing cost-plus, target-margin, markup conversion, discount, elasticity, tier/volume, and assumption-driven value-pricing methods.
   - CostAccounting COGS, direct/indirect and fixed/variable cost, overhead, absorption, activity-based costing, and cost-variance methods.
+  - Public signatures: BusinessFinance.grossProfit(input: GrossProfitInput): MajikMoney; grossMargin(input: MarginInput): Decimal; contributionMargin(input: ContributionMarginInput): Decimal; breakEvenUnits(input: BreakEvenInput): Decimal.
+  - Public signatures: Pricing.costPlusPrice(input: CostPlusPriceInput): MajikMoney; targetMarginPrice(input: TargetMarginPriceInput): MajikMoney; priceElasticity(input: PriceElasticityInput): Decimal.
+  - Public signatures: CostAccounting.cogs(input: CogsInput): MajikMoney; allocateOverhead(input: OverheadAllocationInput): readonly CostAllocation[]; activityBasedCost(input: ActivityBasedCostInput): ActivityBasedCostResult.
 
 - [ ] **Step 1: Write tests** proving margin differs from markup, contribution and break-even reconcile, and allocated costs sum to the source cost.
 - [ ] **Step 2: Run tests** to verify the business formulas are missing.
@@ -289,6 +296,9 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
   - StartupFinance burn, runway, funding requirement, cash forecast, and dilution/cap-table scenario methods.
   - SaaSEconomics MRR/ARR, churn/retention, CAC/LTV variants, payback, cohort, and expansion methods.
   - CorporateFinance CAPM, cost of equity/debt, WACC, capital structure, leverage, and capital budgeting methods.
+  - Public signatures: StartupFinance.netBurn(input: BurnRateInput): MajikMoney; runway(input: RunwayInput): RunwayResult; fundingRequirement(input: FundingRequirementInput): MajikMoney; dilution(input: DilutionInput): readonly OwnershipResult[].
+  - Public signatures: SaaSEconomics.mrr(input: MrrInput): MajikMoney; arr(input: ArrInput): MajikMoney; netRevenueRetention(input: RetentionInput): Decimal; customerAcquisitionCost(input: CACInput): MajikMoney; lifetimeValue(input: LtvInput): MajikMoney; cacPaybackPeriod(input: PaybackInput): Decimal.
+  - Public signatures: CorporateFinance.capm(input: CAPMInput): Decimal; wacc(input: WACCInput): Decimal.
 
 - [ ] **Step 1: Write tests** for time-varying runway, zero burn, cash shortfall, dilution conservation, churn/retention definitions, and weighted WACC.
 - [ ] **Step 2: Run tests** to confirm the domain methods fail.
@@ -314,6 +324,9 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
   - Investment ROI/ROIC/ROE/ROA, CAGR, holding-period, time-weighted, and money-weighted return methods.
   - EquityMarkets EPS, dividend, yield, valuation multiple, beta, and stock metrics.
   - Valuation DCF, FCFF, FCFE, DDM, terminal value, comparable-company, and sensitivity methods.
+  - Public signatures: Investment.returnOnInvestment(input: ROIInput): Decimal; compoundAnnualGrowthRate(input: CAGRInput): Decimal; holdingPeriodReturn(input: HoldingPeriodReturnInput): Decimal; riskAdjustedReturn(input: RiskAdjustedReturnInput): Decimal.
+  - Public signatures: EquityMarkets.earningsPerShare(input: EPSInput): Decimal; dividendYield(input: DividendYieldInput): Decimal; priceEarningsRatio(input: PERatioInput): Decimal; beta(input: BetaInput): Decimal.
+  - Public signatures: Valuation.discountedCashFlow(input: DCFInput): ValuationResult; freeCashFlowToFirm(input: FCFFInput): MajikMoney; freeCashFlowToEquity(input: FCFEInput): MajikMoney; terminalValue(input: TerminalValueInput): MajikMoney; comparableValuation(input: ComparableValuationInput): ValuationResult.
 
 - [ ] **Step 1: Write** return reconciliation, negative/zero investment, dividend, multiple, DCF, and terminal-value tests.
 - [ ] **Step 2: Run tests** and confirm the methods fail.
@@ -337,6 +350,11 @@ Each domain owns its index.ts, public class file, domain types, and co-located t
 - Produces:
   - FixedIncome coupon schedule, clean/dirty price, accrued interest, yields, duration, convexity, and curve methods.
   - Derivatives forward/futures, swap cash-flow, option payoff, Black-Scholes-Merton, Greeks, and implied volatility methods.
+  - Public signatures: FixedIncome.bondPrice(input: BondPricingInput): MajikMoney; yieldToMaturity(input: YieldToMaturityInput): RootSolveResult; duration(input: BondAnalyticsInput): Decimal; convexity(input: BondAnalyticsInput): Decimal.
+  - Public signatures: Derivatives.forwardPrice(input: ForwardPricingInput): MajikMoney; blackScholesPrice(input: BlackScholesInput): MajikMoney; greeks(input: GreeksInput): OptionGreeks; impliedVolatility(input: ImpliedVolatilityInput): RootSolveResult; swapCashFlows(input: SwapInput): readonly SwapCashFlow[].
+  - Public signatures: QuantitativeAnalysis.linearRegression(input: RegressionInput): RegressionResult; monteCarlo(input: MonteCarloInput): SimulationResult; optimize(input: OptimizationInput): OptimizationResult.
+  - Public signatures: PortfolioManagement.portfolioReturn(input: PortfolioReturnInput): Decimal; covarianceMatrix(input: ReturnSeriesInput): readonly (readonly Decimal[])[]; sharpeRatio(input: SharpeRatioInput): Decimal.
+  - Public signatures: RiskManagement.valueAtRisk(input: VaRInput): MajikMoney; expectedShortfall(input: ExpectedShortfallInput): MajikMoney; stressTest(input: StressScenarioInput): StressTestResult; sensitivity(input: SensitivityInput): SensitivityResult.
 
 - [ ] **Step 1: Write reference tests** for coupon accrual, clean/dirty reconciliation, yield-price monotonicity, duration/convexity, put-call parity, option bounds, and implied-volatility recovery.
 - [ ] **Step 2: Run tests** to verify domain implementations are missing.
