@@ -1,5 +1,9 @@
 # QuantiFi
 
+[![Developed by Zelijah](https://img.shields.io/badge/Developed%20by-Zelijah-red?logo=github&logoColor=white&style=for-the-badge)](https://thezelijah.world) ![GitHub Sponsors](https://img.shields.io/github/sponsors/jedlsf?style=for-the-badge&label=Sponsors&link=https%3A%2F%2Fgithub.com%2Fsponsors%2Fjedlsf)
+
+![npm](https://img.shields.io/npm/v/@thezelijah/quanti-fi) ![npm downloads](https://img.shields.io/npm/dm/@thezelijah/quanti-fi) [![Socket Badge](https://badge.socket.dev/npm/package/@thezelijah/quanti-fi)](https://badge.socket.dev/npm/package/@thezelijah/quanti-fi) [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0) ![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue)
+
 **QuantiFi** is a TypeScript library for reusable mathematics, numerical methods, quantitative finance, and business-finance calculations. It provides shared calculation primitives and explicit formula APIs that application developers can use without rebuilding common mathematics in every product.
 
 - **Package:** `@thezelijah/quanti-fi`
