@@ -2,8 +2,10 @@ import { QuantiFiDecimal } from "../numeric/decimal-context.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
 import type { QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
+import { assertArrayLength, MAX_COLLECTION_LENGTH } from "../validation/resource-limits.js";
 
 function valuesOf(values: readonly DecimalInput[]): QuantiFiDecimalInstance[] {
+  assertArrayLength(values, "observations", MAX_COLLECTION_LENGTH);
   if (values.length === 0)
     throw new QuantiFiError(
       "EMPTY_COLLECTION",

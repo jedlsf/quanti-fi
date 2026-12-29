@@ -3,6 +3,8 @@ import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
 import type { QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
 
+const MAX_ROOT_SOLVER_ITERATIONS = 100_000;
+
 /** Options controlling deterministic bisection convergence. */
 export interface BisectionOptions {
   /** Maximum midpoint evaluations; defaults to 200. */
@@ -50,10 +52,10 @@ export function solveBisection(
       "Solver tolerance must be positive.",
     );
   const maxIterations = options.maxIterations ?? 200;
-  if (!Number.isSafeInteger(maxIterations) || maxIterations < 1) {
+  if (!Number.isSafeInteger(maxIterations) || maxIterations < 1 || maxIterations > MAX_ROOT_SOLVER_ITERATIONS) {
     throw new QuantiFiError(
       "INVALID_ARGUMENT",
-      "maxIterations must be a positive safe integer.",
+      "maxIterations must be a positive safe integer no greater than 100000.",
     );
   }
   let fLo = toDecimal(fn(lo));

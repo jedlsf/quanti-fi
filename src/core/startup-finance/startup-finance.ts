@@ -4,6 +4,7 @@ import { toDecimal } from "../numeric/decimal-input.js";
 import { decimalToMoney, moneyToDecimal } from "../numeric/money-adapter.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { assertSameCurrency } from "../validation/currency.js";
+import { assertArrayLength, MAX_COLLECTION_LENGTH } from "../validation/resource-limits.js";
 import { assertNonNegativeMoney, sumMoney } from "../financial/money-calculations.js";
 import type {
   AverageBurnInput, AverageBurnResult, ConstantBurnRunwayInput, ConstantBurnRunwayResult,
@@ -15,7 +16,7 @@ import type {
 
 /** Adds an optional collection of same-currency non-negative cash flows without rounding. */
 function sumCashFlows(values: readonly MajikMoney[], anchor: MajikMoney, field: string): QuantiFiDecimalInstance {
-  if (!Array.isArray(values)) throw new QuantiFiError("INVALID_ARGUMENT", field + " must be an array.", { field });
+  assertArrayLength(values, field, MAX_COLLECTION_LENGTH);
   if (values.length === 0) return new QuantiFiDecimal(0);
   assertSameCurrency([anchor, ...values]);
   return values.reduce((total, value, index) => total.add(assertNonNegativeMoney(value, field + "[" + index + "]")), new QuantiFiDecimal(0));
@@ -23,9 +24,17 @@ function sumCashFlows(values: readonly MajikMoney[], anchor: MajikMoney, field: 
 
 /** Validates a non-empty, chronological set of positive period indexes. */
 function validatePeriods(periods: readonly StartupCashFlowPeriodInput[]): void {
-  if (!Array.isArray(periods) || periods.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one cash-flow period is required.");
+  assertArrayLength(periods, "cash-flow periods", MAX_COLLECTION_LENGTH);
+  if (periods.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one cash-flow period is required.");
   let previous = 0;
+  let totalFlows = 0;
   for (const item of periods) {
+    assertArrayLength(item.cashOutflows, "period cashOutflows", MAX_COLLECTION_LENGTH);
+    assertArrayLength(item.cashInflows, "period cashInflows", MAX_COLLECTION_LENGTH);
+    totalFlows += item.cashOutflows.length + item.cashInflows.length;
+    if (totalFlows > MAX_COLLECTION_LENGTH) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Startup forecast contains too many cash-flow entries.", {
+      maximum: MAX_COLLECTION_LENGTH, actual: totalFlows,
+    });
     if (!Number.isSafeInteger(item.period) || item.period <= previous) {
       throw new QuantiFiError("INVALID_PERIOD", "Cash-flow period indexes must be positive, safe, and strictly increasing.", { period: item.period });
     }
@@ -49,6 +58,7 @@ export class StartupFinance {
    * @returns Non-negative gross cash outflow in the source currency.
    */
   public static grossBurn(input: GrossBurnInput): MajikMoney {
+    assertArrayLength(input.cashOutflows, "cashOutflows", MAX_COLLECTION_LENGTH);
     const total = sumMoney(input.cashOutflows, "cashOutflows");
     input.cashOutflows.forEach((value, index) => assertNonNegativeMoney(value, "cashOutflows[" + index + "]"));
     return decimalToMoney(total.amount, total.currency);
@@ -61,6 +71,12 @@ export class StartupFinance {
    * @returns Net cash consumption; a negative amount indicates net positive cash flow.
    */
   public static netBurn(input: NetBurnInput): MajikMoney {
+    assertArrayLength(input.cashOutflows, "cashOutflows", MAX_COLLECTION_LENGTH);
+    assertArrayLength(input.cashInflows, "cashInflows", MAX_COLLECTION_LENGTH);
+    const count = input.cashOutflows.length + input.cashInflows.length;
+    if (count > MAX_COLLECTION_LENGTH) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Net burn input contains too many cash-flow entries.", {
+      maximum: MAX_COLLECTION_LENGTH, actual: count,
+    });
     const values = [...input.cashOutflows, ...input.cashInflows];
     if (values.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one cash flow is required.");
     const currency = assertSameCurrency(values);
@@ -234,7 +250,8 @@ export class StartupFinance {
     assertSameCurrency([input.preMoneyValuation, input.investmentAmount]);
     const preMoney = positiveMoney(input.preMoneyValuation, "preMoneyValuation");
     const investment = positiveMoney(input.investmentAmount, "investmentAmount");
-    if (!Array.isArray(input.shareholders) || input.shareholders.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one existing shareholder is required.");
+    assertArrayLength(input.shareholders, "shareholders", MAX_COLLECTION_LENGTH);
+    if (input.shareholders.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one existing shareholder is required.");
     const ids = new Set<string>();
     const holders = input.shareholders.map((holder) => {
       if (typeof holder.id !== "string" || holder.id.trim().length === 0 || ids.has(holder.id)) throw new QuantiFiError("INVALID_ARGUMENT", "Shareholder identifiers must be non-empty and unique.", { id: holder.id });
