@@ -83,6 +83,8 @@ External systems and existing Majikah products
 
 The diagram shows logical responsibilities, not mandatory direct package dependencies. Peer engines communicate through public ports/contracts and suite orchestration; they do not import each other's internals.
 
+MajikProduct, MajikService, and MajikSubscription are upstream commercial-domain SDKs that supply optional offering, cost, planning, and metric information through adapters. They are not finance engines and are not mandatory dependencies of finance-engine cores. See [Commercial-Domain SDK Integration](./MAJIKAH_FINANCE_ENGINE_COMMERCIAL_INTEGRATIONS.md) for the source boundaries, engine-by-engine integration matrix, adapter rules, and acceptance criteria.
+
 ### Layer 0 — Calculation and money foundations
 
 - `@thezelijah/quanti-fi`: mathematical and financial calculations, numerical methods, formula APIs, date/rate/cash-flow foundations.
@@ -171,7 +173,8 @@ Payroll data requires strict tenant isolation, fine-grained authorization, encry
 - Engines may depend on the minimal finance contracts package once it exists.
 - External adapters may depend on the engine contracts they implement.
 - The integrated suite may depend on multiple engine packages and adapters.
-- Product, Service, Subscription, and SKU systems may integrate through references and adapters. Finance engines must not duplicate their catalogue ownership.
+- MajikProduct, MajikService, and MajikSubscription may be consumed through optional source adapters and engine-owned public ports. None is a mandatory runtime dependency of a finance-engine core.
+- Product, Service, Subscription, and SKU systems remain authoritative for their commercial catalogue and offering-level domain data. Finance engines must not duplicate or mutate that ownership.
 
 ### 7.2 Prohibited dependencies
 
@@ -179,24 +182,25 @@ Payroll data requires strict tenant isolation, fine-grained authorization, encry
 - No direct imports of another engine's internal source modules.
 - No direct reads/writes against another engine's database.
 - No dependency from QuantiFi back into Majikah business engines.
+- No mandatory direct dependency from a finance-engine core on MajikProduct, MajikService, or MajikSubscription; source-specific integration belongs in optional adapters or suite composition.
 - No suite, UI, API, database, cloud, or provider dependency in a domain core package.
 - No engine may treat another engine's event stream as a substitute for a documented query/consistency contract.
 
 ### 7.3 Dependency map
 
-| Engine | Calculation foundations | Cross-engine integration |
-|---|---|---|
-| Accounting | QuantiFi, MajikMoney | Receives source posting instructions; exposes ledger queries/events |
-| Tax | QuantiFi, MajikMoney | Exposes tax calculation/assessment contracts to Payroll, Pricing, Accounting, and commerce |
-| Costing | QuantiFi, MajikMoney | Optional product/SKU, inventory, procurement, labor, and accounting adapters |
-| Pricing | QuantiFi, MajikMoney | Optional cost estimate, SKU, and tax calculation ports |
-| Financial Modeling | QuantiFi, MajikMoney | Read adapters for Accounting, Budget, Payroll, Runway, and external assumptions |
-| Budget Management | QuantiFi, MajikMoney | Reads actuals from Accounting and forecasts from Modeling; sends approved budget constraints to consumers |
-| Cash & Runway | QuantiFi, MajikMoney | Reads cash and postings from Accounting plus billing, payroll, funding, receivables/payables adapters |
-| Payroll | QuantiFi, MajikMoney | HR/time adapters; Tax calculation port; Accounting posting port |
-| KPI & Performance | QuantiFi, MajikMoney where needed | Read/metric adapters from all authorized engines and external systems |
+| Engine | Calculation foundations | Cross-engine integration | Commercial SDK integration |
+|---|---|---|---|
+| Accounting | QuantiFi, MajikMoney | Receives validated posting instructions; exposes ledger queries/events | Conditional and indirect: transaction-triggered adapters only; catalogue definitions and forecasts are not posting sources |
+| Tax | QuantiFi, MajikMoney | Exposes tax assessment contracts to Payroll, Pricing, Accounting, and commerce | Optional source-specific tax-fact adapters for Product, Service, and Subscription |
+| Costing | QuantiFi, MajikMoney | Cost objects, cost pools, allocation policies, and cost history | Optional cost-source adapters for all three SDKs; Service has particularly rich labor/resource inputs |
+| Pricing | QuantiFi, MajikMoney | Price books, policy governance, analysis, and quote orchestration | Optional offer/quote adapters for all three SDKs; delegate offer-specific quote semantics to the source SDK |
+| Financial Modeling | QuantiFi, MajikMoney | Versioned models, assumptions, scenarios, and forecast runs; reads actuals and external assumptions | Optional planning-source adapters for all three SDKs |
+| Budget Management | QuantiFi, MajikMoney | Reads actuals from Accounting and forecasts from Modeling; owns approvals and constraints | Optional proposal inputs from all three SDKs; never changes approved budgets implicitly |
+| Cash & Runway | QuantiFi, MajikMoney | Reads actual cash/postings plus billing, payroll, funding, receivables/payables sources | Forecast adapters for all three SDKs; Subscription is especially useful; forecasts are not actual receipts |
+| Payroll | QuantiFi, MajikMoney | HR/time adapters; Tax calculation port; Accounting posting port | No direct dependency; service labor rates are not employee compensation |
+| KPI & Performance | QuantiFi, MajikMoney where needed | Read/metric adapters from all authorized engines and external systems | Optional metric/observation adapters for all three SDKs with explicit formula and measurement-basis mapping |
 
-The table describes integration ports and data needs, not direct imports between engine implementations.
+This table describes integration value and public ports, not mandatory direct package dependencies. The detailed source capabilities, responsibilities, mapping requirements, ownership rules, adapter groupings, and acceptance criteria are defined in [Commercial-Domain SDK Integration](./MAJIKAH_FINANCE_ENGINE_COMMERCIAL_INTEGRATIONS.md).
 
 ## 8. Integration contract rules
 
@@ -262,18 +266,20 @@ Universal architecture does not mean one generic formula or one rule set is corr
 
 ## 12. Proposed delivery order
 
-This is a sequencing outline, not an implementation task list. Detailed tasks and file-level plans follow design approval.
+This is a dependency-aware sequencing outline, not an implementation task list. The work can overlap where public contracts are stable. Commercial SDK adapters should be delivered as vertical slices alongside their first consumers rather than deferred until every engine exists.
 
-1. **Ecosystem foundation:** package conventions, minimal contracts inventory, tenant/audit/idempotency conventions, port/adaptor patterns, versioning, and shared test strategy.
-2. **Accounting ledger foundation:** chart of accounts, journal lifecycle, double-entry posting, balances, accounting periods, reversals, and audit trail.
-3. **Independent Tax Engine:** rule packs, effective dating, tax calculation workflows, traceability, and a first jurisdiction pack with explicit scope.
-4. **Costing and Pricing:** cost models, allocation, product/service price books, commercial rules, quotations, and optional tax integration.
-5. **Financial Modeling:** versioned model definitions, assumption sets, calculation graph, scenarios, forecast runs, and reproducibility.
-6. **Budget Management:** annual/period budgets, revisions, allocations, commitments, approvals, actual-versus-budget and forecast comparison.
-7. **Cash & Runway:** actual cash snapshots, scheduled inflows/outflows, burn, runway, reserve policies, funding scenarios, and connectors.
-8. **Payroll:** payroll profile, pay calendars/runs, earnings/deductions, tax integration, accounting posting, privacy/security controls, and scoped jurisdiction packs.
-9. **KPI & Performance:** versioned metric definitions, targets, source adapters, metric lineage, snapshots, and cross-engine scorecards.
-10. **Integrated suite and deployment adapters:** compose engines, orchestrate workflows, provide tenant/access APIs, user-facing applications, observability, and optional service deployments.
+1. **Ecosystem foundation:** package conventions, source/target port patterns, versioning, tenant/audit/idempotency metadata, provenance, contract tests, and source-status vocabulary. Inventory the public MajikProduct, MajikService, and MajikSubscription contracts; extract only repeated shared primitives.
+2. **Accounting + Tax:** build the general-ledger foundation and the independent Tax kernel/rule-pack architecture. These can proceed in parallel once the foundation and integration boundaries are agreed. Define transaction tax facts and posting contracts; never post from catalogue definitions or forecasts.
+3. **Costing + Financial Modeling:** develop enterprise cost objects/pools/allocations and versioned model/assumption/scenario foundations. Their core work can proceed in parallel. Add Product, Service, and Subscription cost-source and planning-source adapters as the target contracts stabilize.
+4. **Pricing + Payroll:** Pricing builds price governance and orchestration over offer-specific quote APIs after Costing and Tax ports are usable. Payroll develops its independent pay-run domain against Accounting and Tax ports; these streams can overlap. Payroll must not depend directly on the commercial catalogue SDKs.
+5. **Budget Management:** build budgets, versions, allocations, commitments, approvals, revisions, and variance analysis after Accounting actuals and Financial Modeling forecasts are available. Commercial forecasts and cost plans are proposal inputs, never budget authority.
+6. **Cash & Runway:** build actual cash snapshots, scheduled flows, burn, runway, reserves, and funding scenarios. Add commercial forecast sources alongside authoritative billing, payments, settlement, receivables/payables, Payroll, Accounting, and bank integrations.
+7. **KPI & Performance:** build versioned metrics, targets, observations, snapshots, and lineage after source semantics stabilize. Add Product, Service, and Subscription metric adapters with explicit formula, period, and denominator mapping.
+8. **Integrated suite and adapter packaging:** compose workflows, access control, APIs, UI, observability, and deployment adapters. Extract independently installable integration packages only when real consumers and release needs justify them.
+
+Accounting and Tax are independent; neither must be implemented as a submodule of the other. Costing and Financial Modeling can begin in parallel after foundation contracts. Pricing needs stable Costing and Tax ports for richer integrated workflows, while Payroll can proceed in parallel once Accounting and Tax contracts are stable. Budget follows Accounting and Modeling; Cash benefits from Accounting and Payroll; KPI is best built after source semantics are stable.
+
+See [Commercial-Domain SDK Integration](./MAJIKAH_FINANCE_ENGINE_COMMERCIAL_INTEGRATIONS.md) for the detailed adapter delivery strategy, source ownership, and integration acceptance criteria.
 
 Build a vertical slice and independently validated release for each engine before expanding its scope. Work can be parallelized only after shared contracts and interfaces are agreed.
 
