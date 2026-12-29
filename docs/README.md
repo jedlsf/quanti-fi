@@ -1,0 +1,28 @@
+# QuantiFi documentation
+
+Use this page to find the public documentation for QuantiFi.
+
+## Start here
+
+- [Installation Guide](../INSTALLATION_GUIDE.md) — install the package and run a first calculation.
+- [API Reference](../API_REFERENCE.md) — package entrypoints, public conventions, and error handling.
+- [Formula Catalogue](FORMULA_CATALOG.md) — detailed formula coverage and calculation notes.
+- [Examples](../examples/README.md) — runnable examples that compose several public domains.
+
+## Architecture and coverage
+
+- [Universal Mathematical SDK Architecture](architecture/UNIVERSAL_MATHEMATICAL_SDK.md) — shared layers, numerical policy, and dependency direction.
+- [Professional Coverage Matrix](architecture/PROFESSIONAL_COVERAGE_MATRIX.md) — current formula coverage and areas that remain partial or outside scope.
+
+## Research traceability
+
+The following references document the research basis used to assemble the formula catalogue. They are supporting references, not a promise that every referenced standard or source is implemented in full.
+
+- [Formula research notes](research/FORMULA_RESEARCH.md)
+- [Source register](research/SOURCE_REGISTER.md)
+
+## Project policies
+
+- [Security Policy](../SECURITY.md)
+- [Contributing Guide](../CONTRIBUTING.md)
+- [Repository instructions for coding agents](../AGENTS.md)

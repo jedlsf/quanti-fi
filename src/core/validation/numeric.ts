@@ -8,7 +8,7 @@ export function assertFinite(value: DecimalInput, field = "value"): QuantiFiDeci
     return toDecimal(value);
   } catch (cause) {
     if (cause instanceof QuantiFiError) {
-      throw new QuantiFiError(cause.code, `${field}: ${cause.message}`, { field, value: String(value) }, { cause });
+      throw new QuantiFiError(cause.code, `${field}: ${cause.message}`, { field }, { cause });
     }
     throw cause;
   }

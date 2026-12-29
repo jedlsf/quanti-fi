@@ -410,5 +410,6 @@ export class BasicFinance {
     return effectiveAnnualToContinuous(rate);
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

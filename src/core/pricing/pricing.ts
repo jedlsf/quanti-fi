@@ -296,5 +296,6 @@ export class Pricing {
     return decimalToMoney(reference.add(value.minus(reference).mul(capture)), input.referencePrice.currency.code);
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

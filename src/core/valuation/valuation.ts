@@ -342,5 +342,6 @@ export class Valuation {
     return moneyToDecimal(input.enterpriseValue).div(denominator);
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

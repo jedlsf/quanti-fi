@@ -501,5 +501,6 @@ export class Derivatives {
     return moneyToDecimal(input.floatingLegPresentValue).div(annuity);
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

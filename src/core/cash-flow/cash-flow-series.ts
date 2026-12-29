@@ -3,6 +3,8 @@ import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { decimalToMoney, moneyToDecimal } from "../numeric/money-adapter.js";
 import { assertSameCurrency } from "../validation/currency.js";
 import type { CashFlow, CashFlowTiming } from "../types/financial.js";
+import { createCashFlow } from "./cash-flow.js";
+import { assertArrayLength, MAX_COLLECTION_LENGTH } from "../validation/resource-limits.js";
 
 /** Immutable, single-currency cash-flow collection using one consistent timeline type. */
 export class CashFlowSeries {
@@ -13,6 +15,7 @@ export class CashFlowSeries {
   /** Timeline kind shared by every entry. */
   public readonly timeline: "period" | "date";
 
+  /** Creates the immutable series after its entries have been validated and ordered. */
   private constructor(
     entries: readonly CashFlow[],
     currencyCode: string,
@@ -30,22 +33,24 @@ export class CashFlowSeries {
    * @returns Immutable ordered series.
    */
   public static create(entries: readonly CashFlow[]): CashFlowSeries {
+    assertArrayLength(entries, "cash-flow entries", MAX_COLLECTION_LENGTH);
     if (entries.length === 0)
       throw new QuantiFiError(
         "EMPTY_COLLECTION",
         "Cash-flow series cannot be empty.",
       );
+    const snapshots = entries.map((entry) => createCashFlow(entry));
     const currencyCode = assertSameCurrency(
-      entries.map((entry) => entry.amount),
+      snapshots.map((entry) => entry.amount),
     );
-    const timeline = entries[0].timing.type;
-    if (entries.some((entry) => entry.timing.type !== timeline)) {
+    const timeline = snapshots[0].timing.type;
+    if (snapshots.some((entry) => entry.timing.type !== timeline)) {
       throw new QuantiFiError(
         "INVALID_ARGUMENT",
         "A cash-flow series cannot mix period and date timelines.",
       );
     }
-    const sorted = [...entries].sort((a, b) => {
+    const sorted = [...snapshots].sort((a, b) => {
       const left = a.timing as CashFlowTiming;
       const right = b.timing as CashFlowTiming;
       if (left.type === "period" && right.type === "period")

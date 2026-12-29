@@ -130,6 +130,7 @@ export interface DuPontAnalysisInput {
   readonly averageAssets: MajikMoney;
   readonly averageEquity: MajikMoney;
 }
+/** Three-factor DuPont decomposition showing margin, asset turnover, leverage, and ROE. */
 export interface DuPontAnalysisResult {
   readonly netProfitMargin: QuantiFiDecimalInstance;
   readonly totalAssetTurnover: QuantiFiDecimalInstance;

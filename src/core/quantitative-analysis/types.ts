@@ -106,6 +106,7 @@ export interface GoldenSectionMinimizationResult {
 
 /** Rolling descriptive-statistics window over equally spaced ordered observations. */
 export interface RollingStatisticsInput { readonly observations: readonly DecimalInput[]; readonly windowSize: number; readonly sample?: boolean; }
+/** Statistics for one rolling window, with inclusive start and end observation indices. */
 export interface RollingStatisticsWindow {
   readonly startIndex: number;
   readonly endIndex: number;
@@ -113,6 +114,7 @@ export interface RollingStatisticsWindow {
   readonly variance: QuantiFiDecimalInstance;
   readonly standardDeviation: QuantiFiDecimalInstance;
 }
+/** Ordered rolling-statistics windows generated from the observation series. */
 export interface RollingStatisticsResult { readonly windowSize: number; readonly sample: boolean; readonly windows: readonly RollingStatisticsWindow[]; }
 /** Lagged autocorrelation input for one equally spaced observation series. */
 export interface AutocorrelationInput { readonly observations: readonly DecimalInput[]; readonly lag: number; }

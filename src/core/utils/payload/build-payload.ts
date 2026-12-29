@@ -7,7 +7,7 @@ export function buildPayload<TKind extends string, TData>(input: {
   readonly version: number;
   readonly data: TData;
 }): PayloadEnvelope<TKind, TData> {
-  if (!/^[a-z][a-z0-9.-]*$/.test(input.kind)) {
+  if (typeof input.kind !== "string" || input.kind.length > 128 || !/^[a-z][a-z0-9.-]*$/.test(input.kind)) {
     throw new QuantiFiError("INVALID_PAYLOAD", "Payload kind must be a lower-case identifier.", { path: "kind" });
   }
   if (!Number.isSafeInteger(input.version) || input.version < 1) {

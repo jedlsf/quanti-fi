@@ -9,6 +9,7 @@ import { yearFraction } from "../dates/day-count.js";
 import { solveBisection } from "../solvers/root-finding.js";
 import { assertMoney, assertSameCurrency } from "../validation/currency.js";
 import { assertNonNegativeMoney } from "../financial/money-calculations.js";
+import { assertArrayLength, assertWorkWithinLimit, MAX_COLLECTION_LENGTH, MAX_FIXED_INCOME_WORK } from "../validation/resource-limits.js";
 import type {
   BondCashFlow, BondPriceInput, BondYieldInput, BondYieldResult, BondYieldSolveOptions,
   CouponAccrualInput, CreateDiscountCurveInput, DiscountCurve, DiscountCurveQuery,
@@ -38,7 +39,8 @@ function futureFlowsWithConvention(
   convention: BondPriceInput["dayCountConvention"],
 ): readonly { readonly time: QuantiFiDecimalInstance; readonly amount: QuantiFiDecimalInstance }[] {
   parseDateOnly(settlementDate);
-  if (!Array.isArray(cashFlows) || cashFlows.length === 0) {
+  assertArrayLength(cashFlows, "bond cashFlows", MAX_COLLECTION_LENGTH);
+  if (cashFlows.length === 0) {
     throw new QuantiFiError("EMPTY_COLLECTION", "cashFlows must contain at least one bond cash flow.");
   }
   const currency = assertSameCurrency(cashFlows.map((flow) => flow.amount));
@@ -58,6 +60,7 @@ function futureFlowsWithConvention(
 }
 
 function dirtyPriceDecimal(input: BondPriceInput): { readonly currency: string; readonly amount: QuantiFiDecimalInstance } {
+  assertArrayLength(input.cashFlows, "bond cashFlows", MAX_COLLECTION_LENGTH);
   const frequency = positiveFrequency(input.compoundingFrequency);
   const currency = assertSameCurrency(input.cashFlows.map((flow) => flow.amount));
   const flows = futureFlowsWithConvention(input.settlementDate, input.cashFlows, input.dayCountConvention);
@@ -69,6 +72,13 @@ function dirtyPriceDecimal(input: BondPriceInput): { readonly currency: string; 
 }
 
 function solveBondYield(input: BondYieldInput): BondYieldResult {
+  assertArrayLength(input.cashFlows, "bond cashFlows", MAX_COLLECTION_LENGTH);
+  const options: BondYieldSolveOptions = input.solver ?? {};
+  const maxIterations = options.maxIterations ?? 500;
+  if (!Number.isSafeInteger(maxIterations) || maxIterations < 1 || maxIterations > 100_000) {
+    throw new QuantiFiError("INVALID_ARGUMENT", "Yield solver maxIterations must be between 1 and 100000.");
+  }
+  assertWorkWithinLimit(input.cashFlows.length * maxIterations, MAX_FIXED_INCOME_WORK, "bond yield pricing");
   const frequency = positiveFrequency(input.compoundingFrequency);
   const market = assertMoney(input.marketPrice);
   const targetCurrency = market.currency.code;
@@ -92,16 +102,14 @@ function solveBondYield(input: BondYieldInput): BondYieldResult {
   const flows = futureFlowsWithConvention(input.settlementDate, input.cashFlows, input.dayCountConvention);
   const flowCurrency = assertSameCurrency(input.cashFlows.map((flow) => flow.amount));
   if (flowCurrency !== targetCurrency) throw new QuantiFiError("CURRENCY_MISMATCH", "Market price and bond cash flows must use the same currency.");
-  const options: BondYieldSolveOptions = input.solver ?? {};
   const lower = toDecimal(options.lowerYield ?? new QuantiFiDecimal(-frequency).add("0.00000001"));
   const upper = toDecimal(options.upperYield ?? 5);
   const tolerance = toDecimal(options.tolerance ?? "1e-12");
-  const maxIterations = options.maxIterations ?? 500;
   if (!lower.gt(-frequency) || !upper.gt(lower)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "Yield solver bounds must satisfy -compoundingFrequency < lowerYield < upperYield.");
   }
-  if (!tolerance.gt(0) || !Number.isSafeInteger(maxIterations) || maxIterations < 1) {
-    throw new QuantiFiError("INVALID_ARGUMENT", "Yield solver tolerance and maxIterations must be positive.");
+  if (!tolerance.gt(0)) {
+    throw new QuantiFiError("INVALID_ARGUMENT", "Yield solver tolerance must be positive.");
   }
   const priceAt = (rate: QuantiFiDecimalInstance): QuantiFiDecimalInstance => {
     const base = new QuantiFiDecimal(1).add(rate.div(frequency));
@@ -185,7 +193,8 @@ export class FixedIncome {
     const notional = assertNonNegativeMoney(input.notional, "notional");
     const rate = toDecimal(input.annualCouponRate);
     if (rate.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "annualCouponRate must be zero or greater.");
-    if (!Array.isArray(input.periods) || input.periods.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "periods must be non-empty.");
+    assertArrayLength(input.periods, "coupon periods", 10_000);
+    if (input.periods.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "periods must be non-empty.");
     let previousEnd: string | undefined;
     let previousPaymentDate: string | undefined;
     const flows = input.periods.map((period, index) => {
@@ -242,7 +251,10 @@ export class FixedIncome {
    */
   public static cleanPrice(input: BondPriceInput & { readonly accruedInterest: MajikMoney }): MajikMoney {
     const dirty = dirtyPriceDecimal(input);
-    assertSameCurrency([input.accruedInterest, ...input.cashFlows.map((flow) => flow.amount)]);
+    assertMoney(input.accruedInterest);
+    if (input.accruedInterest.currency.code !== dirty.currency) {
+      throw new QuantiFiError("CURRENCY_MISMATCH", "Accrued interest and bond cash flows must use the same currency.");
+    }
     const accrued = assertNonNegativeMoney(input.accruedInterest, "accruedInterest");
     return decimalToMoney(dirty.amount.minus(accrued), dirty.currency);
   }
@@ -282,10 +294,21 @@ export class FixedIncome {
    * Formula ID: FI.BOND.YTW. Sources: S20, S21, S22.
    */
   public static yieldToWorst(input: YieldToWorstInput): YieldToWorstResult {
-    if (!Array.isArray(input.scenarios) || input.scenarios.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "scenarios must be non-empty.");
+    assertArrayLength(input.scenarios, "redemption scenarios", 1_000);
+    if (input.scenarios.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "scenarios must be non-empty.");
+    const maxIterations = input.solver?.maxIterations ?? 500;
+    if (!Number.isSafeInteger(maxIterations) || maxIterations < 1 || maxIterations > 100_000) {
+      throw new QuantiFiError("INVALID_ARGUMENT", "Yield solver maxIterations must be between 1 and 100000.");
+    }
+    let totalCashFlows = 0;
+    for (const scenario of input.scenarios) {
+      assertArrayLength(scenario.cashFlows, "redemption scenario cashFlows", MAX_COLLECTION_LENGTH);
+      totalCashFlows += scenario.cashFlows.length;
+    }
+    assertWorkWithinLimit(totalCashFlows * maxIterations, MAX_FIXED_INCOME_WORK, "yield-to-worst pricing");
     const labels = new Set<string>();
     const results: BondYieldScenarioResult[] = input.scenarios.map((scenario) => {
-      if (!scenario.label.trim() || labels.has(scenario.label)) throw new QuantiFiError("INVALID_ARGUMENT", "Each redemption scenario needs a unique non-empty label.");
+      if (typeof scenario.label !== "string" || scenario.label.length > 256 || !scenario.label.trim() || labels.has(scenario.label)) throw new QuantiFiError("INVALID_ARGUMENT", "Each redemption scenario needs a unique non-empty label.");
       labels.add(scenario.label);
       const result = solveBondYield({ ...input, cashFlows: scenario.cashFlows });
       return Object.freeze({ label: scenario.label, result });
@@ -305,6 +328,7 @@ export class FixedIncome {
    * Formula IDs: FI.DURATION.MACAULAY, FI.DURATION.MODIFIED, FI.CONVEXITY.BOND. Sources: S20, S21.
    */
   public static riskMeasures(input: BondRiskInput): BondRiskResult {
+    assertArrayLength(input.cashFlows, "bond cashFlows", MAX_COLLECTION_LENGTH);
     const frequency = positiveFrequency(input.compoundingFrequency);
     const currency = assertSameCurrency(input.cashFlows.map((flow) => flow.amount));
     const flows = futureFlowsWithConvention(input.settlementDate, input.cashFlows, input.dayCountConvention);
@@ -347,7 +371,8 @@ export class FixedIncome {
     if (!["linear-zero-rate", "linear-discount-factor", "log-linear-discount-factor"].includes(input.interpolation)) {
       throw new QuantiFiError("INVALID_ARGUMENT", "Unsupported discount-curve interpolation.");
     }
-    if (!Array.isArray(input.nodes) || input.nodes.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "Discount curve requires at least one node.");
+    assertArrayLength(input.nodes, "discount curve nodes", 10_000);
+    if (input.nodes.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "Discount curve requires at least one node.");
     const nodes = input.nodes.map((node, index) => {
       const timeYears = toDecimal(node.timeYears);
       const discountFactor = toDecimal(node.discountFactor);
@@ -418,5 +443,6 @@ export class FixedIncome {
     });
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

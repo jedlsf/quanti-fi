@@ -3,6 +3,7 @@ import { parseDateOnly } from "../dates/financial-date.js";
 import { assertMoney, assertSameCurrency } from "../validation/currency.js";
 import { assertNonNegative } from "../validation/numeric.js";
 import { decimalToMoney, moneyToDecimal } from "../numeric/money-adapter.js";
+import { assertArrayLength } from "../validation/resource-limits.js";
 import type { DateOnly } from "../types/financial.js";
 import type {
   ProgressiveTaxBracket,
@@ -39,6 +40,10 @@ export function normalizeTaxJurisdiction(
       "Jurisdiction countryCode must be an uppercase ISO alpha-2 code.",
       { countryCode },
     );
+  }
+  if (value.subdivisions !== undefined) {
+    if (!Array.isArray(value.subdivisions)) throw new QuantiFiError("INVALID_TAX_RULE", "Jurisdiction subdivisions must be an array.");
+    assertArrayLength(value.subdivisions, "jurisdiction subdivisions", 1_000);
   }
   const subdivisions =
     value.subdivisions === undefined
@@ -91,6 +96,9 @@ export function normalizeTaxSource(
           { field },
         );
       }
+      if (item.length > 1_024) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Tax source metadata field exceeds 1024 characters.", {
+        field, maximum: 1_024,
+      });
       result[field] = item.trim();
     }
   }
@@ -106,7 +114,6 @@ function normalizeRate(value: string | number, field: string): string {
       field + " must be a finite, non-negative decimal fraction.",
       {
         field,
-        value: String(value),
       },
       { cause },
     );
@@ -155,7 +162,17 @@ export function normalizeTaxCalculation(
       },
     );
   }
-  if (!Array.isArray(input.brackets) || input.brackets.length === 0) {
+  if (!Array.isArray(input.brackets)) throw new QuantiFiError("INVALID_TAX_RULE", "A progressive calculation requires a bracket array.");
+  if (input.brackets.length > 1_000) {
+    assertArrayLength(input.brackets, "progressive tax brackets", 1_000);
+  }
+  for (let index = 0; index < input.brackets.length; index += 1) {
+    if (!Object.prototype.hasOwnProperty.call(input.brackets, index)) {
+      throw new QuantiFiError("INVALID_TAX_RULE", "Progressive tax brackets must not contain holes.", { index });
+    }
+  }
+  assertArrayLength(input.brackets, "progressive tax brackets", 1_000);
+  if (input.brackets.length === 0) {
     throw new QuantiFiError(
       "INVALID_TAX_RULE",
       "A progressive calculation requires at least one bracket.",
@@ -245,6 +262,9 @@ export function normalizeTaxRule(input: TaxRuleInput): TaxRule {
         { field },
       );
     }
+    if (input[field].length > 256) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Tax rule " + field + " exceeds 256 characters.", {
+      field, maximum: 256,
+    });
   }
   if (input.treatment !== undefined && !treatments.includes(input.treatment)) {
     throw new QuantiFiError("INVALID_TAX_RULE", "Unsupported tax treatment.", {
@@ -301,45 +321,47 @@ export function normalizeTaxRule(input: TaxRuleInput): TaxRule {
 export function assertTaxRuleVersionsDoNotOverlap(
   rules: readonly TaxRule[],
 ): void {
+  assertArrayLength(rules, "tax rules", 10_000);
   const byId = new Map<string, TaxRule[]>();
+  const versionsById = new Map<string, Set<string>>();
   for (const rule of rules) {
     const versions = byId.get(rule.id) ?? [];
-    if (versions.some((item) => item.version === rule.version)) {
-      throw new QuantiFiError(
-        "INVALID_TAX_RULE",
-        "A tax rule ID/version pair must be unique.",
-        {
-          ruleId: rule.id,
-          version: rule.version,
-        },
-      );
+    const seen = versionsById.get(rule.id) ?? new Set<string>();
+    if (seen.has(rule.version)) {
+      throw new QuantiFiError("INVALID_TAX_RULE", "A tax rule ID/version pair must be unique.", {
+        ruleId: rule.id, version: rule.version,
+      });
     }
+    seen.add(rule.version);
     versions.push(rule);
     byId.set(rule.id, versions);
+    versionsById.set(rule.id, seen);
   }
   const minDate = "0001-01-01";
   const maxDate = "9999-12-31";
   for (const [ruleId, versions] of byId) {
-    for (let i = 0; i < versions.length; i += 1) {
-      const a = versions[i];
-      const aStart = a.effectiveFrom ?? minDate;
-      const aEnd = a.effectiveTo ?? maxDate;
-      for (let j = i + 1; j < versions.length; j += 1) {
-        const b = versions[j];
-        const bStart = b.effectiveFrom ?? minDate;
-        const bEnd = b.effectiveTo ?? maxDate;
-        if (aStart <= bEnd && bStart <= aEnd) {
-          throw new QuantiFiError(
-            "INVALID_TAX_RULE",
-            "Effective windows for versions of the same tax rule must not overlap.",
-            {
-              ruleId,
-              firstVersion: a.version,
-              secondVersion: b.version,
-            },
-          );
-        }
+    // Sorting effective windows replaces the previous pairwise O(n²) scan.
+    const ordered = [...versions].sort((left, right) => {
+      const leftStart = left.effectiveFrom ?? minDate;
+      const rightStart = right.effectiveFrom ?? minDate;
+      if (leftStart !== rightStart) return leftStart < rightStart ? -1 : 1;
+      const leftEnd = left.effectiveTo ?? maxDate;
+      const rightEnd = right.effectiveTo ?? maxDate;
+      if (leftEnd !== rightEnd) return leftEnd > rightEnd ? -1 : 1;
+      return left.version.localeCompare(right.version);
+    });
+    let previousEnd: string | undefined;
+    let previousVersion: string | undefined;
+    for (const current of ordered) {
+      const currentStart = current.effectiveFrom ?? minDate;
+      const currentEnd = current.effectiveTo ?? maxDate;
+      if (previousEnd !== undefined && currentStart <= previousEnd) {
+        throw new QuantiFiError("INVALID_TAX_RULE", "Effective windows for versions of the same tax rule must not overlap.", {
+          ruleId, firstVersion: previousVersion, secondVersion: current.version,
+        });
       }
+      previousEnd = currentEnd;
+      previousVersion = current.version;
     }
   }
 }

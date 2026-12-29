@@ -89,6 +89,7 @@ export interface BrinsonFachlerSectorInput {
   readonly portfolioReturn: DecimalInput;
   readonly benchmarkReturn: DecimalInput;
 }
+/** Attribution effects calculated for one sector. */
 export interface BrinsonFachlerSectorResult {
   readonly sector: string;
   readonly allocationEffect: QuantiFiDecimalInstance;
@@ -96,7 +97,9 @@ export interface BrinsonFachlerSectorResult {
   readonly interactionEffect: QuantiFiDecimalInstance;
   readonly totalEffect: QuantiFiDecimalInstance;
 }
+/** Collection of sector inputs used for one-period Brinson-Fachler attribution. */
 export interface BrinsonFachlerAttributionInput { readonly sectors: readonly BrinsonFachlerSectorInput[]; }
+/** Portfolio-level Brinson-Fachler effects and the attribution reconciliation. */
 export interface BrinsonFachlerAttributionResult {
   readonly portfolioReturn: QuantiFiDecimalInstance;
   readonly benchmarkReturn: QuantiFiDecimalInstance;

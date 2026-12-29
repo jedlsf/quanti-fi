@@ -307,5 +307,6 @@ export class Accounting {
   /** Separate IAS 12 temporary-difference deferred tax balances; no recognition or offsetting policy is inferred. Formula ID: ACC.DEFERRED_TAX.IAS12.TEMPORARY_DIFFERENCE. Source: S54. */
   public static deferredTaxBalances(input: import("./types.js").DeferredTaxBalancesInput): import("./types.js").DeferredTaxBalancesResult { return calculateDeferredTaxBalances(input); }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

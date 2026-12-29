@@ -3,6 +3,18 @@ import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 
 const MAX_SEQUENCE_LENGTH = 100_000;
+const MAX_BIGINT_BITS = 16_384;
+const MAX_BIGINT_MAGNITUDE = (1n << BigInt(MAX_BIGINT_BITS)) - 1n;
+
+function assertBigIntInput(value: bigint, field: string): void {
+  if (typeof value !== "bigint") throw new QuantiFiError("INVALID_ARGUMENT", field + " must be a bigint.", { field });
+  const magnitude = value < 0n ? -value : value;
+  if (magnitude > MAX_BIGINT_MAGNITUDE) {
+    throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", field + " exceeds the supported bigint bit length.", {
+      field, maximumBits: MAX_BIGINT_BITS,
+    });
+  }
+}
 
 /** Returns the signed remainder after truncating the quotient toward zero. */
 export function remainder(dividend: DecimalInput, divisor: DecimalInput): QuantiFiDecimalInstance {
@@ -25,6 +37,8 @@ export function euclideanModulo(value: DecimalInput, modulus: DecimalInput): Qua
 
 /** Computes the greatest common divisor of two integers as a non-negative bigint. */
 export function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+  assertBigIntInput(left, "left");
+  assertBigIntInput(right, "right");
   let a = left < 0n ? -left : left;
   let b = right < 0n ? -right : right;
   while (b !== 0n) [a, b] = [b, a % b];
@@ -33,14 +47,19 @@ export function greatestCommonDivisor(left: bigint, right: bigint): bigint {
 
 /** Computes the least common multiple of two integers as a non-negative bigint. */
 export function leastCommonMultiple(left: bigint, right: bigint): bigint {
+  assertBigIntInput(left, "left");
+  assertBigIntInput(right, "right");
   if (left === 0n || right === 0n) return 0n;
   const gcd = greatestCommonDivisor(left, right);
   const product = (left / gcd) * right;
+  assertBigIntInput(product, "least common multiple");
   return product < 0n ? -product : product;
 }
 
 /** Tests exact integer divisibility; a zero divisor is undefined and rejected. */
 export function isDivisibleBy(dividend: bigint, divisor: bigint): boolean {
+  assertBigIntInput(dividend, "dividend");
+  assertBigIntInput(divisor, "divisor");
   if (divisor === 0n) throw new QuantiFiError("DIVISION_BY_ZERO", "Divisibility divisor must not be zero.");
   return dividend % divisor === 0n;
 }
@@ -52,6 +71,9 @@ function normalizeBigIntModulo(value: bigint, modulus: bigint): bigint {
 
 /** Computes base^exponent modulo modulus by repeated squaring using exact bigint arithmetic. */
 export function modularExponentiation(base: bigint, exponent: bigint, modulus: bigint): bigint {
+  assertBigIntInput(base, "base");
+  assertBigIntInput(exponent, "exponent");
+  assertBigIntInput(modulus, "modulus");
   if (exponent < 0n) throw new QuantiFiError("INVALID_ARGUMENT", "Modular exponent must be non-negative.");
   if (modulus <= 0n) throw new QuantiFiError("INVALID_ARGUMENT", "Modulus must be strictly positive.");
   let factor = normalizeBigIntModulo(base, modulus);
@@ -67,6 +89,9 @@ export function modularExponentiation(base: bigint, exponent: bigint, modulus: b
 
 /** Tests the congruence relation a ≡ b (mod m) for a positive integer modulus. */
 export function isCongruent(left: bigint, right: bigint, modulus: bigint): boolean {
+  assertBigIntInput(left, "left");
+  assertBigIntInput(right, "right");
+  assertBigIntInput(modulus, "modulus");
   if (modulus <= 0n) throw new QuantiFiError("INVALID_ARGUMENT", "Modulus must be strictly positive.");
   return normalizeBigIntModulo(left, modulus) === normalizeBigIntModulo(right, modulus);
 }

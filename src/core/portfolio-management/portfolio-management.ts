@@ -2,6 +2,10 @@ import { QuantiFiDecimal, type QuantiFiDecimalInstance } from "../numeric/decima
 import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { covariance, correlation, standardDeviation } from "../statistics/statistics.js";
+import {
+  assertArrayLength, assertWorkWithinLimit, MAX_COLLECTION_LENGTH, MAX_FRONTIER_LEVELS,
+  MAX_PORTFOLIO_ASSETS, MAX_PORTFOLIO_SERIES_CELLS, MAX_PORTFOLIO_WORK,
+} from "../validation/resource-limits.js";
 import type {
   AssetReturnSeriesInput,
   ExpectedPortfolioReturnInput,
@@ -18,10 +22,27 @@ import type {
 
 const WEIGHT_TOLERANCE = new QuantiFiDecimal("1e-18");
 
-function assertWeights(weights: readonly DecimalInput[], expectedLength?: number): QuantiFiDecimalInstance[] {
-  if (!Array.isArray(weights) || weights.length === 0 || (expectedLength !== undefined && weights.length !== expectedLength)) {
-    throw new QuantiFiError("INVALID_ARGUMENT", "weights must be a non-empty vector matching the asset count.");
+function assertAssetReturnSeries(input: readonly (readonly DecimalInput[])[]): number {
+  assertArrayLength(input, "assetReturnSeries", MAX_PORTFOLIO_ASSETS);
+  if (input.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one asset return series is required.");
+  assertArrayLength(input[0], "asset return observations", MAX_COLLECTION_LENGTH);
+  const periods = input[0].length;
+  if (periods === 0) throw new QuantiFiError("INVALID_ARGUMENT", "Asset return series must have equal non-zero lengths.");
+  for (const series of input) {
+    assertArrayLength(series, "asset return observations", MAX_COLLECTION_LENGTH);
+    if (series.length !== periods) throw new QuantiFiError("INVALID_ARGUMENT", "Asset return series must have equal non-zero lengths.");
   }
+  assertWorkWithinLimit(input.length * periods, MAX_PORTFOLIO_SERIES_CELLS, "portfolio return-series input");
+  return periods;
+}
+
+function assertPortfolioCovarianceWork(assetCount: number, periods: number): void {
+  assertWorkWithinLimit(assetCount * assetCount * periods, MAX_PORTFOLIO_WORK, "portfolio covariance estimation");
+}
+
+function assertWeights(weights: readonly DecimalInput[], expectedLength?: number): QuantiFiDecimalInstance[] {
+  assertArrayLength(weights, "portfolio weights", MAX_PORTFOLIO_ASSETS, 1);
+  if (expectedLength !== undefined && weights.length !== expectedLength) throw new QuantiFiError("INVALID_ARGUMENT", "weights must match the asset count.");
   const values = weights.map(toDecimal);
   const total = values.reduce((sum, value) => sum.add(value), new QuantiFiDecimal(0));
   if (total.minus(1).abs().gt(WEIGHT_TOLERANCE)) throw new QuantiFiError("INVALID_ARGUMENT", "Portfolio weights must sum to one.", { total: total.toString() });
@@ -33,7 +54,10 @@ function dot(left: readonly QuantiFiDecimalInstance[], right: readonly QuantiFiD
 }
 
 function assertCovarianceMatrix(input: readonly (readonly DecimalInput[])[], size?: number): QuantiFiDecimalInstance[][] {
-  if (!Array.isArray(input) || input.length === 0 || (size !== undefined && input.length !== size) || input.some((row) => !Array.isArray(row) || row.length !== input.length)) {
+  assertArrayLength(input, "covariance matrix rows", MAX_PORTFOLIO_ASSETS);
+  if (input.length === 0) throw new QuantiFiError("INVALID_MATRIX", "Covariance matrix must be non-empty and square and must match the asset count.");
+  for (const row of input) assertArrayLength(row, "covariance matrix row", MAX_PORTFOLIO_ASSETS);
+  if ((size !== undefined && input.length !== size) || input.some((row) => row.length !== input.length)) {
     throw new QuantiFiError("INVALID_MATRIX", "Covariance matrix must be non-empty and square and must match the asset count.");
   }
   const matrix = input.map((row) => row.map(toDecimal));
@@ -115,12 +139,14 @@ function projectBoundedSimplex(
 }
 
 function solveMeanVariance(input: MeanVarianceOptimizationInput, riskAversionInput?: DecimalInput): MeanVarianceOptimizationResult {
+  assertArrayLength(input.expectedAssetReturns, "expectedAssetReturns", MAX_PORTFOLIO_ASSETS);
+  if (input.expectedAssetReturns.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one asset is required.");
   const expectedReturns = input.expectedAssetReturns.map(toDecimal);
-  if (expectedReturns.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one asset is required.");
   const covarianceMatrix = assertCovarianceMatrix(input.covarianceMatrix, expectedReturns.length);
   const riskAversion = toDecimal(riskAversionInput ?? 0);
   if (riskAversion.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "riskAversion must be non-negative.");
   const bounds = input.weightBounds;
+  if (bounds !== undefined) assertArrayLength(bounds, "weightBounds", MAX_PORTFOLIO_ASSETS);
   if (bounds !== undefined && bounds.length !== expectedReturns.length) throw new QuantiFiError("INVALID_ARGUMENT", "weightBounds must contain one bound per asset.");
   const lower = expectedReturns.map((_, index) => toDecimal(bounds?.[index]?.minimum ?? 0));
   const upper = expectedReturns.map((_, index) => toDecimal(bounds?.[index]?.maximum ?? 1));
@@ -134,6 +160,7 @@ function solveMeanVariance(input: MeanVarianceOptimizationInput, riskAversionInp
   if (!tolerance.gt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "tolerance must be positive.");
   const maxIterations = input.maxIterations ?? 20_000;
   if (!Number.isSafeInteger(maxIterations) || maxIterations < 1 || maxIterations > 100_000) throw new QuantiFiError("INVALID_ARGUMENT", "maxIterations must be an integer between 1 and 100000.");
+  assertWorkWithinLimit(expectedReturns.length * expectedReturns.length * maxIterations, MAX_PORTFOLIO_WORK, "mean-variance optimization");
 
   const lipschitzBound = covarianceMatrix.reduce((maximum, row) => {
     const rowSum = row.reduce((sum, value) => sum.add(value.abs()), new QuantiFiDecimal(0));
@@ -178,11 +205,10 @@ export class PortfolioManagement {
    * Formula ID: PORT.RETURN.WEIGHTED. Sources: S18, S32.
    */
   public static portfolioReturnSeries(input: PortfolioReturnSeriesInput): readonly QuantiFiDecimalInstance[] {
+    assertArrayLength(input.assetReturnSeries, "assetReturnSeries", MAX_PORTFOLIO_ASSETS);
     const assetCount = input.assetReturnSeries.length;
     const weights = assertWeights(input.weights, assetCount);
-    if (assetCount === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one asset return series is required.");
-    const periods = input.assetReturnSeries[0]?.length ?? 0;
-    if (periods === 0 || input.assetReturnSeries.some((series) => series.length !== periods)) throw new QuantiFiError("INVALID_ARGUMENT", "Asset return series must have equal non-zero lengths.");
+    const periods = assertAssetReturnSeries(input.assetReturnSeries);
     const returns = input.assetReturnSeries.map((series) => series.map(toDecimal));
     return Object.freeze(Array.from({ length: periods }, (_, period) =>
       returns.reduce((sum, series, asset) => sum.add(weights[asset].mul(series[period])), new QuantiFiDecimal(0)),
@@ -194,6 +220,7 @@ export class PortfolioManagement {
    * Formula ID: PORT.RETURN.EXPECTED. Sources: S18, S32.
    */
   public static expectedPortfolioReturn(input: ExpectedPortfolioReturnInput): QuantiFiDecimalInstance {
+    assertArrayLength(input.expectedAssetReturns, "expectedAssetReturns", MAX_PORTFOLIO_ASSETS);
     const expectedReturns = input.expectedAssetReturns.map(toDecimal);
     return dot(assertWeights(input.weights, expectedReturns.length), expectedReturns);
   }
@@ -219,20 +246,20 @@ export class PortfolioManagement {
    * @param input One return series per asset; sample estimation is the default.
    */
   public static covarianceMatrix(input: AssetReturnSeriesInput): readonly (readonly QuantiFiDecimalInstance[])[] {
-    if (!Array.isArray(input.assetReturnSeries) || input.assetReturnSeries.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one asset return series is required.");
+    const count = assertAssetReturnSeries(input.assetReturnSeries);
+    if (count < (input.sample === false ? 1 : 2)) throw new QuantiFiError("INVALID_ARGUMENT", "Asset return series must have enough observations for the selected estimator.");
+    assertPortfolioCovarianceWork(input.assetReturnSeries.length, count);
     const observations = input.assetReturnSeries.map((series) => series.map(toDecimal));
-    const count = observations[0].length;
-    if (count < (input.sample === false ? 1 : 2) || observations.some((series) => series.length !== count)) throw new QuantiFiError("INVALID_ARGUMENT", "Asset return series must have equal lengths and enough observations for the selected estimator.");
     const matrix = observations.map((left) => observations.map((right) => covariance(left, right, input.sample !== false)));
     return Object.freeze(matrix.map((row) => Object.freeze(row)));
   }
 
   /** Estimates the Pearson correlation matrix from aligned asset return observations. Formula ID: PORT.CORRELATION.MATRIX. */
   public static correlationMatrix(input: AssetReturnSeriesInput): readonly (readonly QuantiFiDecimalInstance[])[] {
-    if (!Array.isArray(input.assetReturnSeries) || input.assetReturnSeries.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one asset return series is required.");
+    const count = assertAssetReturnSeries(input.assetReturnSeries);
+    if (count < 2) throw new QuantiFiError("INVALID_ARGUMENT", "Asset return series must have at least two observations.");
+    assertPortfolioCovarianceWork(input.assetReturnSeries.length, count);
     const observations = input.assetReturnSeries.map((series) => series.map(toDecimal));
-    const count = observations[0].length;
-    if (count < 2 || observations.some((series) => series.length !== count)) throw new QuantiFiError("INVALID_ARGUMENT", "Asset return series must have equal lengths and at least two observations.");
     const matrix = observations.map((left) => observations.map((right) => correlation(left, right)));
     return Object.freeze(matrix.map((row) => Object.freeze(row)));
   }
@@ -242,14 +269,18 @@ export class PortfolioManagement {
    * Formula ID: PORT.TRACKING_ERROR. Sources: S33, S36.
    */
   public static trackingError(input: TrackingErrorInput): QuantiFiDecimalInstance {
-    if (input.portfolioReturns.length !== input.benchmarkReturns.length || input.portfolioReturns.length < 2) throw new QuantiFiError("INVALID_ARGUMENT", "Tracking error requires at least two aligned portfolio and benchmark returns.");
+    assertArrayLength(input.portfolioReturns, "portfolioReturns", MAX_COLLECTION_LENGTH, 2);
+    assertArrayLength(input.benchmarkReturns, "benchmarkReturns", MAX_COLLECTION_LENGTH, 2);
+    if (input.portfolioReturns.length !== input.benchmarkReturns.length) throw new QuantiFiError("INVALID_ARGUMENT", "Tracking error requires at least two aligned portfolio and benchmark returns.");
     const active = input.portfolioReturns.map((value, index) => toDecimal(value).minus(toDecimal(input.benchmarkReturns[index])));
     return standardDeviation(active, true);
   }
 
   /** Calculates portfolio beta from sample covariance divided by sample benchmark variance. Formula ID: PORT.BETA. Source: S34. */
   public static portfolioBeta(input: PortfolioBetaInput): QuantiFiDecimalInstance {
-    if (input.portfolioReturns.length !== input.benchmarkReturns.length || input.portfolioReturns.length < 2) throw new QuantiFiError("INVALID_ARGUMENT", "Portfolio beta requires at least two aligned returns.");
+    assertArrayLength(input.portfolioReturns, "portfolioReturns", MAX_COLLECTION_LENGTH, 2);
+    assertArrayLength(input.benchmarkReturns, "benchmarkReturns", MAX_COLLECTION_LENGTH, 2);
+    if (input.portfolioReturns.length !== input.benchmarkReturns.length) throw new QuantiFiError("INVALID_ARGUMENT", "Portfolio beta requires at least two aligned returns.");
     const portfolio = input.portfolioReturns.map(toDecimal);
     const benchmark = input.benchmarkReturns.map(toDecimal);
     const benchmarkVariance = covariance(benchmark, benchmark, true);
@@ -289,6 +320,7 @@ export class PortfolioManagement {
     readonly assetVolatilities: readonly DecimalInput[];
     readonly portfolioVolatility: DecimalInput;
   }): QuantiFiDecimalInstance {
+    assertArrayLength(input.assetVolatilities, "assetVolatilities", MAX_PORTFOLIO_ASSETS);
     const weights = assertWeights(input.weights, input.assetVolatilities.length);
     const volatilities = input.assetVolatilities.map(toDecimal);
     if (weights.some((weight) => weight.lt(0)) || volatilities.some((value) => value.lt(0))) throw new QuantiFiError("INVALID_ARGUMENT", "Diversification ratio requires non-negative long-only weights and asset volatilities.");
@@ -312,7 +344,11 @@ export class PortfolioManagement {
    * @remarks This is a deterministic, bounded sample of constrained utility optima, not an exhaustive continuous frontier.
    */
   public static meanVarianceFrontier(input: MeanVarianceFrontierInput): readonly MeanVarianceFrontierPoint[] {
-    if (!Array.isArray(input.riskAversionLevels) || input.riskAversionLevels.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one risk-aversion level is required.");
+    assertArrayLength(input.riskAversionLevels, "riskAversionLevels", MAX_FRONTIER_LEVELS);
+    if (input.riskAversionLevels.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one risk-aversion level is required.");
+    assertArrayLength(input.expectedAssetReturns, "expectedAssetReturns", MAX_PORTFOLIO_ASSETS);
+    const iterations = input.maxIterations ?? 20_000;
+    assertWorkWithinLimit(input.riskAversionLevels.length * input.expectedAssetReturns.length * input.expectedAssetReturns.length * iterations, MAX_PORTFOLIO_WORK, "mean-variance frontier");
     return Object.freeze(input.riskAversionLevels.map((level) => {
       const riskAversion = toDecimal(level);
       if (riskAversion.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "risk-aversion levels must be non-negative.");
@@ -323,7 +359,8 @@ export class PortfolioManagement {
 
   /** Calculates single-period Brinson-Fachler allocation, selection and interaction effects. Formula ID: PORT.ATTRIBUTION.BRINSON_FACHLER. Source: S55. */
   public static brinsonFachlerAttribution(input: import("./types.js").BrinsonFachlerAttributionInput): import("./types.js").BrinsonFachlerAttributionResult {
-    if (!Array.isArray(input.sectors) || input.sectors.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one attribution sector is required.");
+    assertArrayLength(input.sectors, "attribution sectors", 10_000);
+    if (input.sectors.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one attribution sector is required.");
     const names = new Set<string>();
     let portfolioWeightTotal = new QuantiFiDecimal(0), benchmarkWeightTotal = new QuantiFiDecimal(0), portfolioReturn = new QuantiFiDecimal(0), benchmarkReturn = new QuantiFiDecimal(0);
     const rows = input.sectors.map((sector) => {

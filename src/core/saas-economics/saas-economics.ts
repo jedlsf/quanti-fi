@@ -5,6 +5,7 @@ import type { DecimalInput } from "../numeric/decimal-input.js";
 import { decimalToMoney, moneyToDecimal } from "../numeric/money-adapter.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { assertSameCurrency } from "../validation/currency.js";
+import { assertArrayLength, MAX_COLLECTION_LENGTH } from "../validation/resource-limits.js";
 import { assertNonNegativeMoney, sumMoney } from "../financial/money-calculations.js";
 import type {
   AnnualRecurringContractValueInput, ArrFromMrrInput, AverageRevenuePerAccountInput,
@@ -40,6 +41,7 @@ function positive(
 
 /** Sums non-negative same-currency money values without intermediate rounding. */
 function sumValues(values: readonly MajikMoney[], field: string): { readonly currency: string; readonly amount: QuantiFiDecimalInstance } {
+  assertArrayLength(values, field, MAX_COLLECTION_LENGTH);
   const total = sumMoney(values, field);
   for (const [index, value] of values.entries()) assertNonNegativeMoney(value, field + "[" + index + "]");
   return total;
@@ -70,7 +72,8 @@ export class SaaSEconomics {
    * @remarks Inputs are already classified: taxes, one-time fees, and variable usage charges are excluded unless the caller intentionally included them.
    */
   public static monthlyRecurringRevenue(input: MonthlyRecurringRevenueInput): MonthlyRecurringRevenueResult {
-    if (!Array.isArray(input.items) || input.items.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one active recurring item is required.");
+    assertArrayLength(input.items, "recurring items", MAX_COLLECTION_LENGTH);
+    if (input.items.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one active recurring item is required.");
     if (input.basis !== "net-of-recurring-discounts" && input.basis !== "pre-discount-recurring") throw new QuantiFiError("INVALID_ARGUMENT", "An explicit SaaS recurring revenue basis is required.");
     const values = input.items.map((item) => item.recurringAmount);
     const currency = assertSameCurrency(values);
@@ -122,7 +125,8 @@ export class SaaSEconomics {
    * @returns MRR at each period end and the final run-rate balance.
    */
   public static subscriptionRevenueForecast(input: SubscriptionRevenueForecastInput): SubscriptionRevenueForecastResult {
-    if (!Array.isArray(input.periods) || input.periods.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one MRR forecast period is required.");
+    assertArrayLength(input.periods, "MRR forecast periods", MAX_COLLECTION_LENGTH);
+    if (input.periods.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one MRR forecast period is required.");
     assertNonNegativeMoney(input.startingMrr, "startingMrr");
     let balance = input.startingMrr;
     let previous = 0;
@@ -240,7 +244,8 @@ export class SaaSEconomics {
    */
   public static cohortRetention(input: CohortRetentionInput): CohortRetentionResult {
     const size = positive(input.cohortSize, "cohortSize");
-    if (!Array.isArray(input.periods) || input.periods.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one cohort observation is required.");
+    assertArrayLength(input.periods, "cohort retention periods", MAX_COLLECTION_LENGTH);
+    if (input.periods.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one cohort observation is required.");
     let previous = 0;
     const points: CohortRetentionPoint[] = input.periods.map((item) => {
       if (!Number.isSafeInteger(item.period) || item.period <= previous) throw new QuantiFiError("INVALID_PERIOD", "Cohort periods must be positive and strictly increasing.");
@@ -286,7 +291,8 @@ export class SaaSEconomics {
    * @returns Sum of survival-weighted discounted contribution per acquired customer.
    */
   public static discountedCohortLifetimeValue(input: DiscountedCohortLifetimeValueInput): MajikMoney {
-    if (!Array.isArray(input.periods) || input.periods.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one cohort contribution period is required.");
+    assertArrayLength(input.periods, "cohort contribution periods", MAX_COLLECTION_LENGTH);
+    if (input.periods.length === 0) throw new QuantiFiError("EMPTY_COLLECTION", "At least one cohort contribution period is required.");
     const discount = toDecimal(input.discountRatePerPeriod);
     if (discount.lt(0)) throw new QuantiFiError("INVALID_ARGUMENT", "discountRatePerPeriod must be zero or greater.");
     const currency = assertSameCurrency(input.periods.map((period) => period.contributionPerActiveCustomer));
@@ -318,5 +324,6 @@ export class SaaSEconomics {
     return cac.div(contribution);
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

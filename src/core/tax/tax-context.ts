@@ -18,6 +18,7 @@ export class TaxContext {
   /** Optional default date used only when an application does not supply a date. */
   public readonly defaultEffectiveDate?: DateOnly;
 
+  /** Stores the immutable rule-selection defaults supplied by the caller. */
   private constructor(input: TaxContextInput) {
     this.profile = input.profile;
     if (input.defaultEffectiveDate !== undefined) {

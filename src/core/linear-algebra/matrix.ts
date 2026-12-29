@@ -2,21 +2,39 @@ import { QuantiFiDecimal } from "../numeric/decimal-context.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
 import type { QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
+import {
+  assertArrayLength,
+  MAX_COLLECTION_LENGTH,
+  MAX_MATRIX_DIMENSION,
+  MAX_MATRIX_ELEMENTS,
+} from "../validation/resource-limits.js";
 
 /** Rectangular matrix input; values are normalized to QuantiFi Decimal. */
 export type MatrixInput = readonly (readonly DecimalInput[])[];
 
 /** Validates and normalizes a non-empty rectangular matrix. */
 export function matrixFrom(input: MatrixInput): QuantiFiDecimalInstance[][] {
-  if (input.length === 0 || input[0].length === 0) throw new QuantiFiError("INVALID_MATRIX", "Matrix must have at least one row and one column.");
+  assertArrayLength(input, "matrix rows", MAX_MATRIX_DIMENSION);
+  if (input.length === 0) throw new QuantiFiError("INVALID_MATRIX", "Matrix must have at least one row and one column.");
+  assertArrayLength(input[0], "matrix columns", MAX_MATRIX_DIMENSION);
+  if (input[0].length === 0) throw new QuantiFiError("INVALID_MATRIX", "Matrix must have at least one row and one column.");
   const columns = input[0].length;
-  if (input.some((row) => row.length !== columns)) throw new QuantiFiError("INVALID_MATRIX", "Matrix rows must have equal lengths.");
+  if (input.length * columns > MAX_MATRIX_ELEMENTS) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Matrix exceeds the supported element count.", {
+    maximumElements: MAX_MATRIX_ELEMENTS,
+  });
+  for (const row of input) {
+    assertArrayLength(row, "matrix row", MAX_MATRIX_DIMENSION);
+    if (row.length !== columns) throw new QuantiFiError("INVALID_MATRIX", "Matrix rows must have equal lengths.");
+  }
   return input.map((row) => row.map(toDecimal));
 }
 
 /** Creates an identity matrix of a specified positive size. */
 export function identityMatrix(size: number): QuantiFiDecimalInstance[][] {
   if (!Number.isSafeInteger(size) || size <= 0) throw new QuantiFiError("INVALID_MATRIX", "Identity matrix size must be a positive safe integer.");
+  if (size > MAX_MATRIX_DIMENSION) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Identity matrix dimension exceeds the supported limit.", {
+    maximum: MAX_MATRIX_DIMENSION, actual: size,
+  });
   return Array.from({ length: size }, (_, row) =>
     Array.from({ length: size }, (_, column) => new QuantiFiDecimal(row === column ? 1 : 0)));
 }
@@ -102,6 +120,7 @@ export function inverseMatrix(input: MatrixInput): QuantiFiDecimalInstance[][] {
 export function solveLinearSystem(matrix: MatrixInput, vector: readonly DecimalInput[]): QuantiFiDecimalInstance[] {
   const coefficients = matrixFrom(matrix);
   const size = coefficients.length;
+  assertArrayLength(vector, "linear system vector", MAX_MATRIX_DIMENSION);
   if (coefficients.some((row) => row.length !== size) || vector.length !== size) {
     throw new QuantiFiError("INVALID_MATRIX", "Linear system requires a square matrix and a matching vector.");
   }
@@ -160,7 +179,8 @@ export function solveLinearSystem(matrix: MatrixInput, vector: readonly DecimalI
 
 
 function vectorValues(input: readonly DecimalInput[]): QuantiFiDecimalInstance[] {
-  if (!Array.isArray(input) || input.length === 0) throw new QuantiFiError("INVALID_ARGUMENT", "Vector must contain at least one value.");
+  assertArrayLength(input, "vector", MAX_COLLECTION_LENGTH);
+  if (input.length === 0) throw new QuantiFiError("INVALID_ARGUMENT", "Vector must contain at least one value.");
   return input.map(toDecimal);
 }
 

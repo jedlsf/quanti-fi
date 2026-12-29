@@ -38,6 +38,12 @@ import * as Combinatorics from "./core/combinatorics/index.js";
 import * as NumberTheory from "./core/number-theory/index.js";
 import * as Geometry from "./core/geometry/index.js";
 import * as Trigonometry from "./core/trigonometry/index.js";
+/**
+ * Static entry point for QuantiFi's financial domains and reusable mathematical foundations.
+ *
+ * Each readonly member references a documented public namespace. Use the domain or foundation
+ * classes directly when you prefer named imports instead of this combined façade.
+ */
 export class QuantiFi {
   /** Read-only BasicFinance domain façade reference. */
   public static readonly BasicFinance = BasicFinance;
@@ -121,5 +127,6 @@ export class QuantiFi {
   public static readonly TaxProfile = TaxProfile;
   /** Read-only immutable context placeholder reference. */
   public static readonly TaxContext = TaxContext;
+  /** Prevents instances; access the calculation namespaces through the class itself. */
   private constructor() {}
 }
