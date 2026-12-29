@@ -107,6 +107,31 @@ npm run check
 
 The complete check runs TypeScript validation, unit and integration tests, a build, package-export verification, dependency-direction verification, and the runnable examples. See [Contributing](CONTRIBUTING.md).
 
+## Contributing
+
+Contributions are welcome. Start with [CONTRIBUTING.md](./CONTRIBUTING.md) for the development setup and pull-request process. Please report security vulnerabilities using the private process in [SECURITY.md](./SECURITY.md), not a public issue.
+
+---
+
 ## License
 
 QuantiFi is distributed under the [Apache License 2.0](LICENSE).
+
+---
+
+## Author
+
+Developed by **Josef Elijah Fabian (Zelijah)** | [Majikah Solutions OPC](https://majikah.solutions/about)
+
+- **Developer**: [Josef Elijah Fabian](https://github.com/jedlsf)
+- **GitHub**: [https://github.com/jedlsf](https://github.com/jedlsf)
+- **Project Repository**: [https://github.com/jedlsf/quanti-fi](https://github.com/jedlsf/quanti-fi)
+
+---
+
+## Contact
+
+- **Business Email**: [business@majikah.solutions](mailto:business@majikah.solutions)
+- **Official Website**: [https://www.thezelijah.world](https://www.thezelijah.world)
+- **Majikah Ecosystem**: [https://majikah.solutions](https://majikah.solutions)
+
