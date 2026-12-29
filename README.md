@@ -14,6 +14,10 @@
 
 QuantiFi is designed as a calculation library. It works with the inputs and assumptions supplied by your application; it does not manage business records, fetch market data, or choose financial policy for you.
 
+[![Click here for the full API reference](https://img.shields.io/badge/Click_here_for_the_full_API_reference-EA7F05?style=for-the-badge)](./API_REFERENCE.md)
+
+---
+
 ## Install
 
 Requires Node.js `^22.12.0 || ^24.0.0 || >=26.0.0`.
