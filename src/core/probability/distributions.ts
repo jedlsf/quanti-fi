@@ -6,6 +6,7 @@ import { assertNonNegative } from "../validation/numeric.js";
 import { toDecimal, type DecimalInput } from "../numeric/decimal-input.js";
 import { solveBisection } from "../solvers/root-finding.js";
 import type { QuantiFiDecimalInstance } from "../numeric/decimal-context.js";
+import { MAX_COLLECTION_LENGTH } from "../validation/resource-limits.js";
 
 function assertCount(value: number, field: string): number {
   if (!Number.isSafeInteger(value) || value < 0) {
@@ -26,6 +27,9 @@ export function binomialProbability(
 ): QuantiFiDecimalInstance {
   assertCount(trials, "trials");
   assertCount(successes, "successes");
+  if (trials > MAX_COLLECTION_LENGTH) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Binomial trial count exceeds the supported limit.", {
+    maximum: MAX_COLLECTION_LENGTH, actual: trials,
+  });
   const p = toDecimal(probability);
   if (p.isNegative() || p.gt(1))
     throw new QuantiFiError(
@@ -45,6 +49,9 @@ export function poissonProbability(
 ): QuantiFiDecimalInstance {
   const lambda = assertNonNegative(rate, "rate");
   assertCount(occurrences, "occurrences");
+  if (occurrences > MAX_COLLECTION_LENGTH) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Poisson occurrence count exceeds the supported limit.", {
+    maximum: MAX_COLLECTION_LENGTH, actual: occurrences,
+  });
   let factorial = 1n;
   for (let i = 2; i <= occurrences; i += 1) factorial *= BigInt(i);
   return lambda

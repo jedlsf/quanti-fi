@@ -3,12 +3,15 @@ import type { DateOnly } from "../types/financial.js";
 
 /** Parses a YYYY-MM-DD date without local-time or timezone interpretation. */
 export function parseDateOnly(value: string): DateOnly {
+  if (typeof value !== "string" || value.length !== 10) {
+    throw new QuantiFiError("INVALID_DATE", "Date must use exactly ten characters in YYYY-MM-DD format.");
+  }
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match)
     throw new QuantiFiError(
       "INVALID_DATE",
       "Date must use YYYY-MM-DD format.",
-      { value },
+      {},
     );
   const year = Number(match[1]);
   const month = Number(match[2]);

@@ -9,6 +9,10 @@ import { parseDateOnly } from "../dates/financial-date.js";
 import { solveBisection } from "../solvers/root-finding.js";
 import type { DayCountConvention } from "../types/financial.js";
 import type { IrrOptions, IrrResult, IrrRootCandidate } from "./time-value-types.js";
+import { assertWorkWithinLimit, MAX_TIME_VALUE_WORK } from "../validation/resource-limits.js";
+
+const MAX_IRR_SCAN_INTERVALS = 100_000;
+const MAX_IRR_ITERATIONS = 100_000;
 
 function assertSeries(series: CashFlowSeries, timeline: "period" | "date"): void {
   if (!(series instanceof CashFlowSeries)) {
@@ -100,11 +104,11 @@ function normalizeIrrOptions(options: IrrOptions = {}): NormalizedIrrOptions {
   if (!tolerance.gt(0)) {
     throw new QuantiFiError("INVALID_ARGUMENT", "IRR tolerance must be positive.");
   }
-  if (!Number.isSafeInteger(scanIntervals) || scanIntervals < 2) {
-    throw new QuantiFiError("INVALID_ARGUMENT", "scanIntervals must be a safe integer of at least 2.");
+  if (!Number.isSafeInteger(scanIntervals) || scanIntervals < 2 || scanIntervals > MAX_IRR_SCAN_INTERVALS) {
+    throw new QuantiFiError("INVALID_ARGUMENT", "scanIntervals must be an integer from 2 through 100000.");
   }
-  if (!Number.isSafeInteger(maxIterations) || maxIterations < 1) {
-    throw new QuantiFiError("INVALID_ARGUMENT", "maxIterations must be a positive safe integer.");
+  if (!Number.isSafeInteger(maxIterations) || maxIterations < 1 || maxIterations > MAX_IRR_ITERATIONS) {
+    throw new QuantiFiError("INVALID_ARGUMENT", "maxIterations must be an integer from 1 through 100000.");
   }
   return { minRate, maxRate, scanIntervals, tolerance, maxIterations };
 }
@@ -121,12 +125,19 @@ function addCandidate(
 function findRateRoots(
   fn: (rate: QuantiFiDecimalInstance) => QuantiFiDecimalInstance,
   options: IrrOptions = {},
+  workItems = 1,
 ): IrrResult {
   const normalized = normalizeIrrOptions(options);
+  let evaluations = 0;
+  const evaluate = (rate: QuantiFiDecimalInstance): QuantiFiDecimalInstance => {
+    evaluations += 1;
+    assertWorkWithinLimit(workItems * evaluations, MAX_TIME_VALUE_WORK, "IRR/XIRR cash-flow evaluations");
+    return fn(rate);
+  };
   const candidates: IrrRootCandidate[] = [];
   const step = normalized.maxRate.minus(normalized.minRate).div(normalized.scanIntervals);
   let previousRate = normalized.minRate;
-  let previousValue = fn(previousRate);
+  let previousValue = evaluate(previousRate);
 
   if (previousValue.isZero()) {
     addCandidate(candidates, {
@@ -143,7 +154,7 @@ function findRateRoots(
     const currentRate = index === normalized.scanIntervals
       ? normalized.maxRate
       : normalized.minRate.add(step.mul(index));
-    const currentValue = fn(currentRate);
+    const currentValue = evaluate(currentRate);
 
     if (currentValue.isZero()) {
       addCandidate(candidates, {
@@ -155,7 +166,7 @@ function findRateRoots(
         upperBound: currentRate,
       }, normalized.tolerance);
     } else if (!previousValue.isZero() && previousValue.gt(0) !== currentValue.gt(0)) {
-      const solved = solveBisection(fn, previousRate, currentRate, {
+      const solved = solveBisection(evaluate, previousRate, currentRate, {
         tolerance: normalized.tolerance,
         maxIterations: normalized.maxIterations,
       });
@@ -218,7 +229,7 @@ function assertBothFlowSigns(series: CashFlowSeries, timeline: "period" | "date"
 /** Finds all bracket-discovered periodic IRR candidates within the configured interval. */
 export function calculateIrr(series: CashFlowSeries, options: IrrOptions = {}): IrrResult {
   assertBothFlowSigns(series, "period");
-  return findRateRoots((rate) => periodicNpvDecimal(series, rate), options);
+  return findRateRoots((rate) => periodicNpvDecimal(series, rate), options, series.entries.length);
 }
 
 /** Finds all bracket-discovered dated XIRR candidates within the configured interval. */
@@ -233,6 +244,7 @@ export function calculateXirr(
   return findRateRoots(
     (rate) => datedNpvDecimal(series, rate, valuationDate, convention),
     options,
+    series.entries.length,
   );
 }
 

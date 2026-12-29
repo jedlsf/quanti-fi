@@ -13,5 +13,10 @@ export const QuantiFiDecimal = Decimal.clone({
   toExpPos: 50,
 });
 
+// The exported constructor is process-wide shared state. Freeze both its static
+// configuration and prototype so downstream imports cannot alter QuantiFi math.
+Object.freeze(QuantiFiDecimal.prototype);
+Object.freeze(QuantiFiDecimal);
+
 /** Instance type produced by the isolated QuantiFi Decimal constructor. */
 export type QuantiFiDecimalInstance = InstanceType<typeof QuantiFiDecimal>;

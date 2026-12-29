@@ -1,6 +1,7 @@
 /** Stable machine-readable error codes emitted by QuantiFi primitives. */
 export type QuantiFiErrorCode =
   | "INVALID_ARGUMENT"
+  | "RESOURCE_LIMIT_EXCEEDED"
   | "INVALID_NUMBER"
   | "NON_FINITE_NUMBER"
   | "DIVISION_BY_ZERO"

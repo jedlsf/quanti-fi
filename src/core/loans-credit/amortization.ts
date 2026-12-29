@@ -8,6 +8,7 @@ import { toDecimal } from "../numeric/decimal-input.js";
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
 import { assertMoney, assertSameCurrency } from "../validation/currency.js";
 import { assertPeriod } from "../validation/period.js";
+import { MAX_AMORTIZATION_PERIODS } from "../validation/resource-limits.js";
 import type {
   AmortizationInput,
   AmortizationRow,
@@ -67,6 +68,11 @@ export function calculateAmortizationSchedule(
 ): readonly AmortizationRow[] {
   assertMoney(input.principal);
   const periods = assertPeriod(input.numberOfPayments, { allowZero: false });
+  if (periods > MAX_AMORTIZATION_PERIODS) {
+    throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Amortization schedule exceeds the supported period count.", {
+      maximum: MAX_AMORTIZATION_PERIODS, actual: periods,
+    });
+  }
   const rate = validatedRate(input.periodicRate);
   const currency = input.principal.currency.code;
   if (input.payment !== undefined) {

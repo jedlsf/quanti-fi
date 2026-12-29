@@ -1,4 +1,5 @@
 import { QuantiFiError } from "../errors/quanti-fi-error.js";
+import { assertArrayLength } from "../validation/resource-limits.js";
 import type {
   TaxProfileInput,
   TaxJurisdiction,
@@ -67,12 +68,15 @@ export class TaxProfile {
         "Tax profile name must be a non-empty string.",
       );
     }
+    if (input.id.length > 256) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Tax profile id exceeds 256 characters.", { maximum: 256 });
+    if (input.name.length > 1_024) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Tax profile name exceeds 1024 characters.", { maximum: 1_024 });
     if (!Array.isArray(input.rules)) {
       throw new QuantiFiError(
         "INVALID_TAX_PROFILE",
         "Tax profile rules must be an array.",
       );
     }
+    assertArrayLength(input.rules, "tax profile rules", 10_000);
     if (
       input.revision !== undefined &&
       (typeof input.revision !== "string" || input.revision.trim().length === 0)
@@ -82,6 +86,7 @@ export class TaxProfile {
         "Tax profile revision must be a non-empty string.",
       );
     }
+    if (input.revision !== undefined && input.revision.length > 256) throw new QuantiFiError("RESOURCE_LIMIT_EXCEEDED", "Tax profile revision exceeds 256 characters.", { maximum: 256 });
     return new TaxProfile(input);
   }
 
