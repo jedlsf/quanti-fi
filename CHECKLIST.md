@@ -423,4 +423,28 @@ Phase 0–8 source implementations and focused test files are present on the cur
 - [ ] Verify root, domain subpaths and declarations from a packed tarball.
 - [ ] Complete whole-branch code and architecture review.
 
-**Implementation status:** Phase 11 method implementations, type contracts, focused tests, formula catalogue, research register, coverage matrix and roadmap updates are authored on this feature branch. The execution/typecheck/build/package gates above have not been run in this implementation environment and remain merge gates. Formula status is Implemented, not Validated.
+**Implementation status:** Phase 11 method implementations, type contracts, focused tests, formula catalogue, research register, coverage matrix and roadmap updates are merged to `main`. The execution/typecheck/build/package gates remain outstanding. Formula status is Implemented, not Validated.
+
+
+## Cross-domain models and consumer integration — Phase 12
+
+### Consumer-facing examples
+- [x] Add runnable finance/accounting composition for inventory COGS, statements, balance-sheet reconciliation, cash-flow statement, loan amortization, and startup runway.
+- [x] Add runnable commerce/product/service composition for allocated unit cost, cost-plus pricing, sequential discounts, and contribution/break-even analysis.
+- [x] Add runnable subscription/SaaS composition for recurring-item normalization, MRR/ARR forecasting, CAC, LTV, and CAC payback.
+- [x] Add runnable investment/quantitative composition for FCFF DCF, dated bond cash flows/pricing, portfolio volatility, VaR, and drawdown.
+- [x] Document public package-name imports, execution steps, assumptions, and the boundary between QuantiFi calculations and consumer-engine state.
+
+### Integration contracts and dependency direction
+- [x] Add focused cross-domain integration tests for startup runway, SaaS forecast, pricing/cost, loan schedule, DCF, bond cash flows, and portfolio risk.
+- [x] Add compile-time and runtime integration coverage against the published MajikMoney dependency; package lock resolves version 2.2.0.
+- [x] Add a package/source architecture guard prohibiting QuantiFi dependencies on Majik Product, Majik Service, and Majik Subscription.
+- [x] Add example execution and architecture verification to `npm run check` and architecture verification to `prepack`.
+- [x] Preserve existing public package exports and formula-domain façades; Phase 12 adds no new public calculation subpath.
+
+### Validation
+- [ ] Execute `npm run check` from a clean install, including integration tests, build, packed-package verification, architecture guard, and runnable examples.
+- [ ] Review each end-to-end example output and invariant after execution.
+- [ ] Complete whole-branch review before merge.
+
+**Implementation status:** Phase 12 examples, tests, architecture guard, package scripts, and documentation are authored. The implementation has not been executed in a local dependency-installed checkout in this session; the validation boxes above remain open until `npm run check` is run.

@@ -349,13 +349,15 @@ Domains: QuantitativeAnalysis, PortfolioManagement, and RiskManagement.
 
 ## Phase 12 — Cross-domain models and industry-engine integration
 
-- [ ] Build reusable cross-domain financial model examples from the same shared primitives and domain formulas.
-- [ ] Validate startup runway, SaaS forecasts, pricing/cost models, loan schedules, DCF, bond cash flows and portfolio risk end to end.
-- [ ] Provide consumption examples for separate finance/accounting, commerce/product/service, subscription/SaaS and investment/quantitative engines.
-- [ ] Verify that consumer SDKs depend on QuantiFi and QuantiFi never depends on consumer SDKs.
-- [ ] Verify type compatibility against the published Majik Money dependency.
+- [x] Build reusable finance/accounting, commerce/product/service, subscription/SaaS and investment/quantitative consumer examples from existing shared primitives and domain formulas.
+- [x] Add end-to-end integration tests for startup runway, SaaS forecasts, pricing/cost, loan amortization, FCFF DCF, dated bond cash flows and portfolio risk.
+- [x] Demonstrate consumer-side imports through the public QuantiFi package entrypoint without adding consumer-engine dependencies to QuantiFi.
+- [x] Add an architecture guard that rejects downstream Majik Product, Majik Service and Majik Subscription packages in QuantiFi dependency sections or source imports.
+- [x] Add compile-time and runtime integration coverage using the published MajikMoney dependency (lockfile resolution: 2.2.0).
 
-**Exit criteria:** reusable examples demonstrate cross-domain composition; industry workflows remain in their own SDKs; dependency direction and public contracts are stable.
+**Implementation status:** consumer examples, integration tests, dependency-direction guard, and documentation are authored. Run `npm run check` from a clean dependency-installed checkout to execute them before merge.
+
+**Exit criteria:** runnable examples demonstrate cross-domain composition; end-to-end tests cover the seven named workflows; the public QuantiFi import surface and MajikMoney contract are used by consumers; dependency direction is automatically guarded.
 
 ## Phase 13 — Validation, documentation and release readiness
 

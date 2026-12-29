@@ -230,8 +230,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "verify:package": "node scripts/verify-package.mjs",
-    "check": "npm run typecheck && npm test && npm run build && npm run verify:package",
-    "prepack": "npm run build && npm run verify:package"
+    "check": "npm run typecheck && npm test && npm run build && npm run verify:package && npm run verify:architecture && npm run examples",
+    "prepack": "npm run build && npm run verify:package && npm run verify:architecture",
+    "verify:architecture": "node scripts/verify-dependency-direction.mjs",
+    "examples": "node examples/finance-accounting.mjs && node examples/commerce-product-service.mjs && node examples/subscription-saas.mjs && node examples/investment-quantitative.mjs"
   },
   "dependencies": {
     "@thezelijah/majik-money": "^2.2.0",

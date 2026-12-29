@@ -10,7 +10,7 @@
 - Money abstraction: @thezelijah/majik-money
 - Numerical arithmetic: isolated decimal.js context
 
-> Project status: Phases 0–10, including all 18 financial formula domains and the universal mathematical families, are merged to `main`. Selected Phase 11 professional formula families are implemented on the current feature branch. Focused tests are authored, but test execution, typecheck, build and packed-package verification remain outstanding.
+> Project status: Phases 0–11, including all 18 financial domains, the universal mathematical families, and selected professional formula additions, are merged to `main`. Phase 12 adds runnable cross-domain consumer examples, integration tests, and dependency-direction verification on the current feature branch. Execute `npm run check` before merge; validation is not inferred from authored tests.
 
 ## Implemented shared kernel
 
@@ -39,6 +39,7 @@ Majik Money 2.2.0 configures its own decimal.js constructor when its module is i
 - [Masterplan](MASTERPLAN.md)
 - [Roadmap](ROADMAP.md)
 - [Project checklist](CHECKLIST.md)
+- [Phase 12 consumer integration examples](examples/README.md)
 - [Phase 9 design](docs/superpowers/specs/2026-12-29-phase-9-universal-mathematical-foundations-design.md)
 - [Phase 9 implementation plan](docs/superpowers/plans/2026-12-29-phase-9-universal-mathematical-foundations-implementation-plan.md)
 - [Architecture design](docs/superpowers/specs/2026-12-28-quanti-fi-design.md)
@@ -229,6 +230,12 @@ These are explicit calculation methods, not complete accounting, budgeting, inve
 The package currently exposes 18 implemented financial formula domains covering basic finance, time value of money, credit, accounting, business finance, pricing, startup/SaaS finance, corporate finance, valuation, investments, equity markets, fixed income, derivatives, portfolio management, quantitative analysis, and risk management. These are one industry-oriented formula collection, not the limit of QuantiFi. General mathematical formula families and future industry-neutral domains are tracked by the [roadmap](ROADMAP.md) and [professional coverage matrix](docs/architecture/PROFESSIONAL_COVERAGE_MATRIX.md).
 
 Tax is a cross-cutting calculation capability, not a nineteenth formula domain. Its initial percentage/progressive engine does not include statutory rate tables, tax filing, composite/cascading rules, or automatic tax treatment. See the [formula catalogue](docs/FORMULA_CATALOG.md) and [tax design](docs/superpowers/specs/2026-12-28-tax-profile-context-design.md).
+
+## Phase 12 cross-domain consumer examples
+
+Runnable examples show how independent finance/accounting, commerce/product/service, subscription/SaaS, and investment/quantitative engines compose QuantiFi's existing public domain APIs. They run after `npm run build` with `npm run examples`. Focused end-to-end tests cover startup runway, SaaS forecasts, pricing/cost, loan schedules, DCF, bond cash flows, portfolio risk, and MajikMoney type compatibility. See [examples/README.md](examples/README.md).
+
+`npm run verify:architecture` checks that QuantiFi's package dependency sections and source imports do not depend on higher-level Majik Product, Majik Service, or Majik Subscription engines. Consumer-facing examples import QuantiFi; the reverse dependency is prohibited.
 
 ## Ecosystem relationship
 
