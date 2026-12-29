@@ -29,10 +29,8 @@ Prefer the existing helpers when implementing a financial formula. Validate curr
 
 Internal helpers in `money-calculations.ts`; this folder is not a standalone named package subpath or domain façade.
 
-- **Domain barrel:** `src/core/financial/index.ts` (where the folder has a public barrel).
-- **Implementation:** inspect the adjacent `.ts` modules for the exact method signatures, input validation, formula conventions, and result types.
-- **Package imports:** prefer named exports from `@thezelijah/quanti-fi` or a package subpath explicitly declared in `package.json` `exports`. Never deep-import an implementation file from a consumer application.
-- **Visibility:** internal implementation helpers; do not treat this folder as a consumer-facing domain or import surface.
+- **Implementation:** `money-calculations.ts` contains the shared internal helpers; inspect its callers for the intended sign, currency, and rounding semantics.
+- **Visibility:** this folder has no public barrel or package subpath. It is an internal implementation dependency, not a consumer-facing import surface.
 
 
 ## Boundaries and non-goals
@@ -48,4 +46,4 @@ Treat as an implementation dependency, not a consumer-facing import path. Higher
 
 ## Guidance for coding agents
 
-Before implementing a change in this folder, read this guide and inspect its barrel, implementation, types, and focused tests. Reuse neighboring domain helpers where their semantics match. Preserve explicit units, currencies, timing, assumptions, and bounded-work behavior; do not silently infer missing business policy.
+Before implementing a change in this folder, read this guide and inspect the helper implementation, its neighboring callers, related types, and focused tests. Reuse neighboring domain helpers where their semantics match. Preserve explicit units, currencies, timing, assumptions, and bounded-work behavior; do not silently infer missing business policy.
