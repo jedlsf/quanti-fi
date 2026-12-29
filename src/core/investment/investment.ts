@@ -270,5 +270,6 @@ export class Investment {
     return Object.freeze({ netProfitMargin: netIncome.div(revenue), totalAssetTurnover: revenue.div(assets), equityMultiplier: assets.div(equity), returnOnEquity: netIncome.div(equity) });
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

@@ -128,6 +128,7 @@ export interface ScenarioAnalysisResult extends LinearStressTestResult {
 
 /** Exponentially weighted volatility forecast from ordered per-period returns. */
 export interface EwmaVolatilityInput { readonly returns: readonly DecimalInput[]; readonly initialVariance: DecimalInput; readonly decayFactor: DecimalInput; }
+/** EWMA result containing the next variance and volatility estimates and observation count. */
 export interface EwmaVolatilityResult {
   readonly varianceForecast: QuantiFiDecimalInstance;
   readonly volatilityForecast: QuantiFiDecimalInstance;
@@ -140,6 +141,7 @@ export interface ValueAtRiskBacktestInput {
   readonly forecastValueAtRisk: readonly MajikMoney[];
   readonly confidenceLevel: DecimalInput;
 }
+/** Kupiec unconditional-coverage backtest results for aligned VaR forecasts and realized losses. */
 export interface ValueAtRiskBacktestResult {
   readonly observationCount: number;
   readonly exceptionCount: number;

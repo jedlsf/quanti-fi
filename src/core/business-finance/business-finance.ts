@@ -292,5 +292,6 @@ export class BusinessFinance {
     return Object.freeze({ forecastTradeReceivables: decimalToMoney(receivables, currency), forecastInventory: decimalToMoney(inventory, currency), forecastTradePayables: decimalToMoney(payables, currency), netOperatingWorkingCapital: decimalToMoney(receivables.add(inventory).minus(payables), currency) });
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

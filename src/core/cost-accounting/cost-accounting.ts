@@ -355,6 +355,7 @@ export class CostAccounting {
     return Object.freeze({ averageCostPerUnit: averageCost, quantityIssued: quantityIssued.toString(), closingQuantity: closingQuantity.toString(), costOfGoodsIssued: decimalToMoney(averageCost.mul(quantityIssued), currency), closingInventoryValue: decimalToMoney(averageCost.mul(closingQuantity), currency) });
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 
 }

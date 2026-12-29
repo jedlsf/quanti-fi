@@ -1,7 +1,7 @@
 {
   "name": "@thezelijah/quanti-fi",
   "version": "0.1.0",
-  "description": "A universal mathematical SDK with reusable formula families and financial modelling.",
+  "description": "A TypeScript SDK for reusable mathematics, numerical methods, quantitative finance, and business-finance calculations.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
@@ -218,7 +218,14 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "API_REFERENCE.md",
+    "INSTALLATION_GUIDE.md",
+    "SECURITY.md",
+    "docs/README.md",
+    "docs/FORMULA_CATALOG.md",
+    "docs/architecture",
+    "docs/research"
   ],
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"

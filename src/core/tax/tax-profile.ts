@@ -29,6 +29,7 @@ export class TaxProfile {
   /** Optional caller-defined revision identifier. */
   public readonly revision?: string;
 
+  /** Validates and stores the caller-owned tax rules and profile metadata. */
   private constructor(input: TaxProfileInput) {
     this.id = input.id.trim();
     this.name = input.name.trim();

@@ -381,5 +381,6 @@ export class TimeValueOfMoney {
     return calculateMirr(cashFlows, financeRate, reinvestmentRate);
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

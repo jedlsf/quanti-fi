@@ -110,6 +110,7 @@ export interface CashConversionCycleInput {
   readonly creditPurchases: MajikMoney;
   readonly daysInPeriod: DecimalInput;
 }
+/** Calculated collection, inventory, and payable days plus the total cash-conversion cycle. */
 export interface CashConversionCycleResult {
   readonly daysSalesOutstanding: QuantiFiDecimalInstance;
   readonly daysInventoryOutstanding: QuantiFiDecimalInstance;
@@ -126,6 +127,7 @@ export interface WorkingCapitalForecastInput {
   readonly daysPayablesOutstanding: DecimalInput;
   readonly daysInPeriod: DecimalInput;
 }
+/** Forecast receivables, inventory, payables, and net operating working capital for the period. */
 export interface WorkingCapitalForecastResult {
   readonly forecastTradeReceivables: MajikMoney;
   readonly forecastInventory: MajikMoney;

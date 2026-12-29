@@ -1,154 +1,58 @@
-# QuantiFi — Universal Mathematical SDK Architecture
-
-**Status:** Phase 10 implementation baseline (validation pending)  
-**Package:** `@thezelijah/quanti-fi`
+# QuantiFi architecture
 
 ## Purpose
 
-QuantiFi is the universal mathematical and calculation foundation for the Majikah ecosystem. It is the shared dependency that future industry-focused SDKs use for reusable mathematical functions, formula families, numerical algorithms, measurement, and calculation contracts.
+QuantiFi is a reusable mathematical and calculation library for JavaScript and TypeScript applications. Its current professional formula collection focuses on finance and business, while its numerical and mathematical foundations are designed for reuse across other fields.
 
-QuantiFi is not a finance-only product. Its current 18 financial domains are the first extensive industry-oriented formula collection built on the same root SDK. Future finance, commerce, subscription, investment, scientific, and other industry engines should consume QuantiFi rather than reimplementing general calculations.
+QuantiFi is intentionally a library, not a stateful business application. It calculates from explicit values and assumptions supplied by the consuming application.
 
 ## Layer model
 
 | Layer | Responsibility | Examples |
 |---|---|---|
-| 1. Numerical primitives | Scalar representation, precision, error contracts, conversion boundaries | isolated Decimal, DecimalInput, QuantiFiError, MajikMoney adapters |
-| 2. Universal mathematical foundations | Reusable math independent of an industry workflow | units, calculus, interpolation, curves, statistics, probability, linear algebra, solvers, optimization |
-| 3. Reusable formula families | Formula collections that have broad use across multiple fields | growth, distributions, regression, measurement, geometry and other formula catalogues |
-| 4. Industry/professional formula domains | Formulas whose variables, conventions and assumptions are specific to a professional domain | current finance domains, and later specialized formula domains |
-| 5. Industry engines | Stateful workflows, application policy, external data and domain operations | accounting engine, investment engine, subscription engine; separate packages consuming QuantiFi |
+| Numerical primitives | Scalar representation, validation, precision, and error contracts | isolated Decimal context, decimal input handling, MajikMoney adapters |
+| Universal mathematical foundations | General-purpose calculations independent of an industry workflow | units, calculus, interpolation, curves, statistics, probability, linear algebra, solvers, optimization |
+| Reusable formula families | Common mathematical relationships reused by multiple domains | rates, growth, arithmetic, algebra, combinatorics, number theory, geometry, trigonometry |
+| Professional formula domains | Calculations with domain-specific inputs, units, and assumptions | accounting, pricing, valuation, fixed income, derivatives, portfolio and risk calculations |
+| Consuming applications | Business state, external data, workflows, and policy | accounting, commerce, investment, and subscription applications |
 
-The dependency graph is deliberately one-way:
+The dependency direction is one-way: consuming applications may depend on QuantiFi, but QuantiFi must not depend on those applications or higher-level SDKs.
 
-```
-Industry Engines
-       │
-       ▼
-Industry / Professional Formula Domains
-       │
-       ▼
-Reusable Formula Families
-       │
-       ▼
-Universal Mathematical Foundations
-       │
-       ▼
-Numerical Primitives
-```
+## Public API structure
 
-Lower layers must not import higher layers. QuantiFi must not depend on industry engines or other higher-level Majikah SDKs.
+The package root exports the shared API. Explicit subpaths allow applications to import one domain or foundation at a time.
 
-## Public foundation entrypoints
+- **Financial domains:** basic finance, time value, loans and credit, accounting, business finance, pricing, cost accounting, startup finance, SaaS economics, corporate finance, valuation, investment, equity markets, fixed income, derivatives, portfolio management, quantitative analysis, and risk management.
+- **Cross-cutting tax capability:** caller-owned profiles, versioned rules, calculation contexts, and explicit tax application.
+- **Mathematical foundations:** numeric handling, statistics, probability, linear algebra, solvers, units, calculus, interpolation, optimization, curves, dates, rates, cash flows, modeling, arithmetic, algebra, combinatorics, number theory, geometry, and trigonometry.
+- **Utilities:** versioned payload construction/parsing, inspection, migrations, and small factories.
 
-Foundation APIs are available from the package root and from explicit public subpaths. The Phase 9 export surface includes:
+The [API Reference](../../API_REFERENCE.md) lists the supported import paths. Internal source files are not part of the public package contract.
 
-| Subpath | Purpose |
-|---|---|
-| `/numeric` | Isolated Decimal context, normalization, and MajikMoney adapters |
-| `/statistics` | Descriptive statistics and paired-sample metrics |
-| `/probability` | Distributions, density/CDF functions, quantiles |
-| `/linear-algebra` | Vector/matrix operations and decompositions |
-| `/solvers` | Root finding and convergence diagnostics |
-| `/units` | SI dimensions, unit definitions, physical quantities and conversions |
-| `/calculus` | Numerical derivatives and integration |
-| `/interpolation` | Linear and log-linear interpolation |
-| `/optimization` | Bounded scalar optimization |
-| `/curves` | Immutable generic scalar curves |
-| `/dates` | Date-only and day-count primitives |
-| `/rates` | Rate conversion and compounding functions |
-| `/cash-flow` | Signed cash-flow construction and series |
-| `/modeling` | Assumptions, forecasts, periods and scenarios |
+## Currency and physical measurement
 
-All paths are explicit; wildcard exports and deep imports into internal implementation files are not supported. The `QuantiFi` static namespace provides readonly namespace references to the same foundation modules.
+All currency-bearing values use `@thezelijah/majik-money`. QuantiFi does not introduce a second money abstraction and does not infer foreign-exchange rates.
 
-The Phase 10 general formula families have explicit public subpaths:
-
-| Subpath | Purpose |
-|---|---|
-| `/arithmetic` | Real scalar arithmetic, powers, roots, exponentials and logarithms |
-| `/algebra` | Linear/quadratic equations and polynomial operations |
-| `/combinatorics` | Exact integer factorials, permutations and combinations |
-| `/number-theory` | Signed remainder, Euclidean modulo, bigint number theory and sequences |
-| `/geometry` | Planar and solid Euclidean measurements and coordinate geometry |
-| `/trigonometry` | Real trigonometric functions, angle conversion and triangle relations |
-
-The established `/rates` entrypoint owns generic unit-rate and average-rate-of-change formulas alongside the existing financial rate-conversion/compounding family; the existing conversions are preserved.
-
-## Currency and physical measurement are separate
-
-MajikMoney remains the only currency-bearing abstraction. Physical units are represented by dimension vectors and explicit unit definitions. A physical quantity cannot be implicitly interpreted as money, and the unit module must not implement foreign-exchange conversion.
-
-No currency conversion is inferred. Cross-currency financial calculations remain the responsibility of explicit finance/FX domain methods with caller-supplied conversion inputs.
+Physical quantities use explicit dimensions and unit definitions. A length, mass, or duration is not a currency value, and a unit conversion must not be treated as currency conversion.
 
 ## Numerical policy
 
-- Scalar formulas use the isolated QuantiFi Decimal constructor (100 significant digits, half-even rounding).
-- The package does not mutate decimal.js global configuration.
-- Decimal strings are preferred when the caller has high-precision inputs.
-- Algorithms document when they approximate a continuous or statistical quantity.
-- Numerical solvers return convergence diagnostics; they do not hide non-convergence.
-- Units, time periods, extrapolation, probability estimators, integration interval counts and optimization bounds are explicit.
-- New Phase 9 reusable math methods use Decimal arithmetic; any later binary64 algorithm requires a documented accuracy/performance justification and tests against reference values.
+- Financial scalar calculations use QuantiFi's isolated Decimal context, configured for 100 significant digits and half-even rounding.
+- Decimal inputs can be provided as strings. Decimal strings are recommended for high-precision financial values.
+- Rates, periods, units, and dates are explicit. A method must not silently assume a compounding frequency or day-count basis.
+- Numerical algorithms expose their assumptions, bounds, and convergence information where relevant.
+- Inputs, arrays, payloads, and computational work are bounded to reduce accidental or hostile resource exhaustion.
+- Binary floating-point algorithms are used only where their numerical behavior is explicit and appropriate for the method.
 
-## Formula maturity framework
+## Design principles
 
-Every reusable formula family and professional domain is planned across four levels:
+1. Prefer small, reusable, deterministic functions over duplicated calculations.
+2. Keep domain formulas separate from business workflows and external data acquisition.
+3. Make units, sign conventions, dates, rates, and rounding explicit.
+4. Use immutable snapshots where caller mutation could otherwise alter an in-progress calculation.
+5. Document public APIs with JSDoc and verify them with focused tests.
+6. Treat formula coverage as a documented scope, not as certification or proof of regulatory compliance.
 
-1. **Foundational** — elementary calculations, units, base transformations, ratios, rates, basic distributions and core descriptive measurements.
-2. **Operational** — repeated calculations, schedules, reconciliations, routine methods and typed input/result contracts.
-3. **Analytical** — estimation, decomposition, forecasting, sensitivity, optimization, scenario analysis and statistical diagnostics.
-4. **Advanced/Specialized** — advanced numerical methods, specialist models, instrument variants and jurisdiction/standard-specific treatments.
+## Boundaries
 
-The levels are a planning framework, not a promise that every family requires every type of feature. A domain may have a mature foundational layer while still lacking specialized models.
-
-## Current Phase 9 boundary
-
-Phase 9 publishes the existing reusable shared modules and expands universal foundations with:
-- dimensional quantities and unit conversion;
-- finite-difference differentiation and numerical integration;
-- linear/log-linear interpolation and generic curves;
-- bounded scalar minimization/maximization;
-- broader descriptive statistics;
-- shared uniform/exponential/binomial/Poisson/normal probability functions;
-- vector/matrix operations, rank and Cholesky factorization;
-- public foundation subpaths and QuantiFi namespace references.
-
-Phase 9 does not attempt to implement all algebra, trigonometry, geometry, tensor methods, symbolic mathematics, differential equations, time-series models, machine learning or every probability distribution. Those are later formula-catalogue and domain-completion work, prioritized by real reuse across industry engines.
-
-## Phase 10 general mathematical formula families
-
-Phase 10 fills a reusable real-mathematics layer between the Phase 9 numerical foundations and professional/industry formula domains.
-
-- Arithmetic owns real absolute value, powers, roots, exponentials, logarithms and explicit rounding. Negative bases require integer exponents; zero power and logarithm domains are explicit.
-- Algebra owns real linear/quadratic solving and Decimal polynomial operations. It does not add complex numbers or symbolic expression trees.
-- Combinatorics owns bounded exact bigint factorial/permutation/combination counts. Probability preserves its existing combinations symbol as a compatibility re-export.
-- Number theory owns the semantic distinction between signed remainder and Euclidean modulo, exact bigint GCD/LCM/divisibility/congruence/modular powers, and bounded Decimal sequence generation.
-- Geometry owns selected common planar and solid formulas and coordinate operations. Callers supply consistent length units; typed dimension-aware physical quantities remain in Units.
-- Trigonometry owns radian-based real circular functions, explicit degree conversion and selected triangle identities. No complex trigonometry or tangent-pole tolerance policy is implied.
-- The existing Rates namespace gains generic unit-rate and average-rate-of-change formulas while retaining its established financial conversions and compounding methods.
-- Graph/network algorithms, tensor/vector calculus, symbolic mathematics, complex arithmetic and differential equations are deferred until a consuming SDK demonstrates a reusable contract.
-
-The Phase 10 implementation uses the existing isolated Decimal context and exact bigint where integer semantics require it. It introduces no new runtime dependency and no application/industry workflow state.
-
-## Industry and professional coverage
-
-The current financial formula domains provide the first professional formula set:
-
-- CFO/finance director: finance, corporate finance, startup/SaaS economics, pricing, cost, valuation and risk.
-- Accountant/controller: accounting, tax, loans/credit, cost accounting and selected fixed-income calculations.
-- Investment analyst: valuation, equity markets, fixed income, derivatives, investment and risk.
-- Quantitative finance: statistics, probability, linear algebra, numerical methods, quantitative analysis, portfolio management and derivatives.
-- Investor/portfolio manager: investment, portfolio management, valuation, equity, fixed income, derivatives and risk.
-- Startup entrepreneur: startup finance, SaaS economics, business finance, pricing, cost and accounting.
-
-The professional coverage matrix is a gap-planning document. QuantiFi provides formulas and calculations, not full application workflows or regulatory compliance engines.
-
-## Future implementation sequence
-
-- Phase 10: general mathematical formula families (arithmetic/algebra, combinatorics, number theory, geometry and trigonometry); implementation authored, validation pending.
-- Phase 11: professional/industry formula-domain completion, prioritized against the six professional profiles and maturity levels.
-- Phase 12: cross-domain models and examples for separate industry-focused engines.
-- Phase 13: validation, documentation, compatibility and release readiness.
-
-See `docs/architecture/PROFESSIONAL_COVERAGE_MATRIX.md`, `docs/FORMULA_CATALOG.md`, `MASTERPLAN.md`, `ROADMAP.md` and `CHECKLIST.md`.
+QuantiFi does not fetch market data, connect to brokerages, execute trades, process payments, maintain ledgers, file tax returns, select statutory tax rates, or provide legal/accounting/investment advice. It does not authenticate input data or provide cryptographic provenance. Those responsibilities belong to the application and its trusted data sources.

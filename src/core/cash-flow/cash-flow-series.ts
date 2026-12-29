@@ -15,6 +15,7 @@ export class CashFlowSeries {
   /** Timeline kind shared by every entry. */
   public readonly timeline: "period" | "date";
 
+  /** Creates the immutable series after its entries have been validated and ordered. */
   private constructor(
     entries: readonly CashFlow[],
     currencyCode: string,

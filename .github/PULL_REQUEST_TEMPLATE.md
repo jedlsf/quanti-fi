@@ -1,56 +1,44 @@
 # Summary
 
-Describe what this pull request changes and why.
+Describe the problem, the change, and the reason for it.
 
 ## Change type
 
-- [ ] Package / repository foundation
-- [ ] Shared core primitive
-- [ ] Financial formula / domain
-- [ ] Tax profile / tax calculation
-- [ ] API or export change
-- [ ] Documentation / research
-- [ ] Tests / quality tooling
-- [ ] Maintenance / refactor
+- [ ] Public API or formula
+- [ ] Shared mathematical foundation
+- [ ] Security or input validation
+- [ ] Documentation
+- [ ] Tests or quality tooling
+- [ ] Refactor or maintenance
 
-## Scope
+## Public contract
 
-### Included
-- 
+- [ ] Public exports and package paths are intentional.
+- [ ] New or changed public declarations have complete JSDoc.
+- [ ] Parameters, units, return values, rounding, and assumptions are clear.
+- [ ] Breaking changes and migration notes are documented.
+- [ ] README, API Reference, Installation Guide, or Formula Catalogue updated where needed.
 
-### Explicitly not included
-- 
+## Architecture and security
 
-## Design and compatibility
-
-- [ ] Follows the approved QuantiFi architecture and dependency direction.
-- [ ] Uses MajikMoney for currency-bearing values.
-- [ ] Uses isolated Decimal arithmetic for financial scalar calculations.
-- [ ] Does not introduce hidden mutable/global calculation state.
-- [ ] Does not imply legal, tax, accounting, or regulatory compliance without scoped validation.
-- [ ] Public exports and package paths are intentional and documented.
+- [ ] MajikMoney is used for currency-bearing values.
+- [ ] Decimal calculations use the isolated QuantiFi context.
+- [ ] Dependency direction is preserved.
+- [ ] Inputs and computational work are appropriately bounded.
+- [ ] No hidden mutable/global calculation state or unsafe implicit policy is introduced.
 
 ## Verification
 
-- [ ] npm run typecheck
-- [ ] npm test
-- [ ] npm run build
-- [ ] npm run verify:package
-- [ ] npm run check
-- [ ] Reference and invariant tests added or updated where applicable.
-- [ ] Packed-package imports verified for changed public entrypoints.
+- [ ] `npm run typecheck`
+- [ ] `npm test`
+- [ ] `npm run build`
+- [ ] `npm run verify:package`
+- [ ] `npm run verify:architecture`
+- [ ] `npm run examples`
+- [ ] `npm run check`
 
-Verification notes / output:
-
-## Documentation and release checklist
-
-- [ ] Public JSDoc is complete.
-- [ ] Formula catalogue and source references updated where applicable.
-- [ ] CHECKLIST.md, ROADMAP.md, and MASTERPLAN.md updated where applicable.
-- [ ] README and migration guidance updated where applicable.
-- [ ] Breaking changes and migration notes documented.
-- [ ] No generated files, secrets, local environment files, or unrelated changes included.
+Record the commands actually run and their results:
 
 ## Reviewer notes
 
-Call out assumptions, unresolved risks, and areas that deserve particular review.
+Call out assumptions, compatibility risks, security considerations, and any validation that remains outstanding.

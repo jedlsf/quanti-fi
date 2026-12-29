@@ -324,5 +324,6 @@ export class SaaSEconomics {
     return cac.div(contribution);
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

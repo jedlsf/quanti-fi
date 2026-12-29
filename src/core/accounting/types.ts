@@ -237,12 +237,17 @@ export interface AmortizedCostRollForwardResult {
 
 /** IAS 2 arithmetic inputs for lower of inventory cost and net realisable value. */
 export interface LowerOfCostAndNetRealizableValueInput { readonly inventoryCost: MajikMoney; readonly netRealizableValue: MajikMoney; }
+/** IAS 2 result containing the recognized inventory carrying amount and any write-down. */
 export interface LowerOfCostAndNetRealizableValueResult { readonly inventoryCarryingAmount: MajikMoney; readonly writeDown: MajikMoney; }
 /** IAS 36 inputs for one asset or consistently scoped cash-generating unit. */
 export interface ImpairmentAssessmentInput { readonly carryingAmount: MajikMoney; readonly fairValueLessCostsOfDisposal: MajikMoney; readonly valueInUse: MajikMoney; }
+/** IAS 36 result with recoverable amount, impairment loss, and post-impairment carrying amount. */
 export interface ImpairmentAssessmentResult { readonly recoverableAmount: MajikMoney; readonly impairmentLoss: MajikMoney; readonly carryingAmountAfterImpairment: MajikMoney; }
+/** Inputs for assessing an allowed reversal of a prior impairment loss. */
 export interface ImpairmentReversalInput { readonly assetKind: "goodwill" | "other"; readonly currentCarryingAmount: MajikMoney; readonly recoverableAmount: MajikMoney; readonly carryingAmountWithoutPriorImpairment: MajikMoney; }
+/** Result of an impairment-reversal calculation, including the resulting carrying amount. */
 export interface ImpairmentReversalResult { readonly reversalAmount: MajikMoney; readonly carryingAmountAfterReversal: MajikMoney; }
 /** IAS 12 measurement using caller-recognized temporary differences and an explicit applicable rate. */
 export interface DeferredTaxBalancesInput { readonly taxableTemporaryDifference: MajikMoney; readonly recognizedDeductibleTemporaryDifference: MajikMoney; readonly expectedApplicableTaxRate: DecimalInput; }
+/** IAS 12 result separating the deferred tax asset and liability amounts. */
 export interface DeferredTaxBalancesResult { readonly deferredTaxAsset: MajikMoney; readonly deferredTaxLiability: MajikMoney; readonly expectedApplicableTaxRate: QuantiFiDecimalInstance; }

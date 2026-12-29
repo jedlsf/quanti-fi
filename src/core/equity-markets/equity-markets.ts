@@ -221,6 +221,7 @@ export class EquityMarkets {
   /** Calculates market capitalization divided by revenue. Formula ID: EQ.MULTIPLE.PRICE_TO_SALES. Source: S15. */
   public static priceToSales(input: PriceToSalesInput): QuantiFiDecimalInstance { return positiveMetricMultiple(input.marketCapitalization, input.revenue, "revenue"); }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 
 }

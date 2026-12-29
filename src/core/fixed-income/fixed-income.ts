@@ -443,5 +443,6 @@ export class FixedIncome {
     });
   }
 
+  /** Prevents instances; use the class's static formula methods instead. */
   private constructor() {}
 }

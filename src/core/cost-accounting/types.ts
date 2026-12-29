@@ -202,7 +202,9 @@ export interface AllocatedCostPerUnitInput {
 
 /** One inventory cost layer, ordered from oldest receipt to newest for FIFO calculations. */
 export interface InventoryCostLayerInput { readonly quantity: DecimalInput; readonly unitCost: MajikMoney; }
+/** FIFO inputs describing receipt layers and the quantity issued from inventory. */
 export interface FifoInventoryCostingInput { readonly costLayers: readonly InventoryCostLayerInput[]; readonly quantityIssued: DecimalInput; }
+/** FIFO result with issued cost, remaining inventory value, and residual cost layers. */
 export interface FifoInventoryCostingResult {
   readonly quantityIssued: string;
   readonly closingQuantity: string;
@@ -218,6 +220,7 @@ export interface WeightedAverageInventoryCostingInput {
   readonly purchaseCost: MajikMoney;
   readonly quantityIssued: DecimalInput;
 }
+/** Periodic weighted-average result with average unit cost and inventory balances. */
 export interface WeightedAverageInventoryCostingResult {
   readonly averageCostPerUnit: QuantiFiDecimalInstance;
   readonly quantityIssued: string;

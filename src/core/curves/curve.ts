@@ -13,6 +13,7 @@ export class Curve {
   /** Selected out-of-range behavior. */
   public readonly extrapolation: ExtrapolationPolicy;
 
+  /** Normalizes and stores the explicit curve knots and interpolation settings. */
   private constructor(input: {
     readonly points: readonly InterpolationPoint[];
     readonly interpolation: InterpolationMethod;
