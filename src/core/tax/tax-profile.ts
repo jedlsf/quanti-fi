@@ -76,12 +76,15 @@ export class TaxProfile {
         "Tax profile rules must be an array.",
       );
     }
-    assertArrayLength(input.rules, "tax profile rules", 10_000);
+    if (input.rules.length > 10_000) {
+      assertArrayLength(input.rules, "tax profile rules", 10_000);
+    }
     for (let index = 0; index < input.rules.length; index += 1) {
       if (!Object.prototype.hasOwnProperty.call(input.rules, index)) {
         throw new QuantiFiError("INVALID_TAX_RULE", "Tax profile rules must not contain holes.", { index });
       }
     }
+    assertArrayLength(input.rules, "tax profile rules", 10_000);
     if (
       input.revision !== undefined &&
       (typeof input.revision !== "string" || input.revision.trim().length === 0)
