@@ -32,12 +32,14 @@ function readPlainDataRecord(
       throw new QuantiFiError("INVALID_ARGUMENT", field + " must be a plain object.", { field });
     }
     const keys = Reflect.ownKeys(value);
-    if (keys.length > allowedKeys.length || keys.some((key) =>
-      typeof key !== "string" || !allowedKeys.includes(key))) {
+    if (keys.length > allowedKeys.length) {
       throw new QuantiFiError("INVALID_ARGUMENT", field + " contains unsupported properties.", { field });
     }
     const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
     for (const key of keys) {
+      if (typeof key !== "string" || !allowedKeys.includes(key)) {
+        throw new QuantiFiError("INVALID_ARGUMENT", field + " contains unsupported properties.", { field });
+      }
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       if (!descriptor || !descriptor.enumerable || !("value" in descriptor)) {
         throw new QuantiFiError("INVALID_ARGUMENT", field + " must not contain accessors or non-enumerable properties.", {
