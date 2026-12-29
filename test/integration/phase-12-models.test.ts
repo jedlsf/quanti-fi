@@ -11,6 +11,7 @@ import {
   SaaSEconomics,
   StartupFinance,
   Valuation,
+  parseDateOnly,
 } from "../../src/index.js";
 
 function money(amount: string, currency = "PHP"): MajikMoney {
@@ -193,14 +194,14 @@ describe("Phase 12 cross-domain consumer models", () => {
       dayCountConvention: "ACT/365F",
       periods: [
         {
-          accrualStartDate: "2026-01-01",
-          accrualEndDate: "2027-01-01",
-          paymentDate: "2027-01-01",
+          accrualStartDate: parseDateOnly("2026-01-01"),
+          accrualEndDate: parseDateOnly("2027-01-01"),
+          paymentDate: parseDateOnly("2027-01-01"),
         },
         {
-          accrualStartDate: "2027-01-01",
-          accrualEndDate: "2028-01-01",
-          paymentDate: "2028-01-01",
+          accrualStartDate: parseDateOnly("2027-01-01"),
+          accrualEndDate: parseDateOnly("2028-01-01"),
+          paymentDate: parseDateOnly("2028-01-01"),
           principalRepayment: money("10000"),
         },
       ],
@@ -208,7 +209,7 @@ describe("Phase 12 cross-domain consumer models", () => {
     expect(bondCashFlows.map((flow) => flow.amount.toMajorDecimal().toString())).toEqual(["500", "10500"]);
 
     const bondPrice = FixedIncome.dirtyPrice({
-      settlementDate: "2026-01-01",
+      settlementDate: parseDateOnly("2026-01-01"),
       dayCountConvention: "ACT/365F",
       compoundingFrequency: 1,
       cashFlows: bondCashFlows,
