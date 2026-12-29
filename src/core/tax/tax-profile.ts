@@ -77,6 +77,11 @@ export class TaxProfile {
       );
     }
     assertArrayLength(input.rules, "tax profile rules", 10_000);
+    for (let index = 0; index < input.rules.length; index += 1) {
+      if (!Object.prototype.hasOwnProperty.call(input.rules, index)) {
+        throw new QuantiFiError("INVALID_TAX_RULE", "Tax profile rules must not contain holes.", { index });
+      }
+    }
     if (
       input.revision !== undefined &&
       (typeof input.revision !== "string" || input.revision.trim().length === 0)

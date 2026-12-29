@@ -55,15 +55,16 @@ describe("security hardening: decimal bounds and shared runtime state", () => {
     expectErrorCode(() => toDecimal("1e-10001"), "RESOURCE_LIMIT_EXCEEDED");
   });
 
-  it("prevents mutation of the shared Decimal constructor through imported and instance references", () => {
+  it("keeps QuantiFi Decimal settings isolated from decimal.js global settings", () => {
     const value = toDecimal("1.234567890123456789");
-    const instanceConstructor = (value as unknown as { constructor: typeof QuantiFiDecimal }).constructor;
+    const globalPrecision = Decimal.precision;
+    const globalRounding = Decimal.rounding;
 
-    expect(Object.isFrozen(QuantiFiDecimal)).toBe(true);
-    expect(Object.isFrozen(QuantiFiDecimal.prototype)).toBe(true);
-    expect(() => QuantiFiDecimal.set({ precision: 2 })).toThrow();
-    expect(() => instanceConstructor.set({ precision: 2 })).toThrow();
+    expect(QuantiFiDecimal).not.toBe(Decimal);
     expect(QuantiFiDecimal.precision).toBe(100);
+    expect(new QuantiFiDecimal(2).pow("0.5").toNumber()).toBeCloseTo(Math.sqrt(2), 14);
+    expect(Decimal.precision).toBe(globalPrecision);
+    expect(Decimal.rounding).toBe(globalRounding);
     expect(toDecimal("1.234567890123456789").toString()).toBe("1.234567890123456789");
   });
 

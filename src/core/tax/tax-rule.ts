@@ -164,6 +164,11 @@ export function normalizeTaxCalculation(
   }
   if (!Array.isArray(input.brackets)) throw new QuantiFiError("INVALID_TAX_RULE", "A progressive calculation requires a bracket array.");
   assertArrayLength(input.brackets, "progressive tax brackets", 1_000);
+  for (let index = 0; index < input.brackets.length; index += 1) {
+    if (!Object.prototype.hasOwnProperty.call(input.brackets, index)) {
+      throw new QuantiFiError("INVALID_TAX_RULE", "Progressive tax brackets must not contain holes.", { index });
+    }
+  }
   if (input.brackets.length === 0) {
     throw new QuantiFiError(
       "INVALID_TAX_RULE",
