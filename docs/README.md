@@ -12,6 +12,7 @@ Use this page to find the public documentation for QuantiFi.
 ## Architecture and coverage
 
 - [Universal Mathematical SDK Architecture](architecture/UNIVERSAL_MATHEMATICAL_SDK.md) — shared layers, numerical policy, and dependency direction.
+- [Majikah Finance Engine Ecosystem](architecture/MAJIKAH_FINANCE_ENGINE_ECOSYSTEM.md) — proposed architecture, engine boundaries, dependency rules, integration contracts, and delivery sequence.
 - [Professional Coverage Matrix](architecture/PROFESSIONAL_COVERAGE_MATRIX.md) — current formula coverage and areas that remain partial or outside scope.
 
 ## Research traceability
