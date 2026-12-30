@@ -58,6 +58,16 @@ quantifi basic-finance ratio --help
 
 The command catalogue is generated from `QuantiFi`'s static namespaces and the package root's named callable exports. It includes public static façade methods, exported functions, and instance methods on exported classes. TypeScript-only types are not runtime values and therefore are not invocable commands. Instance methods require a `--receiver-json` descriptor, described below.
 
+The machine-readable formula catalogue exposed by `QuantiFi.Catalog` is also available as the `catalog` CLI namespace. Use it to look up stable formula IDs, search formulas, inspect parameter and return-type metadata, and review implementation/validation status:
+
+```sh
+quantifi catalog get-formula-descriptor --formula-id BF.CAGR --json
+quantifi catalog search-formula-catalog --query "annual growth" --json
+quantifi catalog get-formula-catalog-stats --json
+```
+
+This namespace exposes descriptive metadata only. Formula implementations continue to be invoked through their normal QuantiFi domain commands; the catalogue is not an execution registry.
+
 ## Run calculations
 
 The syntax is:

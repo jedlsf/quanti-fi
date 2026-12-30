@@ -66,6 +66,17 @@ describe("QuantiFi CLI catalog", () => {
     expect(names).toContain("arithmetic");
     expect(names).toContain("linear-algebra");
     expect(names).toContain("trigonometry");
+    expect(names).toContain("catalog");
+
+    const formulaCatalog = catalog.find((item) => item.commandName === "catalog");
+    expect(formulaCatalog?.operations).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: "getFormulaCatalog" }),
+      expect.objectContaining({ name: "getFormulaDescriptor" }),
+      expect.objectContaining({ name: "searchFormulaCatalog" }),
+      expect.objectContaining({ name: "listFormulaDomains" }),
+      expect.objectContaining({ name: "getFormulaCatalogStats" }),
+    ]));
+
     expect(catalog.find((item) => item.commandName === "basic-finance")?.operations)
       .toEqual(expect.arrayContaining([
         expect.objectContaining({ name: "ratio" }),
@@ -75,6 +86,22 @@ describe("QuantiFi CLI catalog", () => {
 });
 
 describe("QuantiFi CLI calculation commands", () => {
+  it("exposes the machine-readable formula catalogue through the public façade", async () => {
+    const result = await run(
+      "catalog",
+      "get-formula-descriptor",
+      "--formula-id",
+      "BF.CAGR",
+      "--json",
+    );
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual(expect.objectContaining({
+      id: "BF.CAGR",
+      domainId: "basic-finance",
+    }));
+  });
+
   it("invokes a public façade method using dynamically generated parameter flags", async () => {
     const result = await run(
       "basic-finance",
