@@ -34,6 +34,9 @@ const expected = {
     "degreesToRadians", "radiansToDegrees", "sine", "cosine", "tangent",
     "arcsine", "arccosine", "arctangent", "arctangent2",
     "lawOfCosinesSide", "lawOfCosinesAngle", "triangleAreaFromIncludedAngle",
+    "FORMULA_CATALOG_SCHEMA_VERSION", "FORMULA_DOMAINS", "getFormulaDomainDefinition",
+    "getFormulaCatalog", "getFormulaDescriptor", "listFormulaCatalog", "searchFormulaCatalog",
+    "listFormulaDomains", "getFormulaCatalogStats",
   ],
   "./basic-finance": ["BasicFinance"],
   "./time-value": ["TimeValueOfMoney"],
@@ -101,6 +104,7 @@ const expected = {
   "./number-theory": ["remainder", "euclideanModulo", "greatestCommonDivisor", "leastCommonMultiple", "isDivisibleBy", "modularExponentiation", "isCongruent", "arithmeticSequence", "geometricSequence"],
   "./geometry": ["circleArea", "circleCircumference", "rectangleArea", "rectanglePerimeter", "triangleArea", "trianglePerimeter", "triangleAreaFromSides", "cuboidVolume", "cuboidSurfaceArea", "sphereVolume", "sphereSurfaceArea", "cylinderVolume", "cylinderSurfaceArea", "distance2D", "midpoint2D", "slope2D"],
   "./trigonometry": ["degreesToRadians", "radiansToDegrees", "sine", "cosine", "tangent", "arcsine", "arccosine", "arctangent", "arctangent2", "lawOfCosinesSide", "lawOfCosinesAngle", "triangleAreaFromIncludedAngle"],
+  "./catalog": ["FORMULA_CATALOG_SCHEMA_VERSION", "FORMULA_DOMAINS", "getFormulaDomainDefinition", "getFormulaCatalog", "getFormulaDescriptor", "listFormulaCatalog", "searchFormulaCatalog", "listFormulaDomains", "getFormulaCatalogStats"],
 };
 
 assert.equal(manifest.type, "module");
@@ -125,6 +129,9 @@ for (const [subpath, entry] of entries) {
   }
 }
 const packageRoot = await import(pathToFileURL(resolve(root, manifest.exports["."].import)).href);
+for (const symbol of ["getFormulaCatalog", "getFormulaDescriptor", "listFormulaCatalog", "searchFormulaCatalog", "listFormulaDomains", "getFormulaCatalogStats"]) {
+  assert.equal(typeof packageRoot.QuantiFi.Catalog[symbol], "function", "Missing QuantiFi.Catalog." + symbol);
+}
 for (const namespace of [
   "Numeric", "Statistics", "Probability", "LinearAlgebra", "Solvers", "Units",
   "Calculus", "Interpolation", "Optimization", "Curves", "Dates", "Rates", "CashFlow", "Modeling",
