@@ -14,7 +14,7 @@ Expose QuantiFi's formula coverage as a stable, typed, machine-readable package 
 
 ## Build-time generation
 
-`scripts/generate-formula-catalog.mjs` uses the TypeScript 6 JavaScript Compiler API to inspect public source declarations. QuantiFi's normal typecheck and build continue to use TypeScript 7.1.2. The `typescript-compiler-api` npm alias pins the TypeScript 6.0.2 API separately because TypeScript 7.1.2 does not expose the legacy JavaScript Compiler API used by this declaration-inspection tool. The build scripts invoke the TypeScript 7 compiler by explicit file path so the two package binaries cannot collide.
+`scripts/generate-formula-catalog.mjs` imports the JavaScript Compiler API from the project's single `typescript` dev dependency. The same installed package supplies the local `tsc` executable used by typecheck and build. Catalogue generation, typechecking, and compilation therefore share one compiler version; do not introduce a second TypeScript installation or npm alias.
 
 The generator parses the formula tables in `docs/FORMULA_CATALOG.md` and joins each stable ID to public API references in the row or, where a row omits the API column, to a JSDoc `Formula ID:` reference.
 
