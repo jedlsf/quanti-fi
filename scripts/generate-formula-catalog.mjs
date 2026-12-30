@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
 
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
