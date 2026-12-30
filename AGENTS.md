@@ -212,3 +212,13 @@ Keep pull requests scoped and reviewable. Include a concise summary, compatibili
 - Formula metadata is descriptive only. It must never contain executable functions or provide arbitrary method dispatch.
 - Keep implementation and validation statuses separate. Do not promote formulas to validated without reviewed independent reference/invariant evidence.
 - Add Vitest coverage for catalogue lookup, filter behavior, immutability, parser shorthand IDs, duplicate detection, and generated output consistency.
+
+## Formula catalogue maintenance
+
+- `docs/FORMULA_CATALOG.md` is the human-readable source for formula IDs, domain placement, descriptions, conventions, and research traceability.
+- `scripts/generate-formula-catalog.mjs` generates `src/core/catalog/formula-catalog.generated.ts`; never edit generated output directly.
+- After changing formula IDs, method JSDoc, public exports, or formula rows, run `npm run catalog:generate` and `npm run catalog:check`.
+- The generator derives method signatures with the TypeScript compiler API. Unsupported/opaque types remain adapter-required or unsupported; do not invent parameter schemas.
+- Formula metadata is descriptive only. It must never contain executable functions or provide arbitrary method dispatch.
+- Keep implementation and validation statuses separate. Do not promote formulas to validated without reviewed independent reference/invariant evidence.
+- Add Vitest coverage for catalogue lookup, filters, immutability, shorthand ID parsing, duplicate detection, and generator consistency.

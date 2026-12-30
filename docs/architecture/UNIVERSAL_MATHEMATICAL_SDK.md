@@ -60,3 +60,7 @@ QuantiFi does not fetch market data, connect to brokerages, execute trades, proc
 ## Formula catalogue metadata layer
 
 The package includes a metadata-only formula catalogue API. A build-time generator joins the human formula catalogue with actual TypeScript declarations and JSDoc. It is not a calculation layer or invocation registry. See [Formula Catalogue API Architecture](FORMULA_CATALOG_API.md).
+
+## Formula catalogue metadata layer
+
+The package includes a metadata-only formula catalogue API. A build-time generator joins the human formula catalogue with actual TypeScript declarations and JSDoc. It is not a calculation layer or invocation registry. See [Formula Catalogue API Architecture](FORMULA_CATALOG_API.md).

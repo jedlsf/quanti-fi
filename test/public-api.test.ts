@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getFormulaCatalog, getFormulaDescriptor } from "../src/core/catalog/index.js";
 import { BasicFinance as BasicFinanceDomain } from "../src/core/basic-finance/index.js";
 import { TimeValueOfMoney as TimeValueOfMoneyDomain } from "../src/core/time-value/index.js";
 import { LoansAndCredit as LoansAndCreditDomain } from "../src/core/loans-credit/index.js";

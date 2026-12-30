@@ -45,7 +45,11 @@ const DOMAIN_DEFINITIONS: readonly FormulaDomainDescriptor[] = [
   { id: "geometry", name: "Geometry", category: "mathematical", importPath: "@thezelijah/quanti-fi/geometry", summary: "Planar and solid Euclidean geometry, coordinate calculations, and trigonometric geometry." },
   { id: "trigonometry", name: "Trigonometry", category: "mathematical", importPath: "@thezelijah/quanti-fi/trigonometry", summary: "Angle conversion, real trigonometric and inverse functions, and triangle relationships." },
   { id: "tax", name: "Tax", category: "cross-cutting", importPath: "@thezelijah/quanti-fi/tax", summary: "Caller-defined tax profiles, versioned rules, calculation contexts, and explicit tax applications." }
-]);
+];
+
+export const FORMULA_DOMAINS: readonly FormulaDomainDescriptor[] = Object.freeze(
+  DOMAIN_DEFINITIONS.map((domain) => Object.freeze(domain)),
+);
 
 /** Finds taxonomy metadata by its stable domain identifier. */
 export function getFormulaDomainDefinition(domainId: string): FormulaDomainDescriptor | undefined {
