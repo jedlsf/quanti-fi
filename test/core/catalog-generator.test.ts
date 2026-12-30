@@ -4,6 +4,7 @@ import {
   parseMarkdownTableCells,
   parseFormulaRows,
   parsePublicApiReferences,
+  generateFormulaCatalog,
 } from "../../scripts/generate-formula-catalog.mjs";
 
 describe("formula catalogue source parser", () => {
@@ -72,5 +73,15 @@ describe("formula catalogue source parser", () => {
         line: 10,
       },
     ]);
+  });
+});
+
+describe("formula catalogue generator integration", () => {
+  it("uses the installed TypeScript compiler API to generate formula metadata", async () => {
+    const result = await generateFormulaCatalog();
+
+    expect(result.formulaCount).toBeGreaterThan(0);
+    expect(result.operationCount).toBeGreaterThan(0);
+    expect(result.changed).toBe(true);
   });
 });
