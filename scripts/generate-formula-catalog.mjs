@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import ts from "typescript";
+import * as tsNamespace from "typescript";
+
+const ts = tsNamespace.default && typeof tsNamespace.default === "object" && "sys" in tsNamespace.default
+  ? tsNamespace.default
+  : tsNamespace;
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -621,6 +625,9 @@ export async function generateFormulaCatalog(options = {}) {
   const rows = parseFormulaRows(markdown);
   if (rows.length === 0) throw new Error("No formula implementation rows were found in docs/FORMULA_CATALOG.md.");
 
+  if (!ts.sys || typeof ts.sys.fileExists !== "function") {
+    throw new Error("The TypeScript compiler API did not expose a compatible system host.");
+  }
   const configPath = ts.findConfigFile(ROOT, ts.sys.fileExists, "tsconfig.json");
   if (!configPath) throw new Error("Unable to locate tsconfig.json.");
   const configFile = ts.readConfigFile(configPath, ts.sys.readFile);
