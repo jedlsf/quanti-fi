@@ -13,7 +13,7 @@ It does not implement, wrap, or execute formulas. The formula methods remain own
 1. `docs/FORMULA_CATALOG.md` for formula IDs, domain placement, human descriptions, conventions, source references, and explicit status labels.
 2. Public TypeScript source declarations and JSDoc for method signatures and type metadata.
 
-The generator uses the TypeScript 6 JavaScript Compiler API through the pinned `typescript-compiler-api` alias. The repository's normal typecheck and build remain on TypeScript 7.1.2, invoked through its explicit binary path. This separation is intentional: the current TypeScript 7 compiler package does not expose the legacy JavaScript Compiler API required for declaration introspection.
+The generator imports the JavaScript Compiler API from the project's single `typescript` dev dependency. The same installed package supplies the local `tsc` executable used by typecheck and build. Keep one TypeScript version for generation and compilation; do not add a compiler alias or duplicate installation.
 
 Do not edit the generated file. Run:
 

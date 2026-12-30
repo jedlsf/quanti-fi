@@ -32,7 +32,7 @@ npm run check
 
 Do not add a dependency on a higher-level Majikah product or industry engine. The dependency direction must remain one-way.
 
-The formula-catalogue generator uses the `typescript-compiler-api` npm alias (TypeScript 6.0.2) for its JavaScript Compiler API. The normal project typecheck/build use TypeScript 7.1.2 through an explicit binary path. Keep both dependencies and the lockfile entry; removing the alias causes `npm run catalog:generate` and `npm run check` to fail.
+The formula-catalogue generator, typecheck, and build use the same TypeScript package declared in `devDependencies`. The generator imports the JavaScript Compiler API from `typescript`, while npm scripts resolve the matching local `tsc` executable. Keep TypeScript as the single compiler dependency; do not add a compiler alias or a second TypeScript installation.
 
 ## Tests and checks
 

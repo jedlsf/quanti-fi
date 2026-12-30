@@ -223,4 +223,4 @@ Formula implementation status and validation status are separate. An implemented
 
 ### TypeScript compiler compatibility
 
-The build-time declaration generator uses the TypeScript 6.0.2 Compiler API via the `typescript-compiler-api` npm alias. The package's normal compiler/typecheck remains TypeScript 7.1.2; npm scripts invoke that compiler through `node_modules/typescript/bin/tsc` directly. This keeps the generator's required legacy compiler API separate from the project's native compiler.
+The formula-catalogue generator imports the TypeScript Compiler API from `typescript`, the single compiler package declared in `devDependencies`. Typecheck and build resolve the same package's local `tsc` executable through npm's script path. Keeping one TypeScript version ensures catalogue metadata is derived using the compiler version that validates and builds the project; no compiler alias or duplicate installation is required.
