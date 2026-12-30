@@ -11,7 +11,9 @@ It does not implement, wrap, or execute formulas. The formula methods remain own
 `src/core/catalog/formula-catalog.generated.ts` is generated from:
 
 1. `docs/FORMULA_CATALOG.md` for formula IDs, domain placement, human descriptions, conventions, source references, and explicit status labels.
-2. The TypeScript compiler API and public source declarations for public method signatures, JSDoc, parameter types, return types, and export locations.
+2. Public TypeScript source declarations and JSDoc for method signatures and type metadata.
+
+The generator uses the TypeScript 6 JavaScript Compiler API through the pinned `typescript-compiler-api` alias. The repository's normal typecheck and build remain on TypeScript 7.1.2, invoked through its explicit binary path. This separation is intentional: the current TypeScript 7 compiler package does not expose the legacy JavaScript Compiler API required for declaration introspection.
 
 Do not edit the generated file. Run:
 

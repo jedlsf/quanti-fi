@@ -1,11 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import * as tsNamespace from "typescript";
-
-const ts = tsNamespace.default && typeof tsNamespace.default === "object" && "sys" in tsNamespace.default
-  ? tsNamespace.default
-  : tsNamespace;
+import ts from "typescript-compiler-api";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIRECTORY, "..");

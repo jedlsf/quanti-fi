@@ -264,3 +264,7 @@ Run `npm run catalog:generate` after editing formula documentation or public API
 - Callback signatures, opaque class instances, unresolved references, and unsupported shapes are marked as requiring a specialized adapter or unsupported.
 
 Implementation and validation status are independent. An implemented method is not automatically validated. The catalogue does not imply accounting-standard, tax, or regulatory certification.
+
+### TypeScript compiler compatibility
+
+The build-time declaration generator uses the TypeScript 6.0.2 Compiler API via the `typescript-compiler-api` npm alias. The package's normal compiler/typecheck remains TypeScript 7.1.2; npm scripts invoke that compiler through `node_modules/typescript/bin/tsc` directly. This keeps the generator's required legacy compiler API separate from the project's native compiler.
