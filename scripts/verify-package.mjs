@@ -35,6 +35,9 @@ const expected = {
     "degreesToRadians", "radiansToDegrees", "sine", "cosine", "tangent",
     "arcsine", "arccosine", "arctangent", "arctangent2",
     "lawOfCosinesSide", "lawOfCosinesAngle", "triangleAreaFromIncludedAngle",
+    "getFormulaDomainDefinition",
+    "getFormulaCatalog", "getFormulaDescriptor", "listFormulaCatalog", "searchFormulaCatalog",
+    "listFormulaDomains", "getFormulaCatalogStats",
   ],
   "./basic-finance": ["BasicFinance"],
   "./time-value": ["TimeValueOfMoney"],
@@ -102,6 +105,19 @@ const expected = {
   "./number-theory": ["remainder", "euclideanModulo", "greatestCommonDivisor", "leastCommonMultiple", "isDivisibleBy", "modularExponentiation", "isCongruent", "arithmeticSequence", "geometricSequence"],
   "./geometry": ["circleArea", "circleCircumference", "rectangleArea", "rectanglePerimeter", "triangleArea", "trianglePerimeter", "triangleAreaFromSides", "cuboidVolume", "cuboidSurfaceArea", "sphereVolume", "sphereSurfaceArea", "cylinderVolume", "cylinderSurfaceArea", "distance2D", "midpoint2D", "slope2D"],
   "./trigonometry": ["degreesToRadians", "radiansToDegrees", "sine", "cosine", "tangent", "arcsine", "arccosine", "arctangent", "arctangent2", "lawOfCosinesSide", "lawOfCosinesAngle", "triangleAreaFromIncludedAngle"],
+  "./catalog": ["getFormulaDomainDefinition", "getFormulaCatalog", "getFormulaDescriptor", "listFormulaCatalog", "searchFormulaCatalog", "listFormulaDomains", "getFormulaCatalogStats"],
+};
+
+
+const expectedValues = {
+  ".": {
+    FORMULA_CATALOG_SCHEMA_VERSION: "string",
+    FORMULA_DOMAINS: "object",
+  },
+  "./catalog": {
+    FORMULA_CATALOG_SCHEMA_VERSION: "string",
+    FORMULA_DOMAINS: "object",
+  },
 };
 
 assert.equal(manifest.type, "module");
@@ -121,12 +137,18 @@ for (const [subpath, entry] of entries) {
   for (const symbol of expected[subpath]) {
     assert.equal(typeof mod[symbol], "function", "Missing " + symbol + " from " + subpath);
   }
+  for (const [symbol, expectedType] of Object.entries(expectedValues[subpath] ?? {})) {
+    assert.equal(typeof mod[symbol], expectedType, "Missing " + symbol + " value export from " + subpath);
+  }
   if (subpath === "./units") {
     assert.equal(typeof mod.SI_UNITS, "object", "Missing SI_UNITS from ./units");
     assert.ok(Object.isFrozen(mod.SI_UNITS), "SI_UNITS must be immutable");
   }
 }
 const packageRoot = await import(pathToFileURL(resolve(root, manifest.exports["."].import)).href);
+for (const symbol of ["getFormulaCatalog", "getFormulaDescriptor", "listFormulaCatalog", "searchFormulaCatalog", "listFormulaDomains", "getFormulaCatalogStats"]) {
+  assert.equal(typeof packageRoot.QuantiFi.Catalog[symbol], "function", "Missing QuantiFi.Catalog." + symbol);
+}
 for (const namespace of [
   "Numeric", "Statistics", "Probability", "LinearAlgebra", "Solvers", "Units",
   "Calculus", "Interpolation", "Optimization", "Curves", "Dates", "Rates", "CashFlow", "Modeling",

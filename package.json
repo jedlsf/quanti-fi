@@ -214,10 +214,10 @@
       "import": "./dist/core/trigonometry/index.js",
       "default": "./dist/core/trigonometry/index.js"
     },
-    "./cli": {
-      "types": "./dist/cli.d.ts",
-      "import": "./dist/cli.js",
-      "default": "./dist/cli.js"
+    "./catalog": {
+      "types": "./dist/core/catalog/index.d.ts",
+      "import": "./dist/core/catalog/index.js",
+      "default": "./dist/core/catalog/index.js"
     }
   },
   "files": [
@@ -243,11 +243,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "verify:package": "node scripts/verify-package.mjs",
-    "check": "npm run typecheck && npm test && npm run build && npm run verify:package && npm run verify:architecture && npm run examples",
-    "prepack": "npm run build && npm run verify:package && npm run verify:architecture",
+    "check": "npm run catalog:generate && npm run catalog:check && npm run typecheck && npm test && npm run build && npm run examples",
+    "prepack": "npm run build && npm run examples",
     "verify:architecture": "node scripts/verify-dependency-direction.mjs",
     "examples": "node examples/finance-accounting.mjs && node examples/commerce-product-service.mjs && node examples/subscription-saas.mjs && node examples/investment-quantitative.mjs",
-    "test:cli": "vitest run test/cli.test.ts"
+    "catalog:generate": "node scripts/generate-formula-catalog.mjs",
+    "catalog:check": "node scripts/generate-formula-catalog.mjs --check",
+    "pretypecheck": "npm run catalog:generate",
+    "pretest": "npm run catalog:generate",
+    "prebuild": "npm run catalog:generate",
+    "postbuild": "npm run verify:package && npm run verify:architecture"
   },
   "dependencies": {
     "@thezelijah/majik-money": "^2.2.0",
@@ -257,7 +262,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "typescript-compiler-api": "npm:typescript@6.0.2"
   },
   "repository": {
     "type": "git",
@@ -280,15 +286,6 @@
     "financial-modeling",
     "business-finance",
     "typescript",
-    "majikah",
-    "cli",
-    "command-line-interface",
-    "commander",
-    "financial-calculator",
-    "quantitative-analysis"
-  ],
-  "bin": {
-    "quanti-fi": "./dist/cli.js",
-    "quantifi": "./dist/cli.js"
-  }
+    "majikah"
+  ]
 }

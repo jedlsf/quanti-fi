@@ -769,3 +769,19 @@ The methods below close selected, reusable gaps from the professional coverage m
 - **VaR validation:** Kupiec unconditional coverage is not an independence or conditional-coverage test. The chi-square(1) upper-tail probability is approximate because it uses the shared normal-CDF approximation.
 
 The source and test files for these formula families are present. Focused tests, full typecheck, package build and packed-package verification must still be executed before merge; none of these formulas should be represented as validated until independent reference and invariant checks are reviewed.
+
+## Machine-readable catalogue
+
+The package exports an immutable machine-readable catalogue at `@thezelijah/quanti-fi/catalog` and on `QuantiFi.Catalog`. It is generated at build time from this document and the actual TypeScript declarations/JSDoc. It does not reimplement formulas and the runtime does not parse Markdown.
+
+Each descriptor carries a stable formula ID, owning domain, human description/convention, research source IDs, implementation and validation states, public API operations, and compiler-derived parameter/return type metadata. Grouped IDs and multi-operation formula families are explicitly represented. Decimal, MajikMoney, BigInt, dates, and nested structures have loss-preserving wire descriptions. Opaque class instances, callbacks, and unresolved types are marked as requiring an adapter or unsupported.
+
+Run `npm run catalog:generate` after editing this catalogue or public API declarations. Run `npm run catalog:check` to verify that the generated output is current. See [Formula Catalogue API Architecture](architecture/FORMULA_CATALOG_API.md) and the [API Reference](../API_REFERENCE.md).
+
+## Machine-readable catalogue
+
+The package exports an immutable machine-readable catalogue at `@thezelijah/quanti-fi/catalog` and on `QuantiFi.Catalog`. It is generated at build time from this document and the actual TypeScript declarations/JSDoc. It does not reimplement formulas and the runtime does not parse Markdown.
+
+Each descriptor carries a stable formula ID, owning domain, human description/convention, source-register identifiers, implementation and validation states, public API operations, and compiler-derived parameter/return type metadata. Grouped IDs and multi-operation formula families are represented explicitly. Decimal, MajikMoney, BigInt, dates, and nested structures receive loss-preserving wire descriptions. Opaque class instances, callbacks, and unresolved types are marked as requiring an adapter or unsupported.
+
+Run `npm run catalog:generate` after editing this catalogue or public API declarations. Run `npm run catalog:check` to verify generated output is current. See [Formula Catalogue API Architecture](architecture/FORMULA_CATALOG_API.md) and the [API Reference](../API_REFERENCE.md).

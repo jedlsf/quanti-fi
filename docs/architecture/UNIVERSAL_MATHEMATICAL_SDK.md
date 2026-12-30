@@ -56,3 +56,11 @@ Physical quantities use explicit dimensions and unit definitions. A length, mass
 ## Boundaries
 
 QuantiFi does not fetch market data, connect to brokerages, execute trades, process payments, maintain ledgers, file tax returns, select statutory tax rates, or provide legal/accounting/investment advice. It does not authenticate input data or provide cryptographic provenance. Those responsibilities belong to the application and its trusted data sources.
+
+## Formula catalogue metadata layer
+
+The package includes a metadata-only formula catalogue API. A build-time generator joins the human formula catalogue with actual TypeScript declarations and JSDoc. It is not a calculation layer or invocation registry. See [Formula Catalogue API Architecture](FORMULA_CATALOG_API.md).
+
+## Formula catalogue metadata layer
+
+The package includes a metadata-only formula catalogue API. A build-time generator joins the human formula catalogue with actual TypeScript declarations and JSDoc. It is not a calculation layer or invocation registry. See [Formula Catalogue API Architecture](FORMULA_CATALOG_API.md).
