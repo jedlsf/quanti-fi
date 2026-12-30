@@ -185,3 +185,13 @@ quantifi operations risk-management
 ```
 
 The CLI uses the same exported calculation methods as the SDK, supports JSON input files and command-line parameters, and can return human-readable output, raw JSON, or both on separate output streams. Currency inputs can be supplied using the tagged `$money` JSON form documented in [CLI_README.md](CLI_README.md).
+
+Formula metadata can also be queried from the terminal without invoking a calculation:
+
+```sh
+quantifi catalog get-formula-descriptor --formula-id BF.CAGR --json
+quantifi catalog search-formula-catalog --query "annual growth" --json
+quantifi catalog get-formula-catalog-stats --json
+```
+
+The catalogue describes formulas and their public API/type metadata; it is not a dynamic formula executor. Use the owning domain command to perform a calculation.

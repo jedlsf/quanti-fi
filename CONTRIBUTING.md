@@ -10,12 +10,12 @@ QuantiFi is an ESM TypeScript package. Use a supported Node.js version:
 - Node.js 24.x
 - Node.js 26 or newer
 
-Clone the repository, install dependencies, and run the complete check:
+Clone the repository, install the exact dependency tree from `package-lock.json`, and run the complete check:
 
 ```sh
 git clone https://github.com/jedlsf/quanti-fi.git
 cd quanti-fi
-npm install
+npm ci
 npm run check
 ```
 
@@ -31,6 +31,8 @@ npm run check
 8. Update the public documentation when a method, type, export path, convention, or limitation changes.
 
 Do not add a dependency on a higher-level Majikah product or industry engine. The dependency direction must remain one-way.
+
+The formula-catalogue generator uses the `typescript-compiler-api` npm alias (TypeScript 6.0.2) for its JavaScript Compiler API. The normal project typecheck/build use TypeScript 7.1.2 through an explicit binary path. Keep both dependencies and the lockfile entry; removing the alias causes `npm run catalog:generate` and `npm run check` to fail.
 
 ## Tests and checks
 

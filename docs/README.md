@@ -5,6 +5,7 @@ Use this page to find the public documentation for QuantiFi.
 ## Start here
 
 - [Installation Guide](../INSTALLATION_GUIDE.md) — install the package and run a first calculation.
+- [CLI Guide](../CLI_README.md) — discover and run the public calculation commands.
 - [API Reference](../API_REFERENCE.md) — package entrypoints, public conventions, and error handling.
 - [Formula Catalogue](FORMULA_CATALOG.md) — detailed formula coverage, stable IDs, and calculation notes.
 - [Formula Catalogue API Architecture](architecture/FORMULA_CATALOG_API.md) — generated catalogue contract, metadata lifecycle, and type mapping.

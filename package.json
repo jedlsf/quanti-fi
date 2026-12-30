@@ -1,7 +1,7 @@
 {
   "name": "@thezelijah/quanti-fi",
   "version": "0.1.0",
-  "description": "A TypeScript SDK for reusable mathematics, numerical methods, quantitative finance, and business-finance calculations.",
+  "description": "A TypeScript SDK and CLI for reusable mathematics, numerical methods, quantitative finance, and business-finance calculations.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
@@ -291,13 +291,16 @@
     "quantitative-finance",
     "financial-modeling",
     "business-finance",
+    "mathematical-library",
+    "numerical-methods",
+    "quantitative-analysis",
+    "financial-calculator",
+    "formula-catalogue",
     "typescript",
     "majikah",
     "cli",
     "command-line-interface",
-    "commander",
-    "financial-calculator",
-    "quantitative-analysis"
+    "commander"
   ],
   "bin": {
     "quanti-fi": "./dist/cli.js",
