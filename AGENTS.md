@@ -227,7 +227,8 @@ Keep pull requests scoped and reviewable. Include a concise summary, compatibili
 
 - The CLI is an adapter over the existing public QuantiFi API; do not copy or reimplement financial formulas in `src/cli.ts` or `src/cli-core/**`.
 - Keep Commander parsing in `src/cli.ts`, runtime export discovery in `src/cli-core/catalog.ts`, argument parsing and runtime input hydration in `src/cli-core/arguments.ts`, and human/JSON formatting in `src/cli-core/output.ts`.
-- Preserve discoverability: every public static façade method and callable package-root export should be represented by the generated catalogue. Do not hard-code a second formula catalogue.
+- Keep CLI runtime discovery aligned with the callable methods exposed by QuantiFi's public static façade and package-root exports.
+- Reuse `QuantiFi.Catalog` for stable formula IDs, descriptions, parameter/return wire metadata, and implementation/validation status. Do not duplicate this formula metadata or treat catalogue references as an executable dispatch registry; calculations still invoke the corresponding public runtime API.
 - Keep `--json` output as the original calculation return value, without a success envelope. In `both` mode, keep raw JSON on stdout and the human summary on stderr.
 - Currency-bearing inputs must be hydrated as `MajikMoney` values. Do not introduce a CLI-specific money representation or currency conversion.
 - Financial precision guidance must recommend decimal strings where exact decimal representation matters.
