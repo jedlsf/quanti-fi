@@ -251,8 +251,8 @@
   },
   "dependencies": {
     "@thezelijah/majik-money": "^2.2.0",
-    "decimal.js": "^10.6.0",
-    "commander": "^15.1.0"
+    "commander": "^15.1.0",
+    "decimal.js": "^10.6.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
