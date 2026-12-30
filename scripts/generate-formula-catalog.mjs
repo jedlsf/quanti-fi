@@ -566,7 +566,8 @@ function buildFormulaDescriptors(rows, symbols, checker, packageInfo) {
           });
         }
       }
-      const mapping = row.formulaIds.length === 1 && resolvedSymbols.length === 1 ? "exact" : "family";
+      const exactMapping = resolvedSymbols.length === 1 && (row.apiReferences.length === 0 || row.apiReferences.length === row.formulaIds.length);
+      const mapping = exactMapping ? "exact" : "family";
       const operations = resolvedSymbols.map(({ reference, symbol }) =>
         operationFromSymbol(formulaId, reference, symbol, checker, packageInfo, mapping)
       );

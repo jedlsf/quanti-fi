@@ -33,7 +33,7 @@ export { FORMULA_DOMAINS, getFormulaDomainDefinition } from "./domains.js";
 /** Recursively freezes catalogue data without changing primitive values. */
 function deepFreeze<T>(value: T): T {
   if (typeof value !== "object" || value === null || Object.isFrozen(value)) return value;
-  for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
+  for (const child of Object.values(value as Record<string, unknown>) as unknown[]) deepFreeze(child);
   return Object.freeze(value);
 }
 
