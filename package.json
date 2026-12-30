@@ -1,7 +1,7 @@
 {
   "name": "@thezelijah/quanti-fi",
   "version": "0.1.0",
-  "description": "A TypeScript SDK for reusable mathematics, numerical methods, quantitative finance, and business-finance calculations.",
+  "description": "A TypeScript SDK and CLI for reusable mathematics, numerical methods, quantitative finance, and business-finance calculations.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
@@ -213,6 +213,11 @@
       "types": "./dist/core/trigonometry/index.d.ts",
       "import": "./dist/core/trigonometry/index.js",
       "default": "./dist/core/trigonometry/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "import": "./dist/cli.js",
+      "default": "./dist/cli.js"
     }
   },
   "files": [
@@ -225,14 +230,15 @@
     "docs/README.md",
     "docs/FORMULA_CATALOG.md",
     "docs/architecture",
-    "docs/research"
+    "docs/research",
+    "CLI_README.md"
   ],
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "clean": "node scripts/clean.mjs",
-    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "build": "npm run clean && tsc -p tsconfig.build.json && node scripts/prepare-cli.mjs",
     "typecheck": "tsc -p tsconfig.typecheck.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -240,11 +246,13 @@
     "check": "npm run typecheck && npm test && npm run build && npm run verify:package && npm run verify:architecture && npm run examples",
     "prepack": "npm run build && npm run verify:package && npm run verify:architecture",
     "verify:architecture": "node scripts/verify-dependency-direction.mjs",
-    "examples": "node examples/finance-accounting.mjs && node examples/commerce-product-service.mjs && node examples/subscription-saas.mjs && node examples/investment-quantitative.mjs"
+    "examples": "node examples/finance-accounting.mjs && node examples/commerce-product-service.mjs && node examples/subscription-saas.mjs && node examples/investment-quantitative.mjs",
+    "test:cli": "vitest run test/cli.test.ts"
   },
   "dependencies": {
     "@thezelijah/majik-money": "^2.2.0",
-    "decimal.js": "^10.6.0"
+    "decimal.js": "^10.6.0",
+    "commander": "^15.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -272,6 +280,15 @@
     "financial-modeling",
     "business-finance",
     "typescript",
-    "majikah"
-  ]
+    "majikah",
+    "cli",
+    "command-line-interface",
+    "commander",
+    "financial-calculator",
+    "quantitative-analysis"
+  ],
+  "bin": {
+    "quanti-fi": "./dist/cli.js",
+    "quantifi": "./dist/cli.js"
+  }
 }

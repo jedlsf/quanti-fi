@@ -164,3 +164,24 @@ Do not treat a successful calculation as proof that the assumptions or source da
 - [Subscription and SaaS economics](examples/subscription-saas.mjs)
 - [Investment and quantitative calculations](examples/investment-quantitative.mjs)
 - [API Reference](API_REFERENCE.md)
+
+
+## Use QuantiFi from a terminal
+
+You can execute the library's calculations without writing a JavaScript file. Run directly with npm:
+
+```sh
+npx --yes @thezelijah/quanti-fi --help
+npx --yes @thezelijah/quanti-fi domains
+npx --yes @thezelijah/quanti-fi basic-finance ratio --numerator 12 --denominator 4
+```
+
+Or install the package globally and use the `quantifi` command:
+
+```sh
+npm install --global @thezelijah/quanti-fi
+quantifi --help
+quantifi operations risk-management
+```
+
+The CLI uses the same exported calculation methods as the SDK, supports JSON input files and command-line parameters, and can return human-readable output, raw JSON, or both on separate output streams. Currency inputs can be supplied using the tagged `$money` JSON form documented in [CLI_README.md](CLI_README.md).

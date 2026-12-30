@@ -162,3 +162,8 @@ Inputs and expensive operations are bounded to reduce accidental or malicious re
 ## Canonical API details
 
 For exact method signatures, parameter documentation, return types, and formula-specific assumptions, use editor IntelliSense or inspect the JSDoc on the exported declarations in `src/core`. The build emits TypeScript declaration files from these contracts. The [Formula Catalogue](docs/FORMULA_CATALOG.md) provides the broader formula-by-formula coverage index.
+
+
+## Command-line interface
+
+The package exposes the Commander CLI through the `quanti-fi` and `quantifi` binaries and the `@thezelijah/quanti-fi/cli` ESM subpath. The CLI discovers callable operations from the public `QuantiFi` façade and package-root exports. Its public program builders are `createProgram()` and `runProgram()`, which are useful for embedding and tests. See [CLI_README.md](CLI_README.md) for syntax, input conventions, output formats, and examples.
