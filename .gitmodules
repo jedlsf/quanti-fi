@@ -1,0 +1,3 @@
+[submodule "quanti-fi-mcp"]
+	path = quanti-fi-mcp
+	url = https://github.com/jedlsf/quanti-fi-mcp.git
