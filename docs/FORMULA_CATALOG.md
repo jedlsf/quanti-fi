@@ -29,7 +29,7 @@ Tax profiles and tax calculation contexts are a shared capability under `src/cor
 
 ## Phase 2 formula implementation record
 
-The first two formula domains have implementation code and focused Vitest coverage. Their current status is **Implemented — validation pending**: test execution, full `npm run check`, and packed-package verification have not yet been completed.
+The first two formula domains have implementation code and focused Vitest coverage. Their status remains **Implemented — validation pending**. Repository CI runs the typecheck, test suite, and build; independent reference and invariant review remains the separate requirement for a formula to be marked validated.
 
 ### BasicFinance
 
@@ -188,7 +188,7 @@ Research tiers and applicability are documented in the source register. Practiti
 
 ## Phase 3 formula implementation record
 
-The LoansAndCredit and Accounting APIs, JSDoc, source files, focused Vitest files, root exports, and subpath barrels are present. Their current status is **Implemented — validation pending**: the focused Phase 3 tests, full `npm run check`, and packed-package verification have not yet been executed.
+The LoansAndCredit and Accounting APIs, JSDoc, source files, focused Vitest files, root exports, and subpath barrels are present. Their status remains **Implemented — validation pending**. Repository CI verifies the test/typecheck/build pipeline; independent formula reference and invariant review remains separate.
 
 ### LoansAndCredit
 
@@ -241,7 +241,7 @@ These methods calculate from explicit inputs; they do not determine recognition 
 
 ## Phase 4 formula implementation record
 
-The BusinessFinance, Pricing, and CostAccounting APIs, typed contracts, JSDoc, domain barrels, root exports, and focused Vitest files are present. Their current status is **Implemented — validation pending**: focused Phase 4 tests, the full `npm run check`, and packed-package verification have not yet been executed.
+The BusinessFinance, Pricing, and CostAccounting APIs, typed contracts, JSDoc, domain barrels, root exports, and focused Vitest files are present. Their status remains **Implemented — validation pending**. Repository CI verifies the test/typecheck/build pipeline; independent formula reference and invariant review remains separate.
 
 ### BusinessFinance
 
@@ -312,7 +312,7 @@ Cost classification, inventory policy, relevant range, allocation bases, cost dr
 ## Phase 5 implementation record — 2026-12-28
 
 **Domains:** StartupFinance, SaaSEconomics, CorporateFinance.  
-**Status:** Implemented — validation pending. Source contracts, method JSDoc, formula IDs, focused tests, and root/domain API coverage are present. Test execution, full typecheck/build, and packed-package verification remain pending.
+**Status:** Implemented — validation pending. Source contracts, method JSDoc, formula IDs, focused tests, and root/domain API coverage are present. Repository CI runs the test, typecheck, and build pipeline; independent formula validation is still required before changing status.
 
 ### StartupFinance
 
@@ -365,13 +365,13 @@ Cost classification, inventory policy, relevant range, allocation bases, cost dr
 - Startup forecast periods, reserve, and cash-flow composition are caller-supplied. The simple cap table is not a SAFE/convertible or option-pool conversion model.
 - SaaS metrics are operational definitions, not accounting recognition rules. Annualized ARR and annual contract value remain distinct. Attribution, cohort dates, and inclusion rules are caller-owned.
 - CAPM basis and beta estimate are caller-owned. WACC uses market-value weights; tax impact is explicit and never inferred.
-- Focused test files are test/core/startup-finance/startup-finance.test.ts, test/core/saas-economics/saas-economics.test.ts, test/core/corporate-finance/corporate-finance.test.ts, and test/public-api.test.ts. They have not been executed in this implementation session.
+- Focused test files are `test/core/startup-finance/startup-finance.test.ts`, `test/core/saas-economics/saas-economics.test.ts`, `test/core/corporate-finance/corporate-finance.test.ts`, and `test/public-api.test.ts`; repository CI executes the test suite.
 
 
 ## Phase 6 implementation record — 2026-12-29
 
 **Domains:** Investment, EquityMarkets, Valuation.  
-**Status:** Implemented — validation pending. Source contracts, method JSDoc, formula IDs, focused test files, and root/domain API assertions are present. Test execution, full typecheck/build, and packed-package verification remain pending.
+**Status:** Implemented — validation pending. Source contracts, method JSDoc, formula IDs, focused test files, and root/domain API assertions are present. Repository CI runs the test, typecheck, and build pipeline; independent formula validation is still required before changing status.
 
 ### Investment
 
@@ -424,13 +424,13 @@ Cost classification, inventory policy, relevant range, allocation bases, cost dr
 - NOPAT and FCFF require non-negative EBIT plus explicit TaxApplication; no loss tax benefit or legal deductibility is inferred. FCFE uses supplied after-tax net income without second tax application.
 - FCFF/WACC yields enterprise value; FCFE/cost-of-equity yields equity value. Forecast entries are periods 1..n and terminal value is measured/discounted at period n. Gordon growth requires discount rate greater than growth.
 - DCF sensitivity keeps derived terminal-value Decimal precision through discounting and rounds only at currency output boundaries. Peer selection and metric normalization remain caller-owned.
-- Focused test files are test/core/investment/investment.test.ts, test/core/equity-markets/equity-markets.test.ts, test/core/valuation/valuation.test.ts, and test/public-api.test.ts. They have not been executed in this implementation session.
+- Focused test files are `test/core/investment/investment.test.ts`, `test/core/equity-markets/equity-markets.test.ts`, `test/core/valuation/valuation.test.ts`, and `test/public-api.test.ts`; repository CI executes the test suite.
 
  
 ## Phase 7 implementation record — 2026-12-29
 
 **Domains:** FixedIncome and Derivatives.  
-**Status:** Implemented — validation pending. Domain contracts, method JSDoc, formula IDs, focused test files, and root/façade API assertions are present. Focused/full test execution, build, and packed-package verification remain pending.
+**Status:** Implemented — validation pending. Domain contracts, method JSDoc, formula IDs, focused test files, and root/façade API assertions are present. Repository CI runs the test, typecheck, and build pipeline; independent formula validation is still required before changing status.
 
 ### FixedIncome
 
@@ -478,7 +478,7 @@ Cost classification, inventory policy, relevant range, allocation bases, cost dr
 - BSM is a European constant-volatility model. Normal CDF calls reuse the shared Abramowitz-Stegun approximation, so model values inherit its documented approximation error. Greeks use vega/rho per 1.0 change and theta per year of calendar-time passage.
 - Implied volatility returns the bounded root and repricing diagnostics. A volatility surface, smile interpolation, quote normalization, and market data retrieval are not included. CRR supports finite-step European/American exercise only. Seeded Monte Carlo prices European vanilla options with binary64 path arithmetic, explicit seed/path count, optional antithetic variates, and an unrounded standard-error diagnostic; it does not implement a generic stochastic-process engine or exotic payoffs.
 - Swap legs use caller-provided periods, notional, accrual fractions, fixings, spreads, and discount factors. Principal exchanges and contractual calendars/lags must be represented separately.
-- Focused tests are test/core/fixed-income/fixed-income.test.ts, test/core/derivatives/derivatives.test.ts, and test/public-api.test.ts. They have not been executed in this implementation session.
+- Focused tests are `test/core/fixed-income/fixed-income.test.ts`, `test/core/derivatives/derivatives.test.ts`, and `test/public-api.test.ts`; repository CI executes the test suite.
 
 
 ## Phase 8 formula implementation record
@@ -768,7 +768,7 @@ The methods below close selected, reusable gaps from the professional coverage m
 - **Time series and volatility:** observations are ordered and equally spaced; no missing-data treatment, frequency inference, calibration or forecasting model is supplied.
 - **VaR validation:** Kupiec unconditional coverage is not an independence or conditional-coverage test. The chi-square(1) upper-tail probability is approximate because it uses the shared normal-CDF approximation.
 
-The source and test files for these formula families are present. Focused tests, full typecheck, package build and packed-package verification must still be executed before merge; none of these formulas should be represented as validated until independent reference and invariant checks are reviewed.
+The source and focused test files for these formula families are present. Repository CI checks the test suite, typecheck, and package build. These formulas remain **Implemented — validation pending** until independent reference and invariant checks are reviewed; a passing build does not itself confer validated status.
 
 ## Machine-readable catalogue
 
@@ -777,11 +777,3 @@ The package exports an immutable machine-readable catalogue at `@thezelijah/quan
 Each descriptor carries a stable formula ID, owning domain, human description/convention, research source IDs, implementation and validation states, public API operations, and compiler-derived parameter/return type metadata. Grouped IDs and multi-operation formula families are explicitly represented. Decimal, MajikMoney, BigInt, dates, and nested structures have loss-preserving wire descriptions. Opaque class instances, callbacks, and unresolved types are marked as requiring an adapter or unsupported.
 
 Run `npm run catalog:generate` after editing this catalogue or public API declarations. Run `npm run catalog:check` to verify that the generated output is current. See [Formula Catalogue API Architecture](architecture/FORMULA_CATALOG_API.md) and the [API Reference](../API_REFERENCE.md).
-
-## Machine-readable catalogue
-
-The package exports an immutable machine-readable catalogue at `@thezelijah/quanti-fi/catalog` and on `QuantiFi.Catalog`. It is generated at build time from this document and the actual TypeScript declarations/JSDoc. It does not reimplement formulas and the runtime does not parse Markdown.
-
-Each descriptor carries a stable formula ID, owning domain, human description/convention, source-register identifiers, implementation and validation states, public API operations, and compiler-derived parameter/return type metadata. Grouped IDs and multi-operation formula families are represented explicitly. Decimal, MajikMoney, BigInt, dates, and nested structures receive loss-preserving wire descriptions. Opaque class instances, callbacks, and unresolved types are marked as requiring an adapter or unsupported.
-
-Run `npm run catalog:generate` after editing this catalogue or public API declarations. Run `npm run catalog:check` to verify generated output is current. See [Formula Catalogue API Architecture](architecture/FORMULA_CATALOG_API.md) and the [API Reference](../API_REFERENCE.md).

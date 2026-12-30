@@ -31,6 +31,8 @@ npm install @thezelijah/quanti-fi @thezelijah/majik-money
 
 See the [Installation Guide](INSTALLATION_GUIDE.md) for a copy-ready example and setup notes.
 
+The package also includes a Commander-based CLI. Run `npx --yes @thezelijah/quanti-fi --help` without a project script, or install it globally with `npm install --global @thezelijah/quanti-fi` and use `quantifi`. See the [CLI Guide](CLI_README.md) for command discovery, calculation inputs, and output formats.
+
 ## Quick start
 
 This JavaScript ESM example calculates an allocated unit cost and then applies a cost-plus markup.
@@ -84,6 +86,7 @@ Save this as `index.mjs` and run it with `node index.mjs`.
 | Document | What it covers |
 |---|---|
 | [Installation Guide](INSTALLATION_GUIDE.md) | Install the package and use it in a real project |
+| [CLI Guide](CLI_README.md) | Run financial and mathematical calculations from a terminal |
 | [API Reference](API_REFERENCE.md) | Public entrypoints, API conventions, and error handling |
 | [Formula Catalogue](docs/FORMULA_CATALOG.md) | Formula coverage, inputs, outputs, and calculation notes |
 | [Architecture](docs/architecture/UNIVERSAL_MATHEMATICAL_SDK.md) | Package layers, numerical policy, and dependency direction |
@@ -112,7 +115,7 @@ QuantiFi does not retrieve live prices or economic data, connect to brokers, exe
 For contributors working from a repository checkout:
 
 ```sh
-npm install
+npm ci
 npm run check
 ```
 
@@ -146,14 +149,8 @@ Developed by **Josef Elijah Fabian (Zelijah)** | [Majikah Solutions OPC](https:/
 - **Official Website**: [https://www.thezelijah.world](https://www.thezelijah.world)
 - **Majikah Ecosystem**: [https://majikah.solutions](https://majikah.solutions)
 
-## Machine-readable formula catalogue
+## Formula catalogue API
 
-The package exports a generated, immutable formula catalogue through `@thezelijah/quanti-fi/catalog` and `QuantiFi.Catalog`. It describes formula identity, domains, public method references, parameter/result shapes, assumptions, conventions, source IDs, and implementation/validation status. It is metadata only; QuantiFi continues to own and execute every calculation.
-
-See [Formula Catalogue API Architecture](docs/architecture/FORMULA_CATALOG_API.md) and [API Reference](API_REFERENCE.md).
-
-## Machine-readable formula catalogue
-
-The package exports a generated, immutable formula catalogue through `@thezelijah/quanti-fi/catalog` and `QuantiFi.Catalog`. It describes formula identity, domains, public API references, parameter/result shapes, assumptions, conventions, source IDs, and implementation/validation status. It is metadata only; QuantiFi continues to own and execute every calculation.
+QuantiFi publishes an immutable, machine-readable formula catalogue through `@thezelijah/quanti-fi/catalog` and `QuantiFi.Catalog`. It describes stable formula IDs, domain ownership, public API references, parameter and return-type metadata, assumptions, source references, and implementation/validation status. It is descriptive metadata only: calculations remain implemented and executed by their owning QuantiFi domain APIs.
 
 See [Formula Catalogue API Architecture](docs/architecture/FORMULA_CATALOG_API.md) and [API Reference](API_REFERENCE.md).

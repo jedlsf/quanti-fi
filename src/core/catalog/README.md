@@ -45,3 +45,17 @@ MCP compatibility is descriptive only. A consuming server still requires a stati
 - `validated`: the formula catalogue explicitly records validated status; otherwise validation remains `pending`.
 
 Implementation and validation status are independent. Never infer validation from a passing smoke test or the existence of a method.
+
+## Command-line interface
+
+This folder is available through the QuantiFi CLI namespace `catalog`. The CLI calls the same public runtime API as TypeScript consumers; it does not maintain a second implementation of these calculations.
+
+| Task | Command pattern | Example |
+|---|---|---|
+| Open this namespace's help | `quantifi catalog --help` | `quantifi catalog --help` |
+| List available operations | `quantifi operations catalog --json` | `quantifi operations catalog --json` |
+| Inspect one operation's signature | `quantifi describe catalog <operation> --json` | `quantifi describe catalog <operation> --json` |
+| Run with named inputs | `quantifi catalog <operation> --params-json '<json-object>' --json` | `quantifi catalog <operation> --params-json '<json-object>' --json` |
+| Run with positional inputs | `quantifi run catalog <operation> --args-json '<json-array>' --json` | `quantifi run catalog <operation> --args-json '<json-array>' --json` |
+
+The `operations` command returns the exact runtime operation names. Use `describe` before invocation to confirm the parameter names and input shape; replace `<operation>`, `<json-object>`, and `<json-array>` with values from that output. For decimal-sensitive calculations, pass decimal strings. See the [CLI Guide](../../../CLI_README.md) for money/BigInt markers, output streams, exit codes, and more examples.

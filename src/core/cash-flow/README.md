@@ -49,3 +49,17 @@ This folder models cash-flow data; it does not decide which items qualify as ope
 ## Guidance for coding agents
 
 Before implementing a change in this folder, read this guide and inspect its barrel, implementation, types, and focused tests. Reuse neighboring domain helpers where their semantics match. Preserve explicit units, currencies, timing, assumptions, and bounded-work behavior; do not silently infer missing business policy.
+
+## Command-line interface
+
+This folder is available through the QuantiFi CLI namespace `cash-flow`. The CLI calls the same public runtime API as TypeScript consumers; it does not maintain a second implementation of these calculations.
+
+| Task | Command pattern | Example |
+|---|---|---|
+| Open this namespace's help | `quantifi cash-flow --help` | `quantifi cash-flow --help` |
+| List available operations | `quantifi operations cash-flow --json` | `quantifi operations cash-flow --json` |
+| Inspect one operation's signature | `quantifi describe cash-flow <operation> --json` | `quantifi describe cash-flow <operation> --json` |
+| Run with named inputs | `quantifi cash-flow <operation> --params-json '<json-object>' --json` | `quantifi cash-flow <operation> --params-json '<json-object>' --json` |
+| Run with positional inputs | `quantifi run cash-flow <operation> --args-json '<json-array>' --json` | `quantifi run cash-flow <operation> --args-json '<json-array>' --json` |
+
+The `operations` command returns the exact runtime operation names. Use `describe` before invocation to confirm the parameter names and input shape; replace `<operation>`, `<json-object>`, and `<json-array>` with values from that output. For decimal-sensitive calculations, pass decimal strings. See the [CLI Guide](../../../CLI_README.md) for money/BigInt markers, output streams, exit codes, and more examples.

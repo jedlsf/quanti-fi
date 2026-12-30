@@ -51,7 +51,7 @@ import {
 - `QuantitativeAnalysis`
 - `RiskManagement`
 
-It also exposes readonly references to the shared mathematical namespaces: `Numeric`, `Statistics`, `Probability`, `LinearAlgebra`, `Solvers`, `Units`, `Calculus`, `Interpolation`, `Optimization`, `Curves`, `Dates`, `Rates`, `CashFlow`, `Modeling`, `Arithmetic`, `Algebra`, `Combinatorics`, `NumberTheory`, `Geometry`, and `Trigonometry`.
+It also exposes readonly references to the shared mathematical namespaces: `Numeric`, `Statistics`, `Probability`, `LinearAlgebra`, `Solvers`, `Units`, `Calculus`, `Interpolation`, `Optimization`, `Curves`, `Dates`, `Rates`, `CashFlow`, `Modeling`, `Arithmetic`, `Algebra`, `Combinatorics`, `NumberTheory`, `Geometry`, and `Trigonometry`, and `Catalog` for machine-readable formula metadata.
 
 The tax capability is available as `Tax`, `TaxProfile`, and `TaxContext`. It is cross-cutting rather than a nineteenth financial formula domain.
 
@@ -108,6 +108,8 @@ Import only from these explicit package entrypoints.
 | `@thezelijah/quanti-fi/trigonometry` | Trigonometric functions and triangle relations |
 | `@thezelijah/quanti-fi/tax` | Caller-defined tax profiles, rules, and calculations |
 | `@thezelijah/quanti-fi/utils` | Versioned payload, inspection, migration, and factory utilities |
+| `@thezelijah/quanti-fi/catalog` | Immutable formula IDs, operation references, parameter/result types, and catalogue statistics |
+| `@thezelijah/quanti-fi/cli` | Commander CLI program builders and entrypoint helpers |
 
 Each entrypoint exports its own documented functions and types. The root entrypoint re-exports the public API for applications that prefer one import.
 
@@ -163,6 +165,11 @@ Inputs and expensive operations are bounded to reduce accidental or malicious re
 
 For exact method signatures, parameter documentation, return types, and formula-specific assumptions, use editor IntelliSense or inspect the JSDoc on the exported declarations in `src/core`. The build emits TypeScript declaration files from these contracts. The [Formula Catalogue](docs/FORMULA_CATALOG.md) provides the broader formula-by-formula coverage index.
 
+
+## Command-line interface
+
+The package exposes the Commander CLI through the `quanti-fi` and `quantifi` binaries and the `@thezelijah/quanti-fi/cli` ESM subpath. The CLI discovers callable operations from the public `QuantiFi` façade and package-root exports. Its public program builders are `createProgram()` and `runProgram()`, which are useful for embedding and tests. See [CLI_README.md](CLI_README.md) for syntax, input conventions, output formats, and examples.
+
 ## Formula catalogue API
 
 QuantiFi exposes a generated, immutable formula catalogue through the package root and the `@thezelijah/quanti-fi/catalog` subpath.
@@ -213,57 +220,6 @@ The generated snapshot is produced before typecheck, unit tests, and builds thro
 - Callback signatures, opaque class instances, unresolved references, and unsupported shapes are marked as requiring a specialized adapter or unsupported; they are not advertised as directly JSON-compatible.
 
 Formula implementation status and validation status are separate. An implemented formula is not automatically marked validated. The catalogue does not imply accounting-standard, tax, or regulatory certification.
-
-## Formula catalogue API
-
-QuantiFi exposes a generated, immutable formula catalogue through the package root and the `@thezelijah/quanti-fi/catalog` subpath.
-
-The catalogue is metadata, not an executable dispatch registry. It identifies formula IDs, domains, public API references, parameter and result types, assumptions, conventions, source references, implementation status, validation status, and operation wire compatibility. It never exports function objects or invokes formulas.
-
-```ts
-import {
-  getFormulaCatalog,
-  getFormulaDescriptor,
-  listFormulaCatalog,
-  listFormulaDomains,
-  searchFormulaCatalog,
-  getFormulaCatalogStats,
-} from "@thezelijah/quanti-fi/catalog";
-
-const cagr = getFormulaDescriptor("BF.CAGR");
-const financeFormulas = listFormulaCatalog({ domainId: "basic-finance" });
-const matches = searchFormulaCatalog("annual growth");
-const domains = listFormulaDomains();
-const stats = getFormulaCatalogStats();
-```
-
-### Public functions
-
-| Function | Purpose |
-|---|---|
-| `getFormulaCatalog()` | Returns the immutable catalogue snapshot. |
-| `getFormulaDescriptor(id)` | Finds a descriptor by its stable formula ID. |
-| `listFormulaCatalog(options?)` | Filters by domain, implementation, validation, and compatibility. |
-| `searchFormulaCatalog(query, options?)` | Searches IDs, names, descriptions, domains, API references, and source IDs. |
-| `listFormulaDomains()` | Lists financial domains, mathematical foundations, and Tax with formula counts. |
-| `getFormulaCatalogStats()` | Returns schema version and aggregate counts. |
-
-### Generated metadata lifecycle
-
-`docs/FORMULA_CATALOG.md` remains the human-maintained source for formula scope, IDs, descriptions, conventions, and research references. The build-time generator reads that document and actual TypeScript declarations/JSDoc, then emits a static TypeScript snapshot. Markdown is never parsed at runtime.
-
-Run `npm run catalog:generate` after editing formula documentation or public APIs. Run `npm run catalog:check` to verify that generated output is current. The generated file is recreated before typecheck, Vitest, and build through npm lifecycle hooks; consumers of the published package do not need the repository Markdown or generator.
-
-### Type and serialization metadata
-
-- Decimal inputs and outputs use decimal-string representations.
-- `MajikMoney` uses an amount string and explicit currency code.
-- `bigint` uses a base-10 integer string.
-- Dates use explicit ISO representations.
-- Nested structures are described recursively within bounded depth/property limits.
-- Callback signatures, opaque class instances, unresolved references, and unsupported shapes are marked as requiring a specialized adapter or unsupported.
-
-Implementation and validation status are independent. An implemented method is not automatically validated. The catalogue does not imply accounting-standard, tax, or regulatory certification.
 
 ### TypeScript compiler compatibility
 
