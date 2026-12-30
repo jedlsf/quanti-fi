@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 const root = resolve(import.meta.dirname, "..");
 const manifest = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));
 const expected = {
+  "./cli": ["createProgram", "runProgram", "main", "getPackageVersion"],
   ".": [
     "QuantiFi", "combinations", "unitRate", "averageRateOfChange", "BasicFinance", "TimeValueOfMoney", "LoansAndCredit", "Accounting",
     "BusinessFinance", "Pricing", "CostAccounting", "StartupFinance", "SaaSEconomics",
@@ -121,6 +122,7 @@ const expectedValues = {
 
 assert.equal(manifest.type, "module");
 assert.equal(manifest.sideEffects, false);
+assert.deepEqual(manifest.bin, { "quanti-fi": "./dist/cli.js", quantifi: "./dist/cli.js" });
 const entries = Object.entries(manifest.exports);
 assert.deepEqual(entries.map(([name]) => name).sort(), Object.keys(expected).sort());
 assert.equal(entries.some(([name]) => name.includes("*")), false);

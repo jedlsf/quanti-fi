@@ -268,3 +268,7 @@ Implementation and validation status are independent. An implemented method is n
 ### TypeScript compiler compatibility
 
 The build-time declaration generator uses the TypeScript 6.0.2 Compiler API via the `typescript-compiler-api` npm alias. The package's normal compiler/typecheck remains TypeScript 7.1.2; npm scripts invoke that compiler through `node_modules/typescript/bin/tsc` directly. This keeps the generator's required legacy compiler API separate from the project's native compiler.
+
+## Command-line interface
+
+The package exposes the Commander CLI through the `quanti-fi` and `quantifi` binaries and the `@thezelijah/quanti-fi/cli` ESM subpath. The CLI discovers callable operations from the public `QuantiFi` façade and package-root exports. Its public program builders are `createProgram()` and `runProgram()`, which are useful for embedding and tests. See [CLI_README.md](CLI_README.md) for syntax, input conventions, output formats, and examples.

@@ -218,6 +218,11 @@
       "types": "./dist/core/catalog/index.d.ts",
       "import": "./dist/core/catalog/index.js",
       "default": "./dist/core/catalog/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "import": "./dist/cli.js",
+      "default": "./dist/cli.js"
     }
   },
   "files": [
@@ -230,14 +235,15 @@
     "docs/README.md",
     "docs/FORMULA_CATALOG.md",
     "docs/architecture",
-    "docs/research"
+    "docs/research",
+    "CLI_README.md"
   ],
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "clean": "node scripts/clean.mjs",
-    "build": "npm run clean && node ./node_modules/typescript/bin/tsc -p tsconfig.build.json",
+    "build": "npm run clean && node ./node_modules/typescript/bin/tsc -p tsconfig.build.json && node scripts/prepare-cli.mjs",
     "typecheck": "node ./node_modules/typescript/bin/tsc -p tsconfig.typecheck.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -251,11 +257,13 @@
     "pretypecheck": "npm run catalog:generate",
     "pretest": "npm run catalog:generate",
     "prebuild": "npm run catalog:generate",
-    "postbuild": "npm run verify:package && npm run verify:architecture"
+    "postbuild": "npm run verify:package && npm run verify:architecture",
+    "test:cli": "vitest run test/cli.test.ts"
   },
   "dependencies": {
     "@thezelijah/majik-money": "^2.2.0",
-    "decimal.js": "^10.6.0"
+    "decimal.js": "^10.6.0",
+    "commander": "^15.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -284,6 +292,15 @@
     "financial-modeling",
     "business-finance",
     "typescript",
-    "majikah"
-  ]
+    "majikah",
+    "cli",
+    "command-line-interface",
+    "commander",
+    "financial-calculator",
+    "quantitative-analysis"
+  ],
+  "bin": {
+    "quanti-fi": "./dist/cli.js",
+    "quantifi": "./dist/cli.js"
+  }
 }

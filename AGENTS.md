@@ -222,3 +222,15 @@ Keep pull requests scoped and reviewable. Include a concise summary, compatibili
 - Formula metadata is descriptive only. It must never contain executable functions or provide arbitrary method dispatch.
 - Keep implementation and validation statuses separate. Do not promote formulas to validated without reviewed independent reference/invariant evidence.
 - Add Vitest coverage for catalogue lookup, filters, immutability, shorthand ID parsing, duplicate detection, and generator consistency.
+
+## CLI architecture and maintenance
+
+- The CLI is an adapter over the existing public QuantiFi API; do not copy or reimplement financial formulas in `src/cli.ts` or `src/cli-core/**`.
+- Keep Commander parsing in `src/cli.ts`, runtime export discovery in `src/cli-core/catalog.ts`, argument parsing and runtime input hydration in `src/cli-core/arguments.ts`, and human/JSON formatting in `src/cli-core/output.ts`.
+- Preserve discoverability: every public static façade method and callable package-root export should be represented by the generated catalogue. Do not hard-code a second formula catalogue.
+- Keep `--json` output as the original calculation return value, without a success envelope. In `both` mode, keep raw JSON on stdout and the human summary on stderr.
+- Currency-bearing inputs must be hydrated as `MajikMoney` values. Do not introduce a CLI-specific money representation or currency conversion.
+- Financial precision guidance must recommend decimal strings where exact decimal representation matters.
+- Export `createProgram()` and `runProgram()` so Vitest can test the actual Commander parser without launching a second process.
+- Add CLI tests under `test/cli.test.ts` and run `npm run test:cli` while developing CLI changes; the full `npm run check` remains the release gate.
+- Keep the user-facing command syntax, executable names, input forms, output channels, and exit codes synchronized with `CLI_README.md`, `README.md`, and package metadata.
