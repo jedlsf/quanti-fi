@@ -209,7 +209,7 @@ function addOperationOptions(command: Command, operation: CliOperation, domainCo
       `\nParameter values may be supplied as flags, --param name=value, --params-json, --args-json, or --input-file.\n${operation.requiresReceiver ? "\nThis instance method also requires --receiver-json with a $factory or $constructor descriptor.\n" : ""}\nExample:\n  quantifi ${domainCommand} ${operation.commandName} --help\n`,
     )
     .action(async (options: Record<string, unknown>) => {
-      await executeOperation(operation, options, bindings, `${domainCommand}.${operation.commandName}`);
+      await executeOperation(operation, options, bindings, `${domainCommand}.${operation.name}`);
     });
 
   if (operation.name !== operation.commandName) command.alias(operation.name);
@@ -412,7 +412,7 @@ export function createProgram(version = "0.1.0"): Command {
       return;
     }
     const bindings: OptionBinding[] = [];
-    await executeOperation(operation, options, bindings, `${item.commandName}.${operation.commandName}`);
+    await executeOperation(operation, options, bindings, `${item.commandName}.${operation.name}`);
   });
 
   addDomainCommands(program, catalog);
