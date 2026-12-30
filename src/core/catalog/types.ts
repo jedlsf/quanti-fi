@@ -125,6 +125,8 @@ export interface FormulaOperationDescriptor {
   readonly returns: FormulaTypeDescriptor;
   /** Whether the operation can be represented directly as JSON metadata. */
   readonly mcpCompatibility: "direct" | "adapter-required" | "metadata-only" | "unsupported";
+  /** Whether the formula ID maps to this operation exactly, to an operation family, or cannot be resolved. */
+  readonly mapping: "exact" | "family" | "unresolved";
   /** Reasons that prevent or constrain direct wire representation. */
   readonly limitations: readonly string[];
 }

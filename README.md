@@ -146,3 +146,8 @@ Developed by **Josef Elijah Fabian (Zelijah)** | [Majikah Solutions OPC](https:/
 - **Official Website**: [https://www.thezelijah.world](https://www.thezelijah.world)
 - **Majikah Ecosystem**: [https://majikah.solutions](https://majikah.solutions)
 
+## Machine-readable formula catalogue
+
+The package exports a generated, immutable formula catalogue through `@thezelijah/quanti-fi/catalog` and `QuantiFi.Catalog`. It describes formula identity, domains, public method references, parameter/result shapes, assumptions, conventions, source IDs, and implementation/validation status. It is metadata only; QuantiFi continues to own and execute every calculation.
+
+See [Formula Catalogue API Architecture](docs/architecture/FORMULA_CATALOG_API.md) and [API Reference](API_REFERENCE.md).

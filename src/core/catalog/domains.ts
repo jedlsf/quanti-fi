@@ -5,7 +5,7 @@ import type { FormulaDomainDescriptor } from "./types.js";
  * capabilities exposed by QuantiFi. Formula counts are calculated from the
  * generated catalogue at runtime; this file owns taxonomy, not formula data.
  */
-export const FORMULA_DOMAINS: readonly FormulaDomainDescriptor[] = Object.freeze([
+const DOMAIN_DEFINITIONS: readonly FormulaDomainDescriptor[] = [
   { id: "basic-finance", name: "Basic Finance", category: "financial", importPath: "@thezelijah/quanti-fi/basic-finance", summary: "Foundational percentages, ratios, margins, growth, inflation adjustments, and rate conversions." },
   { id: "time-value", name: "Time Value of Money", category: "financial", importPath: "@thezelijah/quanti-fi/time-value", summary: "Present and future value, annuities, perpetuities, NPV, IRR, XNPV, XIRR, and cash-flow discounting." },
   { id: "loans-credit", name: "Loans and Credit", category: "financial", importPath: "@thezelijah/quanti-fi/loans-credit", summary: "Loan payments, amortization, payoff, rate conversions, lending metrics, and credit-loss calculations." },

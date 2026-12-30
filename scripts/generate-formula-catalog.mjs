@@ -11,6 +11,8 @@ const OUTPUT_PATH = path.join(ROOT, "src", "core", "catalog", "formula-catalog.g
 const MAX_TYPE_DEPTH = 5;
 const MAX_OBJECT_PROPERTIES = 64;
 
+const DOMAIN_NAMES = new Map([["basic-finance","Basic Finance"],["time-value","Time Value of Money"],["loans-credit","Loans and Credit"],["accounting","Accounting"],["business-finance","Business Finance"],["pricing","Pricing"],["cost-accounting","Cost Accounting"],["startup-finance","Startup Finance"],["saas-economics","SaaS Economics"],["corporate-finance","Corporate Finance"],["valuation","Valuation"],["investment","Investment"],["equity-markets","Equity Markets"],["fixed-income","Fixed Income"],["derivatives","Derivatives"],["portfolio-management","Portfolio Management"],["quantitative-analysis","Quantitative Analysis"],["risk-management","Risk Management"],["linear-algebra","Linear Algebra"],["number-theory","Number Theory"],["cash-flow","Cash Flow"]]);
+
 const DOMAIN_BY_HEADING = new Map([
   ["BasicFinance", "basic-finance"],
   ["TimeValueOfMoney", "time-value"],
@@ -439,7 +441,7 @@ function publicImportPath(symbol, packageInfo) {
     : packageInfo.name;
 }
 
-function operationFromSymbol(formulaId, reference, symbol, checker, packageInfo) {
+function operationFromSymbol(formulaId, reference, symbol, checker, packageInfo, mapping = "exact") {
   if (!symbol) {
     return {
       formulaId,
@@ -454,6 +456,7 @@ function operationFromSymbol(formulaId, reference, symbol, checker, packageInfo)
       parameters: [],
       returns: { wireType: "unknown", typeName: "unknown", mcpSerializable: false, limitation: "Public API declaration could not be resolved." },
       mcpCompatibility: "unsupported",
+      mapping: "unresolved",
       limitations: ["Public API declaration could not be resolved from the TypeScript source."],
     };
   }
@@ -487,6 +490,7 @@ function operationFromSymbol(formulaId, reference, symbol, checker, packageInfo)
     if (!parameter.type.mcpSerializable) limitations.push("Parameter " + parameter.name + " requires an adapter.");
   }
   if (!returnType.mcpSerializable) limitations.push("Return type requires an adapter.");
+  if (mapping !== "exact") limitations.push("This formula ID maps to a grouped family of operations; the consumer must explicitly select the intended operation.");
   const direct = symbol.kind !== "constant" && limitations.length === 0;
 
   return {
@@ -503,6 +507,7 @@ function operationFromSymbol(formulaId, reference, symbol, checker, packageInfo)
     parameters,
     returns: returnType,
     mcpCompatibility: direct ? "direct" : symbol.kind === "constant" ? "metadata-only" : "adapter-required",
+    mapping,
     limitations,
   };
 }
@@ -541,7 +546,7 @@ function buildFormulaDescriptors(rows, symbols, checker, packageInfo) {
   const descriptors = [];
   for (const row of rows) {
     const domainId = domainForRow(row);
-    const domainName = titleFromIdentifier(domainId);
+    const domainName = DOMAIN_NAMES.get(domainId) ?? titleFromIdentifier(domainId);
     const references = row.apiReferences;
     for (let index = 0; index < row.formulaIds.length; index += 1) {
       const formulaId = row.formulaIds[index];
@@ -561,13 +566,14 @@ function buildFormulaDescriptors(rows, symbols, checker, packageInfo) {
           });
         }
       }
+      const mapping = row.formulaIds.length === 1 && resolvedSymbols.length === 1 ? "exact" : "family";
       const operations = resolvedSymbols.map(({ reference, symbol }) =>
-        operationFromSymbol(formulaId, reference, symbol, checker, packageInfo)
+        operationFromSymbol(formulaId, reference, symbol, checker, packageInfo, mapping)
       );
       const implementationStatus = row.explicitStatus === "unknown"
         ? (operations.some((operation) => operation.publicApi.memberKind !== "unknown") ? "implemented" : "planned")
-        : row.explicitStatus;
-      const validationStatus = implementationStatus === "validated" ? "validated" : "pending";
+        : row.explicitStatus === "validated" ? "implemented" : row.explicitStatus;
+      const validationStatus = row.explicitStatus === "validated" ? "validated" : "pending";
       const operationCompatibilities = operations.map((operation) => operation.mcpCompatibility);
       let mcpCompatibility = "unsupported";
       if (operationCompatibilities.length > 0 && operationCompatibilities.every((status) => status === "direct")) {

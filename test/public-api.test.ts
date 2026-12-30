@@ -247,5 +247,10 @@ describe("QuantiFi package public API", () => {
     expect(Derivatives.floatingSwapLeg).toBeTypeOf("function");
     expect(Derivatives.parSwapRate).toBeTypeOf("function");
   });
+  it("exposes the machine-readable formula catalogue through root and QuantiFi façades", () => {
+    expect(getFormulaCatalog().length).toBeGreaterThan(300);
+    expect(getFormulaDescriptor("BF.CAGR")?.id).toBe("BF.CAGR");
+    expect(QuantiFi.Catalog.getFormulaCatalog).toBe(getFormulaCatalog);
+    expect(QuantiFi.Catalog.getFormulaDescriptor).toBe(getFormulaDescriptor);
+  });
 });
-

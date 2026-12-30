@@ -162,3 +162,54 @@ Inputs and expensive operations are bounded to reduce accidental or malicious re
 ## Canonical API details
 
 For exact method signatures, parameter documentation, return types, and formula-specific assumptions, use editor IntelliSense or inspect the JSDoc on the exported declarations in `src/core`. The build emits TypeScript declaration files from these contracts. The [Formula Catalogue](docs/FORMULA_CATALOG.md) provides the broader formula-by-formula coverage index.
+
+## Formula catalogue API
+
+QuantiFi exposes a generated, immutable formula catalogue through the package root and the `@thezelijah/quanti-fi/catalog` subpath.
+
+The catalogue is metadata, not an executable dispatch registry. It identifies formula IDs, domains, public API references, parameter and result types, assumptions, conventions, source references, implementation status, validation status, and the shape of operations that may require a consumer-owned adapter. It never exports function objects or invokes formulas.
+
+```ts
+import {
+  getFormulaCatalog,
+  getFormulaDescriptor,
+  listFormulaCatalog,
+  listFormulaDomains,
+  searchFormulaCatalog,
+  getFormulaCatalogStats,
+} from "@thezelijah/quanti-fi/catalog";
+
+const cagr = getFormulaDescriptor("BF.CAGR");
+const financeFormulas = listFormulaCatalog({ domainId: "basic-finance" });
+const matches = searchFormulaCatalog("annual growth");
+const domains = listFormulaDomains();
+const stats = getFormulaCatalogStats();
+```
+
+### Public functions
+
+| Function | Purpose |
+|---|---|
+| `getFormulaCatalog()` | Returns the immutable catalogue snapshot. |
+| `getFormulaDescriptor(id)` | Finds a formula descriptor by stable formula ID. |
+| `listFormulaCatalog(options?)` | Lists descriptors with optional domain, implementation, validation, and compatibility filters. |
+| `searchFormulaCatalog(query, options?)` | Case-insensitive search over IDs, names, summaries, domains, API references, and source IDs. |
+| `listFormulaDomains()` | Lists financial domains, mathematical foundations, and the cross-cutting Tax capability with formula counts. |
+| `getFormulaCatalogStats()` | Returns the schema version and aggregate catalogue counts. |
+
+### Generated metadata lifecycle
+
+`docs/FORMULA_CATALOG.md` remains the human-maintained formula scope and convention source. The build-time generator reads that catalogue and the actual TypeScript declarations/JSDoc, then emits a static TypeScript snapshot. Markdown is never parsed at runtime. Use `npm run catalog:generate` after editing formula documentation or public APIs; `npm run catalog:check` verifies that the generated snapshot is current.
+
+The generated snapshot is produced before typecheck, unit tests, and builds through npm lifecycle hooks. Consumers import the published package; they do not need the generator or repository Markdown.
+
+### Type and serialization metadata
+
+- Decimal inputs and outputs use a decimal-string wire representation.
+- `MajikMoney` uses an explicit amount string and currency code.
+- `bigint` uses a base-10 integer string.
+- Dates use explicit ISO representations.
+- Nested structured types are described recursively within bounded depth/property limits.
+- Callback signatures, opaque class instances, unresolved references, and unsupported shapes are marked as requiring a specialized adapter or unsupported; they are not advertised as directly JSON-compatible.
+
+Formula implementation status and validation status are separate. An implemented formula is not automatically marked validated. The catalogue does not imply accounting-standard, tax, or regulatory certification.

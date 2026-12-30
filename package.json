@@ -213,6 +213,11 @@
       "types": "./dist/core/trigonometry/index.d.ts",
       "import": "./dist/core/trigonometry/index.js",
       "default": "./dist/core/trigonometry/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/core/catalog/index.d.ts",
+      "import": "./dist/core/catalog/index.js",
+      "default": "./dist/core/catalog/index.js"
     }
   },
   "files": [
@@ -237,10 +242,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "verify:package": "node scripts/verify-package.mjs",
-    "check": "npm run typecheck && npm test && npm run build && npm run verify:package && npm run verify:architecture && npm run examples",
+    "check": "npm run catalog:generate && npm run catalog:check && npm run typecheck && npm test && npm run build && npm run verify:package && npm run verify:architecture && npm run examples",
     "prepack": "npm run build && npm run verify:package && npm run verify:architecture",
     "verify:architecture": "node scripts/verify-dependency-direction.mjs",
-    "examples": "node examples/finance-accounting.mjs && node examples/commerce-product-service.mjs && node examples/subscription-saas.mjs && node examples/investment-quantitative.mjs"
+    "examples": "node examples/finance-accounting.mjs && node examples/commerce-product-service.mjs && node examples/subscription-saas.mjs && node examples/investment-quantitative.mjs",
+    "catalog:generate": "node scripts/generate-formula-catalog.mjs",
+    "catalog:check": "node scripts/generate-formula-catalog.mjs --check",
+    "pretypecheck": "npm run catalog:generate",
+    "pretest": "npm run catalog:generate",
+    "prebuild": "npm run catalog:generate"
   },
   "dependencies": {
     "@thezelijah/majik-money": "^2.2.0",
