@@ -33,6 +33,9 @@ See the [Installation Guide](INSTALLATION_GUIDE.md) for a copy-ready example and
 
 The package also includes a Commander-based CLI. Run `npx --yes @thezelijah/quanti-fi --help` without a project script, or install it globally with `npm install --global @thezelijah/quanti-fi` and use `quantifi`. See the [CLI Guide](CLI_README.md) for command discovery, calculation inputs, and output formats.
 
+[![Read the QuantiFi CLI Documentation](https://img.shields.io/badge/Read_the_CLI_Documentation-EA7F05?style=for-the-badge)](./CLI_README.md)
+
+
 ## Quick start
 
 This JavaScript ESM example calculates an allocated unit cost and then applies a cost-plus markup.
