@@ -31,19 +31,6 @@ npm install @thezelijah/quanti-fi @thezelijah/majik-money
 
 See the [Installation Guide](INSTALLATION_GUIDE.md) for a copy-ready example and setup notes.
 
-### Command line
-
-Run QuantiFi directly with npm or install its executables globally:
-
-```sh
-npx --yes @thezelijah/quanti-fi --help
-npm install --global @thezelijah/quanti-fi
-quantifi domains
-quantifi basic-finance ratio --numerator 12 --denominator 4
-```
-
-The CLI exposes the package calculation surface, supports human-readable output and raw JSON, and is documented in the [CLI Guide](CLI_README.md).
-
 ## Quick start
 
 This JavaScript ESM example calculates an allocated unit cost and then applies a cost-plus markup.
