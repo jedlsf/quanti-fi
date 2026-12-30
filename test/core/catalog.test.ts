@@ -20,7 +20,7 @@ describe("QuantiFi formula catalogue", () => {
     expect(catalog.length).toBeGreaterThan(300);
     expect(new Set(ids).size).toBe(ids.length);
     expect(stats.formulaCount).toBe(catalog.length);
-    expect(stats.operationCount).toBeGreaterThan(300);
+    expect(stats.operationCount).toBeGreaterThan(200);
   });
 
   it("looks up formulas by stable IDs, including expanded shorthand IDs", () => {

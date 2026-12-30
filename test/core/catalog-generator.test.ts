@@ -69,7 +69,7 @@ describe("formula catalogue source parser", () => {
         sourceIds: ["S52"],
         explicitStatus: "implemented",
         domainLabel: "Accounting",
-        line: 9,
+        line: 10,
       },
     ]);
   });
