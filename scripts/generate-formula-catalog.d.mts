@@ -1,3 +1,9 @@
+export interface FormulaCatalogGenerationResult {
+  readonly formulaCount: number;
+  readonly operationCount: number;
+  readonly changed: boolean;
+}
+
 export interface ParsedFormulaRow {
   readonly heading: string;
   readonly formulaIds: readonly string[];
@@ -20,3 +26,6 @@ export declare function parsePublicApiReferences(value: string): string[];
 
 /** Parses formula implementation rows from the human-maintained Markdown catalogue. */
 export declare function parseFormulaRows(markdown: string): ParsedFormulaRow[];
+
+/** Generates or verifies the deterministic formula-catalogue TypeScript snapshot. */
+export declare function generateFormulaCatalog(options?: { readonly check?: boolean }): Promise<FormulaCatalogGenerationResult>;
