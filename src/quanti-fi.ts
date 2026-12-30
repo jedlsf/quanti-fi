@@ -38,6 +38,7 @@ import * as Combinatorics from "./core/combinatorics/index.js";
 import * as NumberTheory from "./core/number-theory/index.js";
 import * as Geometry from "./core/geometry/index.js";
 import * as Trigonometry from "./core/trigonometry/index.js";
+import * as Catalog from "./core/catalog/index.js";
 /**
  * Static entry point for QuantiFi's financial domains and reusable mathematical foundations.
  *
@@ -127,6 +128,8 @@ export class QuantiFi {
   public static readonly TaxProfile = TaxProfile;
   /** Read-only immutable context placeholder reference. */
   public static readonly TaxContext = TaxContext;
+  /** Read-only namespace of formula catalogue metadata and lookup functions. */
+  public static readonly Catalog = Catalog;
   /** Prevents instances; access the calculation namespaces through the class itself. */
   private constructor() {}
 }

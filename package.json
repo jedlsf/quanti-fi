@@ -213,6 +213,11 @@
       "types": "./dist/core/trigonometry/index.d.ts",
       "import": "./dist/core/trigonometry/index.js",
       "default": "./dist/core/trigonometry/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/core/catalog/index.d.ts",
+      "import": "./dist/core/catalog/index.js",
+      "default": "./dist/core/catalog/index.js"
     }
   },
   "files": [
@@ -232,15 +237,21 @@
   },
   "scripts": {
     "clean": "node scripts/clean.mjs",
-    "build": "npm run clean && tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.typecheck.json --noEmit",
+    "build": "npm run clean && node ./node_modules/typescript/bin/tsc -p tsconfig.build.json",
+    "typecheck": "node ./node_modules/typescript/bin/tsc -p tsconfig.typecheck.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "verify:package": "node scripts/verify-package.mjs",
-    "check": "npm run typecheck && npm test && npm run build && npm run verify:package && npm run verify:architecture && npm run examples",
-    "prepack": "npm run build && npm run verify:package && npm run verify:architecture",
+    "check": "npm run catalog:generate && npm run catalog:check && npm run typecheck && npm test && npm run build && npm run examples",
+    "prepack": "npm run build && npm run examples",
     "verify:architecture": "node scripts/verify-dependency-direction.mjs",
-    "examples": "node examples/finance-accounting.mjs && node examples/commerce-product-service.mjs && node examples/subscription-saas.mjs && node examples/investment-quantitative.mjs"
+    "examples": "node examples/finance-accounting.mjs && node examples/commerce-product-service.mjs && node examples/subscription-saas.mjs && node examples/investment-quantitative.mjs",
+    "catalog:generate": "node scripts/generate-formula-catalog.mjs",
+    "catalog:check": "node scripts/generate-formula-catalog.mjs --check",
+    "pretypecheck": "npm run catalog:generate",
+    "pretest": "npm run catalog:generate",
+    "prebuild": "npm run catalog:generate",
+    "postbuild": "npm run verify:package && npm run verify:architecture"
   },
   "dependencies": {
     "@thezelijah/majik-money": "^2.2.0",
@@ -249,7 +260,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "typescript-compiler-api": "npm:typescript@6.0.2"
   },
   "repository": {
     "type": "git",

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getFormulaCatalog, getFormulaDescriptor } from "../src/core/catalog/index.js";
 import { BasicFinance as BasicFinanceDomain } from "../src/core/basic-finance/index.js";
 import { TimeValueOfMoney as TimeValueOfMoneyDomain } from "../src/core/time-value/index.js";
 import { LoansAndCredit as LoansAndCreditDomain } from "../src/core/loans-credit/index.js";
@@ -247,5 +248,10 @@ describe("QuantiFi package public API", () => {
     expect(Derivatives.floatingSwapLeg).toBeTypeOf("function");
     expect(Derivatives.parSwapRate).toBeTypeOf("function");
   });
+  it("exposes the machine-readable formula catalogue through root and QuantiFi façades", () => {
+    expect(getFormulaCatalog().length).toBeGreaterThan(300);
+    expect(getFormulaDescriptor("BF.CAGR")?.id).toBe("BF.CAGR");
+    expect(QuantiFi.Catalog.getFormulaCatalog).toBe(getFormulaCatalog);
+    expect(QuantiFi.Catalog.getFormulaDescriptor).toBe(getFormulaDescriptor);
+  });
 });
-

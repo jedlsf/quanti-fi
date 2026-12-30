@@ -43,3 +43,4 @@ export * from "./quantitative-analysis/index.js";
 export * from "./risk-management/index.js";
 export * from "./tax/index.js";
 export * from "./utils/index.js";
+export * from "./catalog/index.js";
